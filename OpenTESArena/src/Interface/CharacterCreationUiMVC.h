@@ -222,19 +222,6 @@ namespace ChooseAttributesUiView
 	const std::string BonusPointsFontName = ArenaFontName::Arena;
 	constexpr Color BonusPointsTextColor(199, 199, 199);
 
-	Rect getMessageBoxTitleTextBoxRect(const std::string_view text, const FontLibrary &fontLibrary);
-
-	MessageBoxBackgroundProperties getMessageBoxBackgroundProperties();
-	MessageBoxTitleProperties getMessageBoxTitleProperties(const std::string_view text, const FontLibrary &fontLibrary);
-	MessageBoxItemsProperties getMessageBoxItemsProperties(const FontLibrary &fontLibrary);
-
-	PaletteID getMessageBoxTextBoxPaletteID(TextureManager &textureManager);
-
-	int getDistributePointsTextBoxTextureWidth(int textWidth);
-	int getDistributePointsTextBoxTextureHeight(int textHeight);
-	int getAppearanceTextBoxTextureWidth(int textWidth);
-	int getAppearanceTextBoxTextureHeight(int textHeight);
-
 	Int2 getBodyOffset(Game &game);
 	Int2 getHeadOffset(Game &game);
 	Int2 getShirtOffset(Game &game);
