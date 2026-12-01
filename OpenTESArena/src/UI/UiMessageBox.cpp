@@ -68,9 +68,9 @@ UiMessageBox::UiMessageBox()
 	this->titleLineSpacing = 0;
 
 	std::fill(std::begin(this->buttonCallbacks), std::end(this->buttonCallbacks), [](MouseButtonType) { });
+	this->buttonCount = 0;
 	this->buttonFontDefIndex = -1;
 	this->buttonMinHeight = 0;
-	this->buttonCount = 0;
 
 	this->patternType = static_cast<UiTexturePatternType>(-1);
 	this->paddingWidth = 0;
@@ -98,11 +98,10 @@ void UiMessageBox::init(UiTextureID textureID, PaletteID paletteID, const std::s
 	DebugAssert(buttonCallbacks.getCount() <= UI_MESSAGE_BOX_MAX_BUTTONS);
 	std::copy(buttonTexts.begin(), buttonTexts.end(), std::begin(this->buttonTexts));
 	std::copy(buttonCallbacks.begin(), buttonCallbacks.end(), std::begin(this->buttonCallbacks));
-
+	this->buttonCount = buttonCount;
 	this->buttonFontDefIndex = buttonFontDefIndex;
 	this->buttonTextColor = buttonTextColor;
 	this->buttonMinHeight = buttonMinHeight;
-	this->buttonCount = buttonCount;
 
 	this->patternType = patternType;
 	this->paddingWidth = paddingWidth;

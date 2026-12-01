@@ -204,12 +204,6 @@ namespace ChooseRaceUiView
 	TextureAsset getBackgroundTextureAsset();
 	TextureAsset getNoExitTextureAsset(); // Covers up the exit button since character creation doesn't use it.
 
-	Rect getProvinceConfirmTitleTextBoxRect(const std::string_view text, const FontLibrary &fontLibrary);
-
-	MessageBoxBackgroundProperties getProvinceConfirmMessageBoxBackgroundProperties();
-	MessageBoxTitleProperties getProvinceConfirmMessageBoxTitleProperties(const std::string_view text, const FontLibrary &fontLibrary);
-	MessageBoxItemsProperties getProvinceConfirmMessageBoxItemsProperties(const FontLibrary &fontLibrary);
-
 	Rect getProvinceConfirmedFirstTextureRect(int textWidth, int textHeight);
 	Rect getProvinceConfirmedSecondTextureRect(int textWidth, int textHeight);
 	Rect getProvinceConfirmedThirdTextureRect(int textWidth, int textHeight);

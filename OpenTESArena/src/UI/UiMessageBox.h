@@ -85,10 +85,10 @@ struct UiMessageBox
 
 	std::string buttonTexts[UI_MESSAGE_BOX_MAX_BUTTONS];
 	UiMessageBoxButtonCallback buttonCallbacks[UI_MESSAGE_BOX_MAX_BUTTONS];
+	int buttonCount;
 	int buttonFontDefIndex;
 	Color buttonTextColor;
 	int buttonMinHeight;
-	int buttonCount;
 
 	UiTexturePatternType patternType;
 	int paddingWidth; // Extra pixels added to left and right sides.
