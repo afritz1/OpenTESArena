@@ -173,41 +173,15 @@ namespace ChooseRaceUiView
 	const std::string ProvinceConfirmItemFontName = ProvinceConfirmTitleFontName;
 	const Color ProvinceConfirmItemTextColor = ProvinceConfirmTitleTextColor;
 
-	const Int2 ProvinceConfirmedFirstTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedFirstTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedFirstTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedFirstTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedFirstTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedFirstTextPatternType = UiTexturePatternType::Parchment;
-
-	const Int2 ProvinceConfirmedSecondTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedSecondTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedSecondTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedSecondTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedSecondTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedSecondTextPatternType = UiTexturePatternType::Parchment;
-
-	const Int2 ProvinceConfirmedThirdTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedThirdTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedThirdTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedThirdTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedThirdTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedThirdTextPatternType = UiTexturePatternType::Parchment;
-
-	const Int2 ProvinceConfirmedFourthTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedFourthTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedFourthTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedFourthTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedFourthTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedFourthTextPatternType = UiTexturePatternType::Parchment;
+	const Int2 ProvinceConfirmedTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
+	const std::string ProvinceConfirmedTextFontName = ArenaFontName::Arena;
+	const Color ProvinceConfirmedTextColor(48, 12, 12);
+	constexpr TextAlignment ProvinceConfirmedTextAlignment = TextAlignment::MiddleCenter;
+	constexpr int ProvinceConfirmedTextLineSpacing = 1;
+	constexpr UiTexturePatternType ProvinceConfirmedTextPatternType = UiTexturePatternType::Parchment;
 
 	TextureAsset getBackgroundTextureAsset();
 	TextureAsset getNoExitTextureAsset(); // Covers up the exit button since character creation doesn't use it.
-
-	Rect getProvinceConfirmedFirstTextureRect(int textWidth, int textHeight);
-	Rect getProvinceConfirmedSecondTextureRect(int textWidth, int textHeight);
-	Rect getProvinceConfirmedThirdTextureRect(int textWidth, int textHeight);
-	Rect getProvinceConfirmedFourthTextureRect(int textWidth, int textHeight);
 }
 
 namespace ChooseAttributesUiView

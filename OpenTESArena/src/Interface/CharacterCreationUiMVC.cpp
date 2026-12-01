@@ -677,26 +677,6 @@ TextureAsset ChooseRaceUiView::getNoExitTextureAsset()
 	return TextureAsset(ArenaTextureName::NoExit);
 }
 
-Rect ChooseRaceUiView::getProvinceConfirmedFirstTextureRect(int textWidth, int textHeight)
-{
-	return Rect(ArenaRenderUtils::SCREEN_CENTER, textWidth + 20, std::max(textHeight, 40));
-}
-
-Rect ChooseRaceUiView::getProvinceConfirmedSecondTextureRect(int textWidth, int textHeight)
-{
-	return Rect(ArenaRenderUtils::SCREEN_CENTER, textWidth + 20, std::max(textHeight + 14, 40));
-}
-
-Rect ChooseRaceUiView::getProvinceConfirmedThirdTextureRect(int textWidth, int textHeight)
-{
-	return Rect(ArenaRenderUtils::SCREEN_CENTER, textWidth + 20, std::max(textHeight + 18, 40));
-}
-
-Rect ChooseRaceUiView::getProvinceConfirmedFourthTextureRect(int textWidth, int textHeight)
-{
-	return Rect(ArenaRenderUtils::SCREEN_CENTER, textWidth + 20, std::max(textHeight + 8, 40));
-}
-
 Rect ChooseAttributesUiView::getMessageBoxTitleTextBoxRect(const std::string_view text, const FontLibrary &fontLibrary)
 {
 	const std::string &fontName = ChooseAttributesUiView::MessageBoxTitleFontName;
