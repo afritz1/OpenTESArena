@@ -104,4 +104,13 @@ struct UiMessageBox
 		int buttonCount, UiTexturePatternType patternType, int paddingWidth, int paddingHeight);
 
 	void free(Renderer &renderer);
+
+	Int2 getTitleTextureSize() const;
+	Int2 getButtonTextureSize(int buttonIndex) const;
+	int getTotalTextureWidth() const;
+	int getTotalTextureHeight() const;
+	Int2 getTotalTextureSize() const;
+
+	Rect getTitleTextureRect() const;
+	Rect getButtonTextureRect(int buttonIndex) const;
 };

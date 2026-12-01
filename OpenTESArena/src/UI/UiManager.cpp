@@ -69,57 +69,6 @@ namespace
 		DebugAssert(size.has_value());
 		return *size;
 	}
-
-	Int2 GetMessageBoxTitleTextureSize(const UiMessageBox &messageBox)
-	{
-		const FontLibrary &fontLibrary = FontLibrary::getInstance();
-		const FontDefinition &fontDef = fontLibrary.getDefinition(messageBox.titleFontDefIndex);
-		const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(messageBox.titleText, fontDef, std::nullopt, messageBox.titleLineSpacing);
-		const int textureWidth = std::max(textureGenInfo.width + (messageBox.paddingWidth * 2), messageBox.titleMinWidth);
-		const int textureHeight = std::max(textureGenInfo.height + (messageBox.paddingHeight * 2), messageBox.titleMinHeight);
-		return Int2(textureWidth, textureHeight);
-	}
-
-	Int2 GetMessageBoxButtonTextureSize(const UiMessageBox &messageBox, int buttonIndex)
-	{
-		const FontLibrary &fontLibrary = FontLibrary::getInstance();
-		const FontDefinition &fontDef = fontLibrary.getDefinition(messageBox.buttonFontDefIndex);
-		DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
-		const std::string &buttonText = messageBox.buttonTexts[buttonIndex];
-		const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(buttonText, fontDef);
-		const int textureWidth = std::max(textureGenInfo.width + (messageBox.paddingWidth * 2), messageBox.titleMinWidth);
-		const int textureHeight = std::max(textureGenInfo.height + (messageBox.paddingHeight * 2), messageBox.buttonMinHeight);
-		return Int2(textureWidth, textureHeight);
-	}
-
-	int GetMessageBoxButtonYOffset(const UiMessageBox &messageBox, int buttonIndex)
-	{
-		int yOffset = GetMessageBoxTitleTextureSize(messageBox).y;
-		for (int i = 0; i < buttonIndex; i++)
-		{
-			yOffset += GetMessageBoxButtonTextureSize(messageBox, i).y;
-		}
-
-		return yOffset;
-	}
-
-	Int2 CalculateMessageBoxTextureSize(const UiMessageBox &messageBox, const Renderer &renderer)
-	{
-		const Int2 titleTextureSize = GetMessageBoxTitleTextureSize(messageBox);
-
-		int maxButtonTextureWidth = 0;
-		int totalButtonTextureHeight = 0;
-		for (int i = 0; i < messageBox.buttonCount; i++)
-		{
-			const Int2 buttonTextureSize = GetMessageBoxButtonTextureSize(messageBox, i);
-			maxButtonTextureWidth = std::max(maxButtonTextureWidth, buttonTextureSize.x);
-			totalButtonTextureHeight += buttonTextureSize.y;
-		}
-
-		const int totalTextureWidth = std::max(titleTextureSize.x, maxButtonTextureWidth);
-		const int totalTextureHeight = titleTextureSize.y + totalButtonTextureHeight;
-		return Int2(totalTextureWidth, totalTextureHeight);
-	}
 }
 
 #define REGISTER_SCOPE_CALLBACKS(contextName) \
@@ -1392,6 +1341,51 @@ UiElementInstanceID UiManager::createMessageBox(const UiElementInitInfo &initInf
 	return elementInstID;
 }
 
+int UiManager::getMessageBoxButtonCount(UiElementInstanceID elementInstID) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	return messageBox.buttonCount;
+}
+
+Rect UiManager::getMessageBoxButtonGlobalRect(UiElementInstanceID elementInstID, int buttonIndex) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	
+	const Rect messageBoxGlobalRect = this->getTransformGlobalRect(elementInstID);
+	const Rect buttonLocalRect = messageBox.getButtonTextureRect(buttonIndex);
+	const Rect buttonGlobalRect(
+		messageBoxGlobalRect.x,
+		messageBoxGlobalRect.y + buttonLocalRect.y,
+		buttonLocalRect.width,
+		buttonLocalRect.height);
+	return buttonGlobalRect;
+}
+
+const UiMessageBoxButtonCallback &UiManager::getMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssertIndex(messageBox.buttonCallbacks, buttonIndex);
+	return messageBox.buttonCallbacks[buttonIndex];
+}
+
+bool UiManager::isMouseButtonValidForMessageBoxButtons(UiElementInstanceID elementInstID, MouseButtonType mouseButtonType) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	return mouseButtonType == MouseButtonType::Left;
+}
+
 void UiManager::freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer)
 {
 	UiElement *element = this->elements.tryGet(elementInstID);
@@ -2281,7 +2275,7 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 			continue;
 		}
 
-		const Int2 textureDims = CalculateMessageBoxTextureSize(messageBox, renderer);
+		const Int2 textureDims = messageBox.getTotalTextureSize();
 		if (messageBox.textureID >= 0)
 		{
 			if (messageBox.textureID != this->invalidTextureID)
@@ -2307,15 +2301,14 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 		// @todo we ought to cache all these layout sizes in UiMessageBox
 		// - changing any text will cause it to recache them
 
-		const Int2 titleTextureSize = GetMessageBoxTitleTextureSize(messageBox);
+		const Int2 titleTextureSize = messageBox.getTitleTextureSize();
 		Span2D<uint32_t> titleTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, 0, textureDims.x, titleTextureSize.y);
 		TextureUtils::populateGeneratedTexture(messageBox.patternType, titleTexelsSubSpan, textureManager, renderer);
 
 		for (int i = 0; i < messageBox.buttonCount; i++)
 		{
-			const Int2 buttonTextureSize = GetMessageBoxButtonTextureSize(messageBox, i);
-			const int buttonYOffset = GetMessageBoxButtonYOffset(messageBox, i);
-			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonYOffset, textureDims.x, buttonTextureSize.y);
+			const Rect buttonRect = messageBox.getButtonTextureRect(i);
+			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
 			TextureUtils::populateGeneratedTexture(messageBox.patternType, buttonTexelsSubSpan, textureManager, renderer);
 		}
 
@@ -2329,9 +2322,8 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 		const FontDefinition &buttonFontDef = fontLibrary.getDefinition(messageBox.buttonFontDefIndex);
 		for (int i = 0; i < messageBox.buttonCount; i++)
 		{
-			const Int2 buttonTextureSize = GetMessageBoxButtonTextureSize(messageBox, i);
-			const int buttonYOffset = GetMessageBoxButtonYOffset(messageBox, i);
-			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonYOffset, textureDims.x, buttonTextureSize.y);
+			const Rect buttonRect = messageBox.getButtonTextureRect(i);
+			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
 			const Buffer<std::string_view> buttonTextLines = TextRenderUtils::getTextLines(messageBox.buttonTexts[i]);
 			TextRenderUtils::drawTextLines(buttonTextLines, buttonFontDef, 0, 0, messageBox.buttonTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, buttonTexelsSubSpan);
 		}

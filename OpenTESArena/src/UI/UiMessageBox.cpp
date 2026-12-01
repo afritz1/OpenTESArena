@@ -1,5 +1,6 @@
 #include <algorithm>
 
+#include "FontLibrary.h"
 #include "UiMessageBox.h"
 #include "../Rendering/Renderer.h"
 
@@ -117,4 +118,89 @@ void UiMessageBox::free(Renderer &renderer)
 		renderer.freeUiTexture(this->textureID);
 		this->textureID = -1;
 	}
+}
+
+Int2 UiMessageBox::getTitleTextureSize() const
+{
+	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(this->titleFontDefIndex);
+	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(this->titleText, fontDef, std::nullopt, this->titleLineSpacing);
+	const int textureWidth = std::max(textureGenInfo.width + (this->paddingWidth * 2), this->titleMinWidth);
+	const int textureHeight = std::max(textureGenInfo.height + (this->paddingHeight * 2), this->titleMinHeight);
+	return Int2(textureWidth, textureHeight);
+}
+
+Int2 UiMessageBox::getButtonTextureSize(int buttonIndex) const
+{
+	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(this->buttonFontDefIndex);
+	DebugAssertIndex(this->buttonTexts, buttonIndex);
+	const std::string &buttonText = this->buttonTexts[buttonIndex];
+	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(buttonText, fontDef);
+	const int textureWidth = std::max(textureGenInfo.width + (this->paddingWidth * 2), this->titleMinWidth);
+	const int textureHeight = std::max(textureGenInfo.height + (this->paddingHeight * 2), this->buttonMinHeight);
+	return Int2(textureWidth, textureHeight);
+}
+
+int UiMessageBox::getTotalTextureWidth() const
+{
+	const Int2 titleTextureSize = this->getTitleTextureSize();
+
+	int maxButtonTextureWidth = 0;
+	for (int i = 0; i < this->buttonCount; i++)
+	{
+		const Int2 buttonTextureSize = this->getButtonTextureSize(i);
+		maxButtonTextureWidth = std::max(maxButtonTextureWidth, buttonTextureSize.x);
+	}
+
+	return std::max(titleTextureSize.x, maxButtonTextureWidth);
+}
+
+int UiMessageBox::getTotalTextureHeight() const
+{
+	const Int2 titleTextureSize = this->getTitleTextureSize();
+
+	int totalButtonTextureHeight = 0;
+	for (int i = 0; i < this->buttonCount; i++)
+	{
+		const Int2 buttonTextureSize = this->getButtonTextureSize(i);
+		totalButtonTextureHeight += buttonTextureSize.y;
+	}
+
+	return titleTextureSize.y + totalButtonTextureHeight;
+}
+
+Int2 UiMessageBox::getTotalTextureSize() const
+{
+	return Int2(this->getTotalTextureWidth(), this->getTotalTextureHeight());
+}
+
+Rect UiMessageBox::getTitleTextureRect() const
+{
+	const Int2 titleTextureSize = this->getTitleTextureSize();
+
+	Rect rect;
+	rect.x = 0;
+	rect.y = 0;
+	rect.width = titleTextureSize.x;
+	rect.height = titleTextureSize.y;
+	return rect;
+}
+
+Rect UiMessageBox::getButtonTextureRect(int buttonIndex) const
+{
+	const Int2 titleTextureSize = this->getTitleTextureSize();
+
+	int yOffset = titleTextureSize.y;
+	for (int i = 0; i < buttonIndex; i++)
+	{
+		yOffset += this->getButtonTextureSize(i).y;
+	}
+
+	const Int2 buttonTextureSize = this->getButtonTextureSize(buttonIndex);
+
+	Rect rect;
+	rect.x = 0;
+	rect.y = yOffset;
+	rect.width = this->getTotalTextureWidth();
+	rect.height = buttonTextureSize.y;
+	return rect;
 }

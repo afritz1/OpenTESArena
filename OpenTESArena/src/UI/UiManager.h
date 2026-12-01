@@ -158,6 +158,10 @@ public:
 	void freeListBox(UiElementInstanceID elementInstID, Renderer &renderer);
 
 	UiElementInstanceID createMessageBox(const UiElementInitInfo &initInfo, const UiMessageBoxInitInfo &messageBoxInitInfo, UiContextInstanceID contextInstID, TextureManager &textureManager, Renderer &renderer);
+	int getMessageBoxButtonCount(UiElementInstanceID elementInstID) const;
+	Rect getMessageBoxButtonGlobalRect(UiElementInstanceID elementInstID, int buttonIndex) const;
+	const UiMessageBoxButtonCallback &getMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex) const;
+	bool isMouseButtonValidForMessageBoxButtons(UiElementInstanceID elementInstID, MouseButtonType mouseButtonType) const;
 	void freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer);
 
 	UiElementInstanceID createButton(const UiElementInitInfo &initInfo, const UiButtonInitInfo &buttonInitInfo, UiContextInstanceID contextInstID);
