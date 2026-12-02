@@ -173,47 +173,15 @@ namespace ChooseRaceUiView
 	const std::string ProvinceConfirmItemFontName = ProvinceConfirmTitleFontName;
 	const Color ProvinceConfirmItemTextColor = ProvinceConfirmTitleTextColor;
 
-	const Int2 ProvinceConfirmedFirstTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedFirstTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedFirstTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedFirstTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedFirstTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedFirstTextPatternType = UiTexturePatternType::Parchment;
-
-	const Int2 ProvinceConfirmedSecondTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedSecondTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedSecondTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedSecondTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedSecondTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedSecondTextPatternType = UiTexturePatternType::Parchment;
-
-	const Int2 ProvinceConfirmedThirdTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedThirdTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedThirdTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedThirdTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedThirdTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedThirdTextPatternType = UiTexturePatternType::Parchment;
-
-	const Int2 ProvinceConfirmedFourthTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedFourthTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedFourthTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedFourthTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedFourthTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedFourthTextPatternType = UiTexturePatternType::Parchment;
+	const Int2 ProvinceConfirmedTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
+	const std::string ProvinceConfirmedTextFontName = ArenaFontName::Arena;
+	const Color ProvinceConfirmedTextColor(48, 12, 12);
+	constexpr TextAlignment ProvinceConfirmedTextAlignment = TextAlignment::MiddleCenter;
+	constexpr int ProvinceConfirmedTextLineSpacing = 1;
+	constexpr UiTexturePatternType ProvinceConfirmedTextPatternType = UiTexturePatternType::Parchment;
 
 	TextureAsset getBackgroundTextureAsset();
 	TextureAsset getNoExitTextureAsset(); // Covers up the exit button since character creation doesn't use it.
-
-	Rect getProvinceConfirmTitleTextBoxRect(const std::string_view text, const FontLibrary &fontLibrary);
-
-	MessageBoxBackgroundProperties getProvinceConfirmMessageBoxBackgroundProperties();
-	MessageBoxTitleProperties getProvinceConfirmMessageBoxTitleProperties(const std::string_view text, const FontLibrary &fontLibrary);
-	MessageBoxItemsProperties getProvinceConfirmMessageBoxItemsProperties(const FontLibrary &fontLibrary);
-
-	Rect getProvinceConfirmedFirstTextureRect(int textWidth, int textHeight);
-	Rect getProvinceConfirmedSecondTextureRect(int textWidth, int textHeight);
-	Rect getProvinceConfirmedThirdTextureRect(int textWidth, int textHeight);
-	Rect getProvinceConfirmedFourthTextureRect(int textWidth, int textHeight);
 }
 
 namespace ChooseAttributesUiView
@@ -253,19 +221,6 @@ namespace ChooseAttributesUiView
 	constexpr Int2 BonusPointsTextBoxTopLeftPosition(92, 113);
 	const std::string BonusPointsFontName = ArenaFontName::Arena;
 	constexpr Color BonusPointsTextColor(199, 199, 199);
-
-	Rect getMessageBoxTitleTextBoxRect(const std::string_view text, const FontLibrary &fontLibrary);
-
-	MessageBoxBackgroundProperties getMessageBoxBackgroundProperties();
-	MessageBoxTitleProperties getMessageBoxTitleProperties(const std::string_view text, const FontLibrary &fontLibrary);
-	MessageBoxItemsProperties getMessageBoxItemsProperties(const FontLibrary &fontLibrary);
-
-	PaletteID getMessageBoxTextBoxPaletteID(TextureManager &textureManager);
-
-	int getDistributePointsTextBoxTextureWidth(int textWidth);
-	int getDistributePointsTextBoxTextureHeight(int textHeight);
-	int getAppearanceTextBoxTextureWidth(int textWidth);
-	int getAppearanceTextBoxTextureHeight(int textHeight);
 
 	Int2 getBodyOffset(Game &game);
 	Int2 getHeadOffset(Game &game);

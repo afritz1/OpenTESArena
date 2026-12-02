@@ -1097,8 +1097,9 @@ void Game::loop()
 					lightTableTextureID, ditherTextureID, skyBgTextureID, this->options.getGraphics_RenderThreadsMode(), ditheringMode);
 			}
 
-			this->uiManager.updateLayouts(this->renderer);
-			this->uiManager.redrawDirtyComponents(this->textureManager, this->renderer);
+			this->uiManager.updateTexturesPreLayout(this->textureManager, this->renderer);
+			this->uiManager.updateLayoutFromContent(this->renderer);
+			this->uiManager.updateTexturesPostLayout(this->textureManager, this->renderer);
 			this->uiManager.updateDrawList(this->window);
 			this->uiManager.populateCommandList(uiDrawCommandList);
 

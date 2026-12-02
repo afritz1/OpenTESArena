@@ -258,146 +258,58 @@ void ChooseRaceUI::onMouseButtonChanged(Game &game, MouseButtonType mouseButtonT
 		if (pressed)
 		{
 			const std::optional<int> originalProvinceIndex = WorldMapUiModel::getMaskID(game, position, true, true);
-			if (originalProvinceIndex.has_value())
+			if (!originalProvinceIndex.has_value())
 			{
-				const ProvinceDefinitionID provinceDefID = ProvinceLibrary::getInstance().findDefinitionIdIf(
-					[originalProvinceIndex](const ProvinceDefinition &provinceDef)
-				{
-					return provinceDef.originalProvinceIndex == *originalProvinceIndex;
-				});
-
-				CharacterCreationState &charCreationState = game.getCharacterCreationState();
-				charCreationState.raceDefID = CharacterRaceLibrary::getInstance().findDefinitionIdIf(
-					[provinceDefID](const CharacterRaceDefinition &raceDef)
-				{
-					return raceDef.provinceDefID == provinceDefID;
-				});
-
-				ChooseRaceUiState &state = ChooseRaceUI::state;
-				UiManager &uiManager = game.uiManager;
-				InputManager &inputManager = game.inputManager;
-				TextureManager &textureManager = game.textureManager;
-				Renderer &renderer = game.renderer;
-
-				// @todo this is very annoying to author without some UiMessageBox to reduce the amount of code
-				// - can make UiMessageBox either be:
-				//   - (cleaner, less user-side code) one giant element with a title text box + texture and item text boxes + textures + buttons + input actions. it would be several draw calls.
-				//   - (more complex) a driver of other UiElements' positions; it registers them at init, they follow its position and pivot type. basically a ui transform manager/layout element.
-
-				uiManager.clearContextElements(state.provinceConfirmContextInstID, inputManager, renderer);
-
-				const MessageBoxBackgroundProperties provinceConfirmTitleBackgroundProperties = ChooseRaceUiView::getProvinceConfirmMessageBoxBackgroundProperties();
-
-				// Create province confirm message box.
-				// - have to make text box first so parchment texture can be sized properly (a 9-sliced image component would help fix this)
-				UiElementInitInfo provinceConfirmTitleTextBoxElementInitInfo;
-				provinceConfirmTitleTextBoxElementInitInfo.name = "ProvinceConfirmPopUpTitleTextBox";
-				provinceConfirmTitleTextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmTitleCenterPoint;
-				provinceConfirmTitleTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-				provinceConfirmTitleTextBoxElementInitInfo.drawOrder = 1;
-
-				UiTextBoxInitInfo provinceConfirmTitleTextBoxInitInfo;
-				provinceConfirmTitleTextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmTitleText(game);
-				provinceConfirmTitleTextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmTitleFontName;
-				provinceConfirmTitleTextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmTitleTextColor;
-				provinceConfirmTitleTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-				provinceConfirmTitleTextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmTitleLineSpacing;
-				const UiElementInstanceID provinceConfirmTitleTextBoxElementInstID = uiManager.createTextBox(provinceConfirmTitleTextBoxElementInitInfo, provinceConfirmTitleTextBoxInitInfo, state.provinceConfirmContextInstID, renderer);
-				const Rect provinceConfirmTitleTextBoxRect = uiManager.getTransformGlobalRect(provinceConfirmTitleTextBoxElementInstID);
-
-				UiElementInitInfo provinceConfirmTitleImageElementInitInfo;
-				provinceConfirmTitleImageElementInitInfo.name = "ProvinceConfirmPopUpTitleImage";
-				provinceConfirmTitleImageElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmTitleCenterPoint;
-				provinceConfirmTitleImageElementInitInfo.pivotType = UiPivotType::Middle;
-				provinceConfirmTitleImageElementInitInfo.drawOrder = 0;
-
-				const UiTextureID provinceConfirmTitleImageTextureID = uiManager.getOrAddTexture(
-					ChooseRaceUiView::ProvinceConfirmTitleTexturePatternType,
-					provinceConfirmTitleTextBoxRect.width + provinceConfirmTitleBackgroundProperties.extraTitleWidth,
-					*provinceConfirmTitleBackgroundProperties.heightOverride,
-					textureManager,
-					renderer);
-				const UiElementInstanceID provinceConfirmTitleImageElementInstID = uiManager.createImage(provinceConfirmTitleImageElementInitInfo, provinceConfirmTitleImageTextureID, state.provinceConfirmContextInstID, renderer);
-				const Rect provinceConfirmTitleImageTransformRect = uiManager.getTransformGlobalRect(provinceConfirmTitleImageElementInstID);
-
-				UiElementInitInfo provinceConfirmAcceptTextBoxElementInitInfo;
-				provinceConfirmAcceptTextBoxElementInitInfo.name = "ProvinceConfirmPopUpAcceptTextBox";
-				provinceConfirmAcceptTextBoxElementInitInfo.position = Int2(provinceConfirmTitleImageTransformRect.getCenter().x, provinceConfirmTitleImageTransformRect.getBottom() + (provinceConfirmTitleBackgroundProperties.itemTextureHeight / 2));
-				provinceConfirmAcceptTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-				provinceConfirmAcceptTextBoxElementInitInfo.drawOrder = 1;
-
-				UiTextBoxInitInfo provinceConfirmAcceptTextBoxInitInfo;
-				provinceConfirmAcceptTextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmYesText(game);
-				provinceConfirmAcceptTextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmTitleFontName;
-				provinceConfirmAcceptTextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmTitleTextColor;
-				provinceConfirmAcceptTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-				provinceConfirmAcceptTextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmTitleLineSpacing;
-				uiManager.createTextBox(provinceConfirmAcceptTextBoxElementInitInfo, provinceConfirmAcceptTextBoxInitInfo, state.provinceConfirmContextInstID, renderer);
-
-				UiElementInitInfo provinceConfirmAcceptImageElementInitInfo;
-				provinceConfirmAcceptImageElementInitInfo.name = "ProvinceConfirmPopUpAcceptImage";
-				provinceConfirmAcceptImageElementInitInfo.position = provinceConfirmTitleImageTransformRect.getBottomLeft();
-				provinceConfirmAcceptImageElementInitInfo.drawOrder = 0;
-				
-				const UiTextureID provinceConfirmAcceptImageTextureID = uiManager.getOrAddTexture(
-					ChooseRaceUiView::ProvinceConfirmTitleTexturePatternType,
-					provinceConfirmTitleImageTransformRect.width,
-					provinceConfirmTitleBackgroundProperties.itemTextureHeight,
-					textureManager,
-					renderer);
-				uiManager.createImage(provinceConfirmAcceptImageElementInitInfo, provinceConfirmAcceptImageTextureID, state.provinceConfirmContextInstID, renderer);
-
-				UiElementInitInfo provinceConfirmAcceptButtonElementInitInfo;
-				provinceConfirmAcceptButtonElementInitInfo.name = "ProvinceConfirmPopUpAcceptButton";
-				provinceConfirmAcceptButtonElementInitInfo.position = provinceConfirmAcceptImageElementInitInfo.position;
-				provinceConfirmAcceptButtonElementInitInfo.drawOrder = 2;
-				
-				UiButtonInitInfo provinceConfirmAcceptButtonInitInfo;
-				provinceConfirmAcceptButtonInitInfo.callback = ChooseRaceUI::onProvinceConfirmPopUpAcceptButtonSelected;
-				provinceConfirmAcceptButtonInitInfo.contentElementName = provinceConfirmAcceptImageElementInitInfo.name;
-				uiManager.createButton(provinceConfirmAcceptButtonElementInitInfo, provinceConfirmAcceptButtonInitInfo, state.provinceConfirmContextInstID);
-
-				UiElementInitInfo provinceConfirmCancelTextBoxElementInitInfo;
-				provinceConfirmCancelTextBoxElementInitInfo.name = "ProvinceConfirmPopUpCancelTextBox";
-				provinceConfirmCancelTextBoxElementInitInfo.position = Int2(provinceConfirmTitleImageTransformRect.getCenter().x, provinceConfirmTitleImageTransformRect.getBottom() + ((3 * provinceConfirmTitleBackgroundProperties.itemTextureHeight) / 2));
-				provinceConfirmCancelTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-				provinceConfirmCancelTextBoxElementInitInfo.drawOrder = 1;
-
-				UiTextBoxInitInfo provinceConfirmCancelTextBoxInitInfo;
-				provinceConfirmCancelTextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmNoText(game);
-				provinceConfirmCancelTextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmTitleFontName;
-				provinceConfirmCancelTextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmTitleTextColor;
-				provinceConfirmCancelTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-				provinceConfirmCancelTextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmTitleLineSpacing;
-				uiManager.createTextBox(provinceConfirmCancelTextBoxElementInitInfo, provinceConfirmCancelTextBoxInitInfo, state.provinceConfirmContextInstID, renderer);
-
-				UiElementInitInfo provinceConfirmCancelImageElementInitInfo;
-				provinceConfirmCancelImageElementInitInfo.name = "ProvinceConfirmPopUpCancelImage";
-				provinceConfirmCancelImageElementInitInfo.position = provinceConfirmTitleImageTransformRect.getBottomLeft() + Int2(0, provinceConfirmTitleBackgroundProperties.itemTextureHeight);
-				provinceConfirmCancelImageElementInitInfo.drawOrder = 0;
-
-				const UiTextureID provinceConfirmCancelImageTextureID = uiManager.getOrAddTexture(
-					ChooseRaceUiView::ProvinceConfirmTitleTexturePatternType,
-					provinceConfirmTitleImageTransformRect.width,
-					provinceConfirmTitleBackgroundProperties.itemTextureHeight,
-					textureManager,
-					renderer);
-				uiManager.createImage(provinceConfirmCancelImageElementInitInfo, provinceConfirmCancelImageTextureID, state.provinceConfirmContextInstID, renderer);
-
-				UiElementInitInfo provinceConfirmCancelButtonElementInitInfo;
-				provinceConfirmCancelButtonElementInitInfo.name = "ProvinceConfirmPopUpCancelButton";
-				provinceConfirmCancelButtonElementInitInfo.position = provinceConfirmCancelImageElementInitInfo.position;
-				provinceConfirmCancelButtonElementInitInfo.drawOrder = 2;
-
-				UiButtonInitInfo provinceConfirmCancelButtonInitInfo;
-				provinceConfirmCancelButtonInitInfo.callback = ChooseRaceUI::onProvinceConfirmPopUpCancelButtonSelected;
-				provinceConfirmCancelButtonInitInfo.contentElementName = provinceConfirmCancelImageElementInitInfo.name;
-				uiManager.createButton(provinceConfirmCancelButtonElementInitInfo, provinceConfirmCancelButtonInitInfo, state.provinceConfirmContextInstID);
-
-				uiManager.addInputActionListener(InputActionName::Back, ChooseRaceUI::onProvinceConfirmPopUpBackInputAction, ContextName_ProvinceConfirm, inputManager);
-
-				uiManager.setContextEnabled(state.provinceConfirmContextInstID, true);
+				return;
 			}
+
+			const ProvinceDefinitionID provinceDefID = ProvinceLibrary::getInstance().findDefinitionIdIf(
+				[originalProvinceIndex](const ProvinceDefinition &provinceDef)
+			{
+				return provinceDef.originalProvinceIndex == *originalProvinceIndex;
+			});
+
+			CharacterCreationState &charCreationState = game.getCharacterCreationState();
+			charCreationState.raceDefID = CharacterRaceLibrary::getInstance().findDefinitionIdIf(
+				[provinceDefID](const CharacterRaceDefinition &raceDef)
+			{
+				return raceDef.provinceDefID == provinceDefID;
+			});
+
+			ChooseRaceUiState &state = ChooseRaceUI::state;
+			UiManager &uiManager = game.uiManager;
+			InputManager &inputManager = game.inputManager;
+			TextureManager &textureManager = game.textureManager;
+			Renderer &renderer = game.renderer;
+
+			uiManager.clearContextElements(state.provinceConfirmContextInstID, inputManager, renderer);
+
+			UiElementInitInfo messageBoxElementInitInfo;
+			messageBoxElementInitInfo.name = "ProvinceConfirmPopUpMessageBox";
+			messageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER + Int2(0, 18);
+			messageBoxElementInitInfo.pivotType = UiPivotType::Middle;
+			messageBoxElementInitInfo.drawOrder = 0;
+
+			UiMessageBoxInitInfo messageBoxInitInfo;
+			messageBoxInitInfo.titleText = ChooseRaceUiModel::getProvinceConfirmTitleText(game);
+			messageBoxInitInfo.titleFontName = ChooseRaceUiView::ProvinceConfirmTitleFontName;
+			messageBoxInitInfo.titleTextColor = ChooseRaceUiView::ProvinceConfirmTitleTextColor;
+			messageBoxInitInfo.titleMinWidth = 0;
+			messageBoxInitInfo.titleMinHeight = TextureUtils::PARCHMENT_MIN_HEIGHT + 20;
+			messageBoxInitInfo.titleLineSpacing = ChooseRaceUiView::ProvinceConfirmTitleLineSpacing;
+			messageBoxInitInfo.addButton(ChooseRaceUiModel::getProvinceConfirmYesText(game), ChooseRaceUI::onProvinceConfirmPopUpAcceptButtonSelected);
+			messageBoxInitInfo.addButton(ChooseRaceUiModel::getProvinceConfirmNoText(game), ChooseRaceUI::onProvinceConfirmPopUpCancelButtonSelected);
+			messageBoxInitInfo.buttonFontName = ChooseRaceUiView::ProvinceConfirmItemFontName;
+			messageBoxInitInfo.buttonTextColor = ChooseRaceUiView::ProvinceConfirmItemTextColor;
+			messageBoxInitInfo.buttonMinHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
+			messageBoxInitInfo.patternType = ChooseRaceUiView::ProvinceConfirmTitleTexturePatternType;
+			messageBoxInitInfo.paddingWidth = 11;
+			messageBoxInitInfo.paddingHeight = 0;
+			uiManager.createMessageBox(messageBoxElementInitInfo, messageBoxInitInfo, state.provinceConfirmContextInstID, textureManager, renderer);
+
+			uiManager.addInputActionListener(InputActionName::Back, ChooseRaceUI::onProvinceConfirmPopUpBackInputAction, ContextName_ProvinceConfirm, inputManager);
+
+			uiManager.setContextEnabled(state.provinceConfirmContextInstID, true);
 		}
 	}
 }
@@ -447,16 +359,16 @@ void ChooseRaceUI::onProvinceConfirmPopUpAcceptButtonSelected(MouseButtonType mo
 
 	UiElementInitInfo provinceConfirmed1TextBoxElementInitInfo;
 	provinceConfirmed1TextBoxElementInitInfo.name = "ProvinceConfirmed1PopUpAcceptTextBox";
-	provinceConfirmed1TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedFirstTextCenterPoint;
+	provinceConfirmed1TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedTextCenterPoint;
 	provinceConfirmed1TextBoxElementInitInfo.pivotType = UiPivotType::Middle;
 	provinceConfirmed1TextBoxElementInitInfo.drawOrder = 1;
 
 	UiTextBoxInitInfo provinceConfirmed1TextBoxInitInfo;
 	provinceConfirmed1TextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmedFirstText(game);
-	provinceConfirmed1TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedFirstTextFontName;
-	provinceConfirmed1TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedFirstTextColor;
-	provinceConfirmed1TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedFirstTextAlignment;
-	provinceConfirmed1TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedFirstTextLineSpacing;
+	provinceConfirmed1TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedTextFontName;
+	provinceConfirmed1TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedTextColor;
+	provinceConfirmed1TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedTextAlignment;
+	provinceConfirmed1TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedTextLineSpacing;
 	uiManager.createTextBox(provinceConfirmed1TextBoxElementInitInfo, provinceConfirmed1TextBoxInitInfo, state.provinceConfirmed1ContextInstID, renderer);
 
 	UiElementInitInfo provinceConfirmed1ImageSlicedElementInitInfo;
@@ -466,9 +378,9 @@ void ChooseRaceUI::onProvinceConfirmPopUpAcceptButtonSelected(MouseButtonType mo
 	provinceConfirmed1ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed1ImageSlicedInitInfo;
-	provinceConfirmed1ImageSlicedInitInfo.contentElementName = provinceConfirmed1TextBoxElementInitInfo.name;
 	provinceConfirmed1ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
 	provinceConfirmed1ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed1ImageSlicedInitInfo.contentElementName = provinceConfirmed1TextBoxElementInitInfo.name;
 	provinceConfirmed1ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed1ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
 	provinceConfirmed1ImageSlicedInitInfo.paddingWidth = 10;
@@ -523,16 +435,16 @@ void ChooseRaceUI::onProvinceConfirmed1PopUpBackButtonSelected(MouseButtonType m
 
 	UiElementInitInfo provinceConfirmed2TextBoxElementInitInfo;
 	provinceConfirmed2TextBoxElementInitInfo.name = "ProvinceConfirmed2PopUpAcceptTextBox";
-	provinceConfirmed2TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedSecondTextCenterPoint;
+	provinceConfirmed2TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedTextCenterPoint;
 	provinceConfirmed2TextBoxElementInitInfo.pivotType = UiPivotType::Middle;
 	provinceConfirmed2TextBoxElementInitInfo.drawOrder = 1;
 
 	UiTextBoxInitInfo provinceConfirmed2TextBoxInitInfo;
 	provinceConfirmed2TextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmedSecondText(game);
-	provinceConfirmed2TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedSecondTextFontName;
-	provinceConfirmed2TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedSecondTextColor;
-	provinceConfirmed2TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedSecondTextAlignment;
-	provinceConfirmed2TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedSecondTextLineSpacing;
+	provinceConfirmed2TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedTextFontName;
+	provinceConfirmed2TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedTextColor;
+	provinceConfirmed2TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedTextAlignment;
+	provinceConfirmed2TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedTextLineSpacing;
 	uiManager.createTextBox(provinceConfirmed2TextBoxElementInitInfo, provinceConfirmed2TextBoxInitInfo, state.provinceConfirmed2ContextInstID, renderer);
 
 	UiElementInitInfo provinceConfirmed2ImageSlicedElementInitInfo;
@@ -542,9 +454,9 @@ void ChooseRaceUI::onProvinceConfirmed1PopUpBackButtonSelected(MouseButtonType m
 	provinceConfirmed2ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed2ImageSlicedInitInfo;
-	provinceConfirmed2ImageSlicedInitInfo.contentElementName = provinceConfirmed2TextBoxElementInitInfo.name;
 	provinceConfirmed2ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
 	provinceConfirmed2ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed2ImageSlicedInitInfo.contentElementName = provinceConfirmed2TextBoxElementInitInfo.name;
 	provinceConfirmed2ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed2ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
 	provinceConfirmed2ImageSlicedInitInfo.paddingWidth = 10;
@@ -582,16 +494,16 @@ void ChooseRaceUI::onProvinceConfirmed2PopUpBackButtonSelected(MouseButtonType m
 
 	UiElementInitInfo provinceConfirmed3TextBoxElementInitInfo;
 	provinceConfirmed3TextBoxElementInitInfo.name = "ProvinceConfirmed3PopUpAcceptTextBox";
-	provinceConfirmed3TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedThirdTextCenterPoint;
+	provinceConfirmed3TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedTextCenterPoint;
 	provinceConfirmed3TextBoxElementInitInfo.pivotType = UiPivotType::Middle;
 	provinceConfirmed3TextBoxElementInitInfo.drawOrder = 1;
 
 	UiTextBoxInitInfo provinceConfirmed3TextBoxInitInfo;
 	provinceConfirmed3TextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmedThirdText(game);
-	provinceConfirmed3TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedThirdTextFontName;
-	provinceConfirmed3TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedThirdTextColor;
-	provinceConfirmed3TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedThirdTextAlignment;
-	provinceConfirmed3TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedThirdTextLineSpacing;
+	provinceConfirmed3TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedTextFontName;
+	provinceConfirmed3TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedTextColor;
+	provinceConfirmed3TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedTextAlignment;
+	provinceConfirmed3TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedTextLineSpacing;
 	uiManager.createTextBox(provinceConfirmed3TextBoxElementInitInfo, provinceConfirmed3TextBoxInitInfo, state.provinceConfirmed3ContextInstID, renderer);
 
 	UiElementInitInfo provinceConfirmed3ImageSlicedElementInitInfo;
@@ -601,9 +513,9 @@ void ChooseRaceUI::onProvinceConfirmed2PopUpBackButtonSelected(MouseButtonType m
 	provinceConfirmed3ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed3ImageSlicedInitInfo;
-	provinceConfirmed3ImageSlicedInitInfo.contentElementName = provinceConfirmed3TextBoxElementInitInfo.name;
 	provinceConfirmed3ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
 	provinceConfirmed3ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed3ImageSlicedInitInfo.contentElementName = provinceConfirmed3TextBoxElementInitInfo.name;
 	provinceConfirmed3ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed3ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
 	provinceConfirmed3ImageSlicedInitInfo.paddingWidth = 10;
@@ -641,16 +553,16 @@ void ChooseRaceUI::onProvinceConfirmed3PopUpBackButtonSelected(MouseButtonType m
 
 	UiElementInitInfo provinceConfirmed4TextBoxElementInitInfo;
 	provinceConfirmed4TextBoxElementInitInfo.name = "ProvinceConfirmed4PopUpAcceptTextBox";
-	provinceConfirmed4TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedFourthTextCenterPoint;
+	provinceConfirmed4TextBoxElementInitInfo.position = ChooseRaceUiView::ProvinceConfirmedTextCenterPoint;
 	provinceConfirmed4TextBoxElementInitInfo.pivotType = UiPivotType::Middle;
 	provinceConfirmed4TextBoxElementInitInfo.drawOrder = 1;
 
 	UiTextBoxInitInfo provinceConfirmed4TextBoxInitInfo;
 	provinceConfirmed4TextBoxInitInfo.text = ChooseRaceUiModel::getProvinceConfirmedFourthText(game);
-	provinceConfirmed4TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedFourthTextFontName;
-	provinceConfirmed4TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedFourthTextColor;
-	provinceConfirmed4TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedFourthTextAlignment;
-	provinceConfirmed4TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedFourthTextLineSpacing;
+	provinceConfirmed4TextBoxInitInfo.fontName = ChooseRaceUiView::ProvinceConfirmedTextFontName;
+	provinceConfirmed4TextBoxInitInfo.defaultColor = ChooseRaceUiView::ProvinceConfirmedTextColor;
+	provinceConfirmed4TextBoxInitInfo.alignment = ChooseRaceUiView::ProvinceConfirmedTextAlignment;
+	provinceConfirmed4TextBoxInitInfo.lineSpacing = ChooseRaceUiView::ProvinceConfirmedTextLineSpacing;
 	uiManager.createTextBox(provinceConfirmed4TextBoxElementInitInfo, provinceConfirmed4TextBoxInitInfo, state.provinceConfirmed4ContextInstID, renderer);
 
 	UiElementInitInfo provinceConfirmed4ImageSlicedElementInitInfo;
@@ -660,9 +572,9 @@ void ChooseRaceUI::onProvinceConfirmed3PopUpBackButtonSelected(MouseButtonType m
 	provinceConfirmed4ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed4ImageSlicedInitInfo;
-	provinceConfirmed4ImageSlicedInitInfo.contentElementName = provinceConfirmed4TextBoxElementInitInfo.name;
 	provinceConfirmed4ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
 	provinceConfirmed4ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed4ImageSlicedInitInfo.contentElementName = provinceConfirmed4TextBoxElementInitInfo.name;
 	provinceConfirmed4ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed4ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
 	provinceConfirmed4ImageSlicedInitInfo.paddingWidth = 10;

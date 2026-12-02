@@ -622,7 +622,7 @@ void InputManager::setRelativeMouseMode(bool active)
 }
 
 void InputManager::handleHeldInputs(Game &game, Span<const InputActionMap*> activeMaps,
-	Span<const InputActionListenerEntry*> enabledInputActionListeners, 
+	Span<const InputActionListenerEntry*> enabledInputActionListeners,
 	Span<const MouseButtonHeldListenerEntry*> enabledMouseButtonHeldListeners,
 	uint32_t mouseState, Int2 mousePosition, double dt)
 {
@@ -856,7 +856,9 @@ void InputManager::update(Game &game, double dt, UiManager &uiManager, const std
 					const Int2 classicMousePosition = game.window.nativeToOriginal(mousePosition);
 					const std::vector<UiElementInstanceID> activeButtonInstIDs = uiManager.getTopMostActiveElementsOfType(UiElementType::Button);
 					const std::vector<UiElementInstanceID> activeListBoxInstIDs = uiManager.getTopMostActiveElementsOfType(UiElementType::ListBox);
+					const std::vector<UiElementInstanceID> activeMessageBoxInstIDs = uiManager.getTopMostActiveElementsOfType(UiElementType::MessageBox);
 
+					bool anyCallbackExecuted = false;
 					for (const UiElementInstanceID buttonElementInstID : activeButtonInstIDs)
 					{
 						const Rect buttonRect = uiManager.getTransformGlobalRect(buttonElementInstID);
@@ -866,37 +868,73 @@ void InputManager::update(Game &game, double dt, UiManager &uiManager, const std
 						{
 							const UiButtonCallback &buttonCallback = uiManager.getButtonCallback(buttonElementInstID);
 							buttonCallback(*buttonType);
+							anyCallbackExecuted = true;
 							break;
 						}
 					}
 
-					bool isListBoxItemCallbackExecuted = false;
-					for (const UiElementInstanceID listBoxElementInstID : activeListBoxInstIDs)
+					if (!anyCallbackExecuted)
 					{
-						const Rect listBoxRect = uiManager.getTransformGlobalRect(listBoxElementInstID);
-						const bool isMouseWithinListBoxRect = listBoxRect.contains(classicMousePosition);
-						if (!isMouseWithinListBoxRect)
+						for (const UiElementInstanceID listBoxElementInstID : activeListBoxInstIDs)
 						{
-							continue;
-						}
-
-						const int listBoxItemCount = uiManager.getListBoxItemCount(listBoxElementInstID);
-						for (int i = 0; i < listBoxItemCount; i++)
-						{
-							const Rect listBoxItemRect = uiManager.getListBoxItemGlobalRect(listBoxElementInstID, i);
-							const bool isValidMouseSelection = listBoxItemRect.contains(classicMousePosition);
-							const bool isMouseButtonValid = uiManager.isMouseButtonValidForListBox(listBoxElementInstID, *buttonType);
-							if (isValidMouseSelection && isMouseButtonValid)
+							const Rect listBoxRect = uiManager.getTransformGlobalRect(listBoxElementInstID);
+							const bool isMouseWithinListBoxRect = listBoxRect.contains(classicMousePosition);
+							if (!isMouseWithinListBoxRect)
 							{
-								uiManager.selectListBoxItem(listBoxElementInstID, i, *buttonType);
-								isListBoxItemCallbackExecuted = true;
+								continue;
+							}
+
+							const int listBoxItemCount = uiManager.getListBoxItemCount(listBoxElementInstID);
+							for (int i = 0; i < listBoxItemCount; i++)
+							{
+								const Rect listBoxItemRect = uiManager.getListBoxItemGlobalRect(listBoxElementInstID, i);
+								const bool isValidMouseSelection = listBoxItemRect.contains(classicMousePosition);
+								const bool isMouseButtonValid = uiManager.isMouseButtonValidForListBox(listBoxElementInstID, *buttonType);
+								if (isValidMouseSelection && isMouseButtonValid)
+								{
+									uiManager.selectListBoxItem(listBoxElementInstID, i, *buttonType);
+									anyCallbackExecuted = true;
+									break;
+								}
+							}
+
+							if (anyCallbackExecuted)
+							{
 								break;
 							}
 						}
+					}
 
-						if (isListBoxItemCallbackExecuted)
+					if (!anyCallbackExecuted)
+					{
+						for (const UiElementInstanceID messageBoxElementInstID : activeMessageBoxInstIDs)
 						{
-							break;
+							const Rect messageBoxRect = uiManager.getTransformGlobalRect(messageBoxElementInstID);
+							const bool isMouseWithinMessageBoxRect = messageBoxRect.contains(classicMousePosition);
+							if (!isMouseWithinMessageBoxRect)
+							{
+								continue;
+							}
+
+							const int messageBoxButtonCount = uiManager.getMessageBoxButtonCount(messageBoxElementInstID);
+							for (int i = 0; i < messageBoxButtonCount; i++)
+							{
+								const Rect messageBoxButtonRect = uiManager.getMessageBoxButtonGlobalRect(messageBoxElementInstID, i);
+								const bool isValidMouseSelection = messageBoxButtonRect.contains(classicMousePosition);
+								const bool isMouseButtonValid = uiManager.isMouseButtonValidForMessageBoxButtons(messageBoxElementInstID, *buttonType);
+								if (isValidMouseSelection && isMouseButtonValid)
+								{
+									const UiMessageBoxButtonCallback &messageBoxButtonCallback = uiManager.getMessageBoxButtonCallback(messageBoxElementInstID, i);
+									messageBoxButtonCallback(*buttonType);
+									anyCallbackExecuted = true;
+									break;
+								}
+							}
+
+							if (anyCallbackExecuted)
+							{
+								break;
+							}
 						}
 					}
 				}
@@ -922,7 +960,7 @@ void InputManager::update(Game &game, double dt, UiManager &uiManager, const std
 								{
 									if (entry->actionName == def.name)
 									{
-										InputActionCallbackValues values(game, isButtonPress, false, isButtonRelease);
+										const InputActionCallbackValues values(game, isButtonPress, false, isButtonRelease);
 										entry->callback(values);
 									}
 								}

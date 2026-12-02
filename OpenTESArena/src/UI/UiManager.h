@@ -10,6 +10,7 @@
 #include "UiElement.h"
 #include "UiImage.h"
 #include "UiListBox.h"
+#include "UiMessageBox.h"
 #include "UiTextBox.h"
 #include "UiTransform.h"
 #include "../Assets/TextureAsset.h"
@@ -73,6 +74,7 @@ private:
 	KeyValuePool<UiImageSlicedInstanceID, UiImageSliced> imageSliceds;
 	KeyValuePool<UiTextBoxInstanceID, UiTextBox> textBoxes;
 	KeyValuePool<UiListBoxInstanceID, UiListBox> listBoxes;
+	KeyValuePool<UiMessageBoxInstanceID, UiMessageBox> messageBoxes;
 	KeyValuePool<UiButtonInstanceID, UiButton> buttons;
 
 	std::vector<LoadedUiTexture> loadedTextures;
@@ -155,6 +157,15 @@ public:
 	void scrollListBoxUp(UiElementInstanceID elementInstID);
 	void freeListBox(UiElementInstanceID elementInstID, Renderer &renderer);
 
+	UiElementInstanceID createMessageBox(const UiElementInitInfo &initInfo, const UiMessageBoxInitInfo &messageBoxInitInfo, UiContextInstanceID contextInstID, TextureManager &textureManager, Renderer &renderer);
+	int getMessageBoxButtonCount(UiElementInstanceID elementInstID) const;
+	Rect getMessageBoxButtonGlobalRect(UiElementInstanceID elementInstID, int buttonIndex) const;
+	const UiMessageBoxButtonCallback &getMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex) const;
+	bool isMouseButtonValidForMessageBoxButtons(UiElementInstanceID elementInstID, MouseButtonType mouseButtonType) const;
+	void setMessageBoxTitleText(UiElementInstanceID elementInstID, const char *text);
+	void setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text);
+	void freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer);
+
 	UiElementInstanceID createButton(const UiElementInitInfo &initInfo, const UiButtonInitInfo &buttonInitInfo, UiContextInstanceID contextInstID);
 	void freeButton(UiElementInstanceID elementInstID);
 
@@ -185,8 +196,9 @@ public:
 
 	void updateContexts(double dt);
 	void updateComponents(double dt);
-	void updateLayouts(const Renderer &renderer);
-	void redrawDirtyComponents(TextureManager &textureManager, Renderer &renderer);
+	void updateTexturesPreLayout(TextureManager &textureManager, Renderer &renderer);
+	void updateLayoutFromContent(const Renderer &renderer);
+	void updateTexturesPostLayout(TextureManager &textureManager, Renderer &renderer);
 	void updateDrawList(const Window &window);
 
 	void populateCommandList(UiDrawCommandList &commandList);

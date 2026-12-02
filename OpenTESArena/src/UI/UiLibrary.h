@@ -91,6 +91,8 @@ struct UiTextBoxDefinition
 	int lineSpacing;
 	bool hasCursor;
 
+	UiTextBoxDefinition();
+
 	void clear();
 };
 
@@ -108,6 +110,36 @@ struct UiListBoxDefinition
 	double scrollDeltaScale;
 
 	UiListBoxDefinition();
+
+	void clear();
+};
+
+static constexpr int UI_MESSAGE_BOX_DEFINITION_MAX_BUTTONS = 8;
+
+using UiMessageBoxDefinitionCallback = void(*)(MouseButtonType);
+
+struct UiMessageBoxDefinition
+{
+	UiElementDefinition element;
+	std::string titleText;
+	std::string titleFontName;
+	Color titleTextColor;
+	int titleMinWidth;
+	int titleMinHeight;
+	int titleLineSpacing;
+
+	std::string buttonTexts[UI_MESSAGE_BOX_DEFINITION_MAX_BUTTONS];
+	UiMessageBoxDefinitionCallback buttonCallbacks[UI_MESSAGE_BOX_DEFINITION_MAX_BUTTONS];
+	int buttonCount;
+	std::string buttonFontName;
+	Color buttonTextColor;
+	int buttonMinHeight;
+
+	UiTexturePatternType patternType;
+	int paddingWidth;
+	int paddingHeight;
+
+	UiMessageBoxDefinition();
 
 	void clear();
 };
@@ -146,6 +178,7 @@ struct UiContextDefinition
 	std::vector<UiImageSlicedDefinition> imageSlicedDefs;
 	std::vector<UiTextBoxDefinition> textBoxDefs;
 	std::vector<UiListBoxDefinition> listBoxDefs;
+	std::vector<UiMessageBoxDefinition> messageBoxDefs;
 	std::vector<UiButtonDefinition> buttonDefs;
 	std::vector<UiInputListenerDefinition> inputListenerDefs;
 

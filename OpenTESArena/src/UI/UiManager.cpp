@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 #include <numeric>
 
@@ -13,6 +14,7 @@
 #include "UiManager.h"
 #include "UiRenderSpace.h"
 #include "UiTextBox.h"
+#include "../Assets/ArenaPaletteName.h"
 #include "../Game/Game.h"
 #include "../Interface/AutomapUiState.h"
 #include "../Interface/CharacterUiState.h"
@@ -60,6 +62,13 @@ namespace
 	Int2 GetListBoxContentSize(const UiListBox &listBox)
 	{
 		return Int2(listBox.textureWidth, listBox.textureHeight);
+	}
+
+	Int2 GetMessageBoxContentSize(const UiMessageBox &messageBox, const Renderer &renderer)
+	{
+		const std::optional<Int2> size = renderer.tryGetUiTextureDims(messageBox.textureID);
+		DebugAssert(size.has_value());
+		return *size;
 	}
 }
 
@@ -1279,6 +1288,155 @@ void UiManager::freeListBox(UiElementInstanceID elementInstID, Renderer &rendere
 	this->elements.free(elementInstID);
 }
 
+UiElementInstanceID UiManager::createMessageBox(const UiElementInitInfo &initInfo, const UiMessageBoxInitInfo &messageBoxInitInfo, UiContextInstanceID contextInstID, TextureManager &textureManager, Renderer &renderer)
+{
+	UiContext &context = this->contexts.get(contextInstID);
+	const char *contextName = context.name.c_str();
+
+	const UiElementInstanceID elementInstID = this->elements.alloc();
+	if (elementInstID < 0)
+	{
+		DebugLogErrorFormat("Couldn't allocate element for message box (context %s).", contextName);
+		return -1;
+	}
+
+	const UiTransformInstanceID transformInstID = this->transforms.alloc();
+	if (transformInstID < 0)
+	{
+		DebugLogErrorFormat("Couldn't allocate transform for message box (context %s).", contextName);
+		this->elements.free(elementInstID);
+		return -1;
+	}
+
+	const UiMessageBoxInstanceID messageBoxInstID = this->messageBoxes.alloc();
+	if (messageBoxInstID < 0)
+	{
+		DebugLogErrorFormat("Couldn't allocate message box (context %s).", contextName);
+		this->transforms.free(transformInstID);
+		this->elements.free(elementInstID);
+		return -1;
+	}
+
+	const PaletteID paletteID = textureManager.getPaletteID(ArenaPaletteName::Default); // @todo this might need to be a parameter for choose attributes save/reroll popup
+
+	const FontLibrary &fontLibrary = FontLibrary::getInstance();
+	int titleFontDefIndex = -1;
+	int buttonFontDefIndex = -1;
+	fontLibrary.tryGetDefinitionIndex(messageBoxInitInfo.titleFontName.c_str(), &titleFontDefIndex);
+	fontLibrary.tryGetDefinitionIndex(messageBoxInitInfo.buttonFontName.c_str(), &buttonFontDefIndex);
+
+	UiMessageBox &messageBox = this->messageBoxes.get(messageBoxInstID);
+	messageBox.init(this->invalidTextureID, paletteID, messageBoxInitInfo.titleText, titleFontDefIndex, messageBoxInitInfo.titleTextColor,
+		messageBoxInitInfo.titleMinWidth, messageBoxInitInfo.titleMinHeight, messageBoxInitInfo.titleLineSpacing, messageBoxInitInfo.buttonTexts,
+		messageBoxInitInfo.buttonCallbacks, buttonFontDefIndex, messageBoxInitInfo.buttonTextColor, messageBoxInitInfo.buttonMinHeight,
+		messageBoxInitInfo.buttonCount, messageBoxInitInfo.patternType, messageBoxInitInfo.paddingWidth, messageBoxInitInfo.paddingHeight);
+
+	UiTransform &transform = this->transforms.get(transformInstID);
+	transform.init(initInfo.position, initInfo.size, initInfo.sizeType, initInfo.pivotType);
+
+	UiElement &element = this->elements.get(elementInstID);
+	element.initMessageBox(initInfo.name.c_str(), contextName, initInfo.clipRect, initInfo.drawOrder, initInfo.renderSpace, transformInstID, messageBoxInstID);
+
+	context.messageBoxElementInstIDs.emplace_back(elementInstID);
+
+	return elementInstID;
+}
+
+int UiManager::getMessageBoxButtonCount(UiElementInstanceID elementInstID) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	return messageBox.buttonCount;
+}
+
+Rect UiManager::getMessageBoxButtonGlobalRect(UiElementInstanceID elementInstID, int buttonIndex) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	
+	const Rect messageBoxGlobalRect = this->getTransformGlobalRect(elementInstID);
+	const Rect buttonLocalRect = messageBox.getButtonTextureRect(buttonIndex);
+	const Rect buttonGlobalRect(
+		messageBoxGlobalRect.x,
+		messageBoxGlobalRect.y + buttonLocalRect.y,
+		buttonLocalRect.width,
+		buttonLocalRect.height);
+	return buttonGlobalRect;
+}
+
+const UiMessageBoxButtonCallback &UiManager::getMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssertIndex(messageBox.buttonCallbacks, buttonIndex);
+	return messageBox.buttonCallbacks[buttonIndex];
+}
+
+bool UiManager::isMouseButtonValidForMessageBoxButtons(UiElementInstanceID elementInstID, MouseButtonType mouseButtonType) const
+{
+	const UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	return mouseButtonType == MouseButtonType::Left;
+}
+
+void UiManager::setMessageBoxTitleText(UiElementInstanceID elementInstID, const char *text)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	messageBox.titleText = text;
+	messageBox.dirty = true;
+}
+
+void UiManager::setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
+	messageBox.buttonTexts[buttonIndex] = text;
+	messageBox.dirty = true;
+}
+
+void UiManager::freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer)
+{
+	UiElement *element = this->elements.tryGet(elementInstID);
+	if (element == nullptr)
+	{
+		return;
+	}
+
+	DebugAssert(element->type == UiElementType::MessageBox);
+
+	const UiContextInstanceID contextInstID = this->getContextByName(element->contextName);
+	if (contextInstID >= 0)
+	{
+		UiContext &context = this->contexts.get(contextInstID);
+		const auto iter = std::find(context.messageBoxElementInstIDs.begin(), context.messageBoxElementInstIDs.end(), elementInstID);
+		if (iter != context.messageBoxElementInstIDs.end())
+		{
+			context.messageBoxElementInstIDs.erase(iter);
+		}
+	}
+
+	UiMessageBox &messageBox = this->messageBoxes.get(element->messageBoxInstID);
+	messageBox.free(renderer);
+
+	this->messageBoxes.free(element->messageBoxInstID);
+	this->transforms.free(element->transformInstID);
+	this->elements.free(elementInstID);
+}
+
 UiElementInstanceID UiManager::createButton(const UiElementInitInfo &initInfo, const UiButtonInitInfo &buttonInitInfo, UiContextInstanceID contextInstID)
 {
 	UiContext &context = this->contexts.get(contextInstID);
@@ -1517,6 +1675,32 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 		return initInfo;
 	};
 
+	auto messageBoxDefToInitInfo = [](const UiMessageBoxDefinition &def)
+	{
+		UiMessageBoxInitInfo initInfo;
+		initInfo.titleText = def.titleText;
+		initInfo.titleFontName = def.titleFontName;
+		initInfo.titleTextColor = def.titleTextColor;
+		initInfo.titleMinWidth = def.titleMinWidth;
+		initInfo.titleMinHeight = def.titleMinHeight;
+		initInfo.titleLineSpacing = def.titleLineSpacing;
+
+		DebugAssert(def.buttonCount <= UI_MESSAGE_BOX_MAX_BUTTONS);
+		Span<const std::string> srcButtonTexts(std::begin(def.buttonTexts), def.buttonCount);
+		Span<const UiMessageBoxDefinitionCallback> srcButtonCallbacks(std::begin(def.buttonCallbacks), def.buttonCount);
+		std::copy(srcButtonTexts.begin(), srcButtonTexts.end(), std::begin(initInfo.buttonTexts));
+		std::copy(srcButtonCallbacks.begin(), srcButtonCallbacks.end(), std::begin(initInfo.buttonCallbacks));
+		initInfo.buttonCount = def.buttonCount;
+
+		initInfo.buttonFontName = def.buttonFontName;
+		initInfo.buttonTextColor = def.buttonTextColor;
+		initInfo.buttonMinHeight = def.buttonMinHeight;
+		initInfo.patternType = def.patternType;
+		initInfo.paddingWidth = def.paddingWidth;
+		initInfo.paddingHeight = def.paddingHeight;
+		return initInfo;
+	};
+
 	auto buttonDefToInitInfo = [](const UiButtonDefinition &def)
 	{
 		UiButtonInitInfo initInfo;
@@ -1569,6 +1753,13 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 		const UiElementInitInfo elementInitInfo = elementDefToInitInfo(listBoxDef.element);
 		const UiListBoxInitInfo listBoxInitInfo = listBoxDefToInitInfo(listBoxDef);
 		this->createListBox(elementInitInfo, listBoxInitInfo, contextInstID, renderer);
+	}
+
+	for (const UiMessageBoxDefinition &messageBoxDef : contextDef.messageBoxDefs)
+	{
+		const UiElementInitInfo elementInitInfo = elementDefToInitInfo(messageBoxDef.element);
+		const UiMessageBoxInitInfo messageBoxInitInfo = messageBoxDefToInitInfo(messageBoxDef);
+		this->createMessageBox(elementInitInfo, messageBoxInitInfo, contextInstID, textureManager, renderer);
 	}
 
 	for (const UiButtonDefinition &buttonDef : contextDef.buttonDefs)
@@ -1714,6 +1905,12 @@ void UiManager::clearContextElements(UiContextInstanceID contextInstID, InputMan
 	{
 		const UiElementInstanceID instID = context.listBoxElementInstIDs[i];
 		this->freeListBox(instID, renderer);
+	}
+
+	for (int i = static_cast<int>(context.messageBoxElementInstIDs.size()) - 1; i >= 0; i--)
+	{
+		const UiElementInstanceID instID = context.messageBoxElementInstIDs[i];
+		this->freeMessageBox(instID, renderer);
 	}
 
 	for (int i = static_cast<int>(context.buttonElementInstIDs.size()) - 1; i >= 0; i--)
@@ -1904,7 +2101,155 @@ void UiManager::updateComponents(double dt)
 	}
 }
 
-void UiManager::updateLayouts(const Renderer &renderer)
+void UiManager::updateTexturesPreLayout(TextureManager &textureManager, Renderer &renderer)
+{
+	const FontLibrary &fontLibrary = FontLibrary::getInstance();
+
+	for (UiTextBox &textBox : this->textBoxes.values)
+	{
+		if (!textBox.dirty)
+		{
+			continue;
+		}
+
+		const UiTextureID textBoxTextureID = textBox.textureID;
+		LockedTexture lockedTexture = renderer.lockUiTexture(textBoxTextureID);
+		if (!lockedTexture.isValid())
+		{
+			DebugLogError("Couldn't lock text box UI texture for updating.");
+			return;
+		}
+
+		Span2D<uint32_t> texels = lockedTexture.getTexels32();
+		texels.fill(0);
+
+		const Buffer<std::string_view> textLines = TextRenderUtils::getTextLines(textBox.text);
+		const FontDefinition &fontDef = fontLibrary.getDefinition(textBox.fontDefIndex);
+		const Palette *tabColorPalette = (textBox.tabColorPaletteID >= 0) ? &textureManager.getPaletteHandle(textBox.tabColorPaletteID) : nullptr;
+		const TextRenderShadowInfo *shadowInfoPtr = textBox.shadowInfo.has_value() ? &(*textBox.shadowInfo) : nullptr;
+		const bool isCursorVisible = textBox.isCursorVisible();
+
+		TextRenderUtils::drawTextLines(textLines, fontDef, 0, 0, textBox.defaultColor, tabColorPalette, textBox.alignment, textBox.lineSpacing, shadowInfoPtr, isCursorVisible, texels);
+
+		renderer.unlockUiTexture(textBoxTextureID);
+		textBox.dirty = false;
+	}
+
+	for (UiListBox &listBox : this->listBoxes.values)
+	{
+		if (!listBox.dirty)
+		{
+			continue;
+		}
+
+		const UiTextureID listBoxTextureID = listBox.textureID;
+		LockedTexture lockedTexture = renderer.lockUiTexture(listBoxTextureID);
+		if (!lockedTexture.isValid())
+		{
+			DebugLogError("Couldn't lock list box UI texture for updating.");
+			return;
+		}
+
+		Span2D<uint32_t> texels = lockedTexture.getTexels32();
+		texels.fill(0);
+
+		const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
+		const int itemHeight = fontDef.characterHeight;
+
+		for (int i = 0; i < static_cast<int>(listBox.items.size()); i++)
+		{
+			const UiListBoxItem &item = listBox.items[i];
+			const int listBoxColumnCount = static_cast<int>(listBox.columnPixelXOffsets.size());
+
+			for (int columnIndex = 0; columnIndex < listBoxColumnCount; columnIndex++)
+			{
+				const std::string &itemColumnText = item.textColumns[columnIndex];
+				const int itemColumnX = listBox.columnPixelXOffsets[columnIndex];
+				const double itemCurrentLocalY = listBox.getItemCurrentLocalY(i);
+				const Rect itemLocalRect(
+					itemColumnX,
+					static_cast<int>(itemCurrentLocalY),
+					listBox.textureWidth - itemColumnX,
+					itemHeight);
+
+				Color itemColor = item.overrideColor.value_or(listBox.defaultTextColor);
+				if ((i == listBox.highlightedItemIndex) && listBox.highlightedTextColor.has_value())
+				{
+					itemColor = *listBox.highlightedTextColor;
+				}
+
+				const Palette *tabColorPalette = nullptr; // No tab colors supported in list box text.
+				constexpr TextRenderShadowInfo *shadowInfo = nullptr;
+				TextRenderUtils::drawTextLine(itemColumnText, fontDef, itemLocalRect.getLeft(), itemLocalRect.getTop(), itemColor, tabColorPalette, shadowInfo, texels);
+			}
+		}
+
+		renderer.unlockUiTexture(listBoxTextureID);
+		listBox.dirty = false;
+	}
+
+	for (UiMessageBox &messageBox : this->messageBoxes.values)
+	{
+		if (!messageBox.dirty)
+		{
+			continue;
+		}
+
+		const Int2 textureDims = messageBox.getTotalTextureSize();
+		if (messageBox.textureID >= 0)
+		{
+			if (messageBox.textureID != this->invalidTextureID)
+			{
+				renderer.freeUiTexture(messageBox.textureID);
+			}
+
+			messageBox.textureID = renderer.createUiTexture(textureDims.x, textureDims.y);
+		}
+
+		const UiTextureID messageBoxTextureID = messageBox.textureID;
+		LockedTexture lockedTexture = renderer.lockUiTexture(messageBoxTextureID);
+		if (!lockedTexture.isValid())
+		{
+			DebugLogError("Couldn't lock message box UI texture for updating.");
+			return;
+		}
+
+		Span2D<uint32_t> texels = lockedTexture.getTexels32();
+		texels.fill(0);
+
+		const Int2 titleTextureSize = messageBox.getTitleTextureSize();
+		Span2D<uint32_t> titleTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, 0, textureDims.x, titleTextureSize.y);
+		TextureUtils::populateGeneratedTexture(messageBox.patternType, titleTexelsSubSpan, textureManager, renderer);
+
+		for (int i = 0; i < messageBox.buttonCount; i++)
+		{
+			const Rect buttonRect = messageBox.getButtonTextureRect(i);
+			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
+			TextureUtils::populateGeneratedTexture(messageBox.patternType, buttonTexelsSubSpan, textureManager, renderer);
+		}
+
+		const Palette &palette = textureManager.getPaletteHandle(messageBox.paletteID);
+		const TextAlignment textAlignment = TextAlignment::MiddleCenter;
+
+		const FontDefinition &titleFontDef = fontLibrary.getDefinition(messageBox.titleFontDefIndex);
+		const Buffer<std::string_view> titleTextLines = TextRenderUtils::getTextLines(messageBox.titleText);
+		TextRenderUtils::drawTextLines(titleTextLines, titleFontDef, 0, 0, messageBox.titleTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, titleTexelsSubSpan);
+
+		const FontDefinition &buttonFontDef = fontLibrary.getDefinition(messageBox.buttonFontDefIndex);
+		for (int i = 0; i < messageBox.buttonCount; i++)
+		{
+			const Rect buttonRect = messageBox.getButtonTextureRect(i);
+			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
+			const Buffer<std::string_view> buttonTextLines = TextRenderUtils::getTextLines(messageBox.buttonTexts[i]);
+			TextRenderUtils::drawTextLines(buttonTextLines, buttonFontDef, 0, 0, messageBox.buttonTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, buttonTexelsSubSpan);
+		}
+
+		renderer.unlockUiTexture(messageBoxTextureID);
+		messageBox.dirty = false;
+	}
+}
+
+void UiManager::updateLayoutFromContent(const Renderer &renderer)
 {
 	// Update element sizes with no dependency.
 	for (UiElement &element : this->elements.values)
@@ -1930,6 +2275,12 @@ void UiManager::updateLayouts(const Renderer &renderer)
 			{
 				const UiListBox &listBox = this->listBoxes.get(element.listBoxInstID);
 				transform.size = GetListBoxContentSize(listBox);
+				break;
+			}
+			case UiElementType::MessageBox:
+			{
+				const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+				transform.size = GetMessageBoxContentSize(messageBox, renderer);
 				break;
 			}
 			case UiElementType::ImageSliced:
@@ -1960,6 +2311,7 @@ void UiManager::updateLayouts(const Renderer &renderer)
 			case UiElementType::Image:
 			case UiElementType::TextBox:
 			case UiElementType::ListBox:
+			case UiElementType::MessageBox:
 				break;
 			case UiElementType::ImageSliced:
 			{
@@ -1987,8 +2339,10 @@ void UiManager::updateLayouts(const Renderer &renderer)
 	}
 }
 
-void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &renderer)
+void UiManager::updateTexturesPostLayout(TextureManager &textureManager, Renderer &renderer)
 {
+	const FontLibrary &fontLibrary = FontLibrary::getInstance();
+
 	for (const UiElement &element : this->elements.values)
 	{
 		if (element.type != UiElementType::ImageSliced)
@@ -2026,92 +2380,6 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 		renderer.unlockUiTexture(imageSliced.textureID);
 
 		imageSliced.dirty = false;
-	}
-
-	for (UiTextBox &textBox : this->textBoxes.values)
-	{
-		if (!textBox.dirty)
-		{
-			continue;
-		}
-
-		const UiTextureID textBoxTextureID = textBox.textureID;
-		LockedTexture lockedTexture = renderer.lockUiTexture(textBoxTextureID);
-		if (!lockedTexture.isValid())
-		{
-			DebugLogError("Couldn't lock text box UI texture for updating.");
-			return;
-		}
-
-		Span2D<uint32_t> texels = lockedTexture.getTexels32();
-		texels.fill(0);
-
-		const FontLibrary &fontLibrary = FontLibrary::getInstance();
-		const FontDefinition &fontDef = fontLibrary.getDefinition(textBox.fontDefIndex);
-
-		const Buffer<std::string_view> textLines = TextRenderUtils::getTextLines(textBox.text);
-		const Palette *tabColorPalette = (textBox.tabColorPaletteID >= 0) ? &textureManager.getPaletteHandle(textBox.tabColorPaletteID) : nullptr;
-		const TextRenderShadowInfo *shadowInfoPtr = textBox.shadowInfo.has_value() ? &(*textBox.shadowInfo) : nullptr;
-		const bool isCursorVisible = textBox.isCursorVisible();
-
-		TextRenderUtils::drawTextLines(textLines, fontDef, 0, 0, textBox.defaultColor, tabColorPalette, textBox.alignment, textBox.lineSpacing, shadowInfoPtr, isCursorVisible, texels);
-
-		renderer.unlockUiTexture(textBoxTextureID);
-		textBox.dirty = false;
-	}
-
-	for (UiListBox &listBox : this->listBoxes.values)
-	{
-		if (!listBox.dirty)
-		{
-			continue;
-		}
-
-		const UiTextureID listBoxTextureID = listBox.textureID;
-		LockedTexture lockedTexture = renderer.lockUiTexture(listBoxTextureID);
-		if (!lockedTexture.isValid())
-		{
-			DebugLogError("Couldn't lock list box UI texture for updating.");
-			return;
-		}
-
-		Span2D<uint32_t> texels = lockedTexture.getTexels32();
-		texels.fill(0);
-
-		const FontLibrary &fontLibrary = FontLibrary::getInstance();
-		const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
-		const int itemHeight = fontDef.characterHeight;
-
-		for (int i = 0; i < static_cast<int>(listBox.items.size()); i++)
-		{
-			const UiListBoxItem &item = listBox.items[i];
-			const int listBoxColumnCount = static_cast<int>(listBox.columnPixelXOffsets.size());
-
-			for (int columnIndex = 0; columnIndex < listBoxColumnCount; columnIndex++)
-			{
-				const std::string &itemColumnText = item.textColumns[columnIndex];
-				const int itemColumnX = listBox.columnPixelXOffsets[columnIndex];
-				const double itemCurrentLocalY = listBox.getItemCurrentLocalY(i);
-				const Rect itemLocalRect(
-					itemColumnX,
-					static_cast<int>(itemCurrentLocalY),
-					listBox.textureWidth - itemColumnX,
-					itemHeight);
-
-				Color itemColor = item.overrideColor.value_or(listBox.defaultTextColor);
-				if ((i == listBox.highlightedItemIndex) && listBox.highlightedTextColor.has_value())
-				{
-					itemColor = *listBox.highlightedTextColor;
-				}
-
-				const Palette *tabColorPalette = nullptr; // No tab colors supported in list box text.
-				constexpr TextRenderShadowInfo *shadowInfo = nullptr;
-				TextRenderUtils::drawTextLine(itemColumnText, fontDef, itemLocalRect.getLeft(), itemLocalRect.getTop(), itemColor, tabColorPalette, shadowInfo, texels);
-			}
-		}
-
-		renderer.unlockUiTexture(listBoxTextureID);
-		listBox.dirty = false;
 	}
 }
 
@@ -2191,6 +2459,12 @@ void UiManager::updateDrawList(const Window &window)
 		{
 			const UiListBox &listBox = this->listBoxes.get(element->listBoxInstID);
 			textureID = listBox.textureID;
+			break;
+		}
+		case UiElementType::MessageBox:
+		{
+			const UiMessageBox &messageBox = this->messageBoxes.get(element->messageBoxInstID);
+			textureID = messageBox.textureID;
 			break;
 		}
 		case UiElementType::Button:

@@ -272,8 +272,8 @@ void ChooseAttributesUI::create(Game &game)
 	initialPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
 	initialPopUpImageElementInitInfo.drawOrder = 0;
 
-	const int initialPopUpImageTextureWidth = ChooseAttributesUiView::getDistributePointsTextBoxTextureWidth(initialPopUpTextBoxRect.width);
-	const int initialPopUpImageTextureHeight = ChooseAttributesUiView::getDistributePointsTextBoxTextureHeight(initialPopUpTextBoxRect.height);
+	const int initialPopUpImageTextureWidth = initialPopUpTextBoxRect.width + 12;
+	const int initialPopUpImageTextureHeight = initialPopUpTextBoxRect.height + 12;
 	UiTextureID initialPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::InitialTextPatternType, initialPopUpImageTextureWidth, initialPopUpImageTextureHeight, textureManager, renderer);
 	uiManager.createImage(initialPopUpImageElementInitInfo, initialPopUpImageTextureID, state.initialPopUpContextInstID, renderer);
 
@@ -291,102 +291,33 @@ void ChooseAttributesUI::create(Game &game)
 	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onInitialPopUpBackInputAction, ContextName_InitialPopUp, inputManager);
 
 	// Save/Reroll popup.
-	const MessageBoxBackgroundProperties saveRerollBackgroundProperties = ChooseAttributesUiView::getMessageBoxBackgroundProperties();
-
 	UiContextInitInfo saveRerollContextInitInfo;
 	saveRerollContextInitInfo.name = ContextName_SaveReroll;
 	saveRerollContextInitInfo.drawOrder = 1;
 	state.saveRerollContextInstID = uiManager.createContext(saveRerollContextInitInfo);
 
-	UiElementInitInfo saveRerollTitleTextBoxElementInitInfo;
-	saveRerollTitleTextBoxElementInitInfo.name = "ChooseAttributesSaveRerollTitleTextBox";
-	saveRerollTitleTextBoxElementInitInfo.position = ChooseAttributesUiView::MessageBoxTitleCenterPoint;
-	saveRerollTitleTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	saveRerollTitleTextBoxElementInitInfo.drawOrder = 1;
+	UiElementInitInfo saveRerollMessageBoxElementInitInfo;
+	saveRerollMessageBoxElementInitInfo.name = "ChooseAttributesSaveRerollMessageBox";
+	saveRerollMessageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
+	saveRerollMessageBoxElementInitInfo.pivotType = UiPivotType::Middle;
+	saveRerollMessageBoxElementInitInfo.drawOrder = 1;
 
-	UiTextBoxInitInfo saveRerollTitleTextBoxInitInfo;
-	saveRerollTitleTextBoxInitInfo.text = ChooseAttributesUiModel::getMessageBoxTitleText(game);
-	saveRerollTitleTextBoxInitInfo.fontName = ChooseAttributesUiView::MessageBoxTitleFontName;
-	saveRerollTitleTextBoxInitInfo.defaultColor = ChooseAttributesUiView::MessageBoxTitleColor;
-	saveRerollTitleTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	const UiElementInstanceID saveRerollTextBoxElementInstID = uiManager.createTextBox(saveRerollTitleTextBoxElementInitInfo, saveRerollTitleTextBoxInitInfo, state.saveRerollContextInstID, renderer);
-	const Rect saveRerollTitleTextBoxRect = uiManager.getTransformGlobalRect(saveRerollTextBoxElementInstID);
-
-	UiElementInitInfo saveRerollTitleImageElementInitInfo;
-	saveRerollTitleImageElementInitInfo.name = "ChooseAttributesSaveRerollTitleImage";
-	saveRerollTitleImageElementInitInfo.position = saveRerollTitleTextBoxRect.getCenter();
-	saveRerollTitleImageElementInitInfo.pivotType = UiPivotType::Middle;
-	saveRerollTitleImageElementInitInfo.drawOrder = 0;
-
-	const int saveRerollTitleImageTextureWidth = saveRerollTitleTextBoxRect.width + saveRerollBackgroundProperties.extraTitleWidth;
-	const int saveRerollTitleImageTextureHeight = *saveRerollBackgroundProperties.heightOverride;
-	UiTextureID saveRerollTitleImageTextureID = uiManager.getOrAddTexture(saveRerollBackgroundProperties.patternType, saveRerollTitleImageTextureWidth, saveRerollTitleImageTextureHeight, textureManager, renderer);
-	const UiElementInstanceID saveRerollTitleImageElementInstID = uiManager.createImage(saveRerollTitleImageElementInitInfo, saveRerollTitleImageTextureID, state.saveRerollContextInstID, renderer);
-	const Rect saveRerollTitleImageTransformRect = uiManager.getTransformGlobalRect(saveRerollTitleImageElementInstID);
-
-	UiElementInitInfo saveRerollSaveTextBoxElementInitInfo;
-	saveRerollSaveTextBoxElementInitInfo.name = "ChooseAttributesSaveRerollSaveTextBox";
-	saveRerollSaveTextBoxElementInitInfo.position = Int2(saveRerollTitleImageTransformRect.getCenter().x, saveRerollTitleImageTransformRect.getBottom() + (saveRerollBackgroundProperties.itemTextureHeight / 2));
-	saveRerollSaveTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	saveRerollSaveTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo saveRerollSaveTextBoxInitInfo;
-	saveRerollSaveTextBoxInitInfo.text = ChooseAttributesUiModel::getMessageBoxSaveText(game);
-	saveRerollSaveTextBoxInitInfo.fontName = ChooseAttributesUiView::MessageBoxItemFontName;
-	saveRerollSaveTextBoxInitInfo.defaultColor = ChooseAttributesUiView::MessageBoxItemTextColor;
-	saveRerollSaveTextBoxInitInfo.tabColorPaletteID = ChooseAttributesUiView::getMessageBoxTextBoxPaletteID(textureManager);
-	saveRerollSaveTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	uiManager.createTextBox(saveRerollSaveTextBoxElementInitInfo, saveRerollSaveTextBoxInitInfo, state.saveRerollContextInstID, renderer);
-
-	UiElementInitInfo saveRerollSaveImageElementInitInfo;
-	saveRerollSaveImageElementInitInfo.name = "ChooseAttributesSaveRerollSaveImage";
-	saveRerollSaveImageElementInitInfo.position = saveRerollTitleImageTransformRect.getBottomLeft();
-	saveRerollSaveImageElementInitInfo.drawOrder = 0;
-
-	const UiTextureID saveRerollSaveImageTextureID = uiManager.getOrAddTexture(saveRerollBackgroundProperties.patternType, saveRerollTitleImageTransformRect.width, saveRerollBackgroundProperties.itemTextureHeight, textureManager, renderer);
-	uiManager.createImage(saveRerollSaveImageElementInitInfo, saveRerollSaveImageTextureID, state.saveRerollContextInstID, renderer);
-
-	UiElementInitInfo saveRerollSaveButtonElementInitInfo;
-	saveRerollSaveButtonElementInitInfo.name = "ChooseAttributesSaveRerollSaveButton";
-	saveRerollSaveButtonElementInitInfo.position = saveRerollSaveImageElementInitInfo.position;
-	saveRerollSaveButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo saveRerollSaveButtonInitInfo;
-	saveRerollSaveButtonInitInfo.callback = ChooseAttributesUI::onSaveRerollSaveButtonSelected;
-	saveRerollSaveButtonInitInfo.contentElementName = saveRerollSaveImageElementInitInfo.name;
-	uiManager.createButton(saveRerollSaveButtonElementInitInfo, saveRerollSaveButtonInitInfo, state.saveRerollContextInstID);
-
-	UiElementInitInfo saveRerollRerollTextBoxElementInitInfo;
-	saveRerollRerollTextBoxElementInitInfo.name = "ChooseAttributesSaveRerollRerollTextBox";
-	saveRerollRerollTextBoxElementInitInfo.position = Int2(saveRerollTitleImageTransformRect.getCenter().x, saveRerollTitleImageTransformRect.getBottom() + ((3 * saveRerollBackgroundProperties.itemTextureHeight) / 2));
-	saveRerollRerollTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	saveRerollRerollTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo saveRerollRerollTextBoxInitInfo;
-	saveRerollRerollTextBoxInitInfo.text = ChooseAttributesUiModel::getMessageBoxRerollText(game);
-	saveRerollRerollTextBoxInitInfo.fontName = ChooseAttributesUiView::MessageBoxItemFontName;
-	saveRerollRerollTextBoxInitInfo.defaultColor = ChooseAttributesUiView::MessageBoxItemTextColor;
-	saveRerollRerollTextBoxInitInfo.tabColorPaletteID = saveRerollSaveTextBoxInitInfo.tabColorPaletteID;
-	saveRerollRerollTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	uiManager.createTextBox(saveRerollRerollTextBoxElementInitInfo, saveRerollRerollTextBoxInitInfo, state.saveRerollContextInstID, renderer);
-
-	UiElementInitInfo saveRerollRerollImageElementInitInfo;
-	saveRerollRerollImageElementInitInfo.name = "ChooseAttributesSaveRerollRerollImage";
-	saveRerollRerollImageElementInitInfo.position = saveRerollTitleImageTransformRect.getBottomLeft() + Int2(0, saveRerollBackgroundProperties.itemTextureHeight);
-	saveRerollRerollImageElementInitInfo.drawOrder = 0;
-
-	const UiTextureID saveRerollRerollImageTextureID = uiManager.getOrAddTexture(saveRerollBackgroundProperties.patternType, saveRerollTitleImageTransformRect.width, saveRerollBackgroundProperties.itemTextureHeight, textureManager, renderer);
-	uiManager.createImage(saveRerollRerollImageElementInitInfo, saveRerollRerollImageTextureID, state.saveRerollContextInstID, renderer);
-
-	UiElementInitInfo saveRerollRerollButtonElementInitInfo;
-	saveRerollRerollButtonElementInitInfo.name = "ChooseAttributesSaveRerollRerollButton";
-	saveRerollRerollButtonElementInitInfo.position = saveRerollRerollImageElementInitInfo.position;
-	saveRerollRerollButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo saveRerollRerollButtonInitInfo;
-	saveRerollRerollButtonInitInfo.callback = ChooseAttributesUI::onSaveRerollRerollButtonSelected;
-	saveRerollRerollButtonInitInfo.contentElementName = saveRerollRerollImageElementInitInfo.name;
-	uiManager.createButton(saveRerollRerollButtonElementInitInfo, saveRerollRerollButtonInitInfo, state.saveRerollContextInstID);
+	UiMessageBoxInitInfo saveRerollMessageBoxInitInfo;
+	saveRerollMessageBoxInitInfo.titleText = ChooseAttributesUiModel::getMessageBoxTitleText(game);
+	saveRerollMessageBoxInitInfo.titleFontName = ChooseAttributesUiView::MessageBoxTitleFontName;
+	saveRerollMessageBoxInitInfo.titleTextColor = ChooseAttributesUiView::MessageBoxTitleColor;
+	saveRerollMessageBoxInitInfo.titleMinWidth = 0;
+	saveRerollMessageBoxInitInfo.titleMinHeight = 24;
+	saveRerollMessageBoxInitInfo.titleLineSpacing = 1;
+	saveRerollMessageBoxInitInfo.addButton(ChooseAttributesUiModel::getMessageBoxSaveText(game), ChooseAttributesUI::onSaveRerollSaveButtonSelected);
+	saveRerollMessageBoxInitInfo.addButton(ChooseAttributesUiModel::getMessageBoxRerollText(game), ChooseAttributesUI::onSaveRerollRerollButtonSelected);
+	saveRerollMessageBoxInitInfo.buttonFontName = ChooseAttributesUiView::MessageBoxItemFontName;
+	saveRerollMessageBoxInitInfo.buttonTextColor = ChooseAttributesUiView::MessageBoxItemTextColor;
+	saveRerollMessageBoxInitInfo.buttonMinHeight = 24;
+	saveRerollMessageBoxInitInfo.patternType = ChooseAttributesUiView::MessageBoxPatternType;
+	saveRerollMessageBoxInitInfo.paddingWidth = 6;
+	saveRerollMessageBoxInitInfo.paddingHeight = 0;
+	uiManager.createMessageBox(saveRerollMessageBoxElementInitInfo, saveRerollMessageBoxInitInfo, state.saveRerollContextInstID, textureManager, renderer);
 
 	uiManager.addInputActionListener(InputActionName::SaveAttributes, ChooseAttributesUI::onSaveRerollSaveInputAction, ContextName_SaveReroll, inputManager);
 	uiManager.addInputActionListener(InputActionName::RerollAttributes, ChooseAttributesUI::onSaveRerollRerollInputAction, ContextName_SaveReroll, inputManager);
@@ -419,8 +350,8 @@ void ChooseAttributesUI::create(Game &game)
 	remainingPointsPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
 	remainingPointsPopUpImageElementInitInfo.drawOrder = 0;
 
-	const int remainingPointsPopUpImageTextureWidth = ChooseAttributesUiView::getAppearanceTextBoxTextureWidth(remainingPointsPopUpTextBoxRect.width);
-	const int remainingPointsPopUpImageTextureHeight = ChooseAttributesUiView::getAppearanceTextBoxTextureWidth(remainingPointsPopUpTextBoxRect.height);
+	const int remainingPointsPopUpImageTextureWidth = remainingPointsPopUpTextBoxRect.width + 10;
+	const int remainingPointsPopUpImageTextureHeight = remainingPointsPopUpTextBoxRect.height + 12;
 	const UiTextureID remainingPointsPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::AppearanceTextPatternType, remainingPointsPopUpImageTextureWidth, remainingPointsPopUpImageTextureHeight, textureManager, renderer);
 	uiManager.createImage(remainingPointsPopUpImageElementInitInfo, remainingPointsPopUpImageTextureID, state.remainingPointsPopUpContextInstID, renderer);
 
@@ -464,8 +395,8 @@ void ChooseAttributesUI::create(Game &game)
 	portraitPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
 	portraitPopUpImageElementInitInfo.drawOrder = 0;
 
-	const int portraitPopUpImageTextureWidth = ChooseAttributesUiView::getAppearanceTextBoxTextureWidth(portraitPopUpTextBoxRect.width);
-	const int portraitPopUpImageTextureHeight = ChooseAttributesUiView::getAppearanceTextBoxTextureWidth(portraitPopUpTextBoxRect.height);
+	const int portraitPopUpImageTextureWidth = portraitPopUpTextBoxRect.width + 10;
+	const int portraitPopUpImageTextureHeight = portraitPopUpTextBoxRect.height + 12;
 	const UiTextureID portraitPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::AppearanceTextPatternType, portraitPopUpImageTextureWidth, portraitPopUpImageTextureHeight, textureManager, renderer);
 	uiManager.createImage(portraitPopUpImageElementInitInfo, portraitPopUpImageTextureID, state.portraitPopUpContextInstID, renderer);
 

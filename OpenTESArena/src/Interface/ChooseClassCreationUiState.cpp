@@ -29,17 +29,13 @@ void ChooseClassCreationUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(ChooseClassCreationUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
+	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("ChooseClassCreationMessageBox");
 	const std::string titleText = ChooseClassCreationUiModel::getTitleText(game);
-	const UiElementInstanceID titleTextBoxElementInstID = uiManager.getElementByName("ChooseClassCreationTitleTextBox");
-	uiManager.setTextBoxText(titleTextBoxElementInstID, titleText.c_str());
-
 	const std::string generateText = ChooseClassCreationUiModel::getGenerateButtonText(game);
-	const UiElementInstanceID generateTextBoxElementInstID = uiManager.getElementByName("ChooseClassCreationGenerateTextBox");
-	uiManager.setTextBoxText(generateTextBoxElementInstID, generateText.c_str());
-
 	const std::string selectText = ChooseClassCreationUiModel::getSelectButtonText(game);
-	const UiElementInstanceID selectTextBoxElementInstID = uiManager.getElementByName("ChooseClassCreationSelectTextBox");
-	uiManager.setTextBoxText(selectTextBoxElementInstID, selectText.c_str());
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, titleText.c_str());
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 0, generateText.c_str());
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 1, selectText.c_str());
 
 	game.setCursorOverride(std::nullopt);
 }

@@ -28,16 +28,12 @@ void ChooseGenderUI::create(Game &game)
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
 	const std::string titleText = ChooseGenderUiModel::getTitleText(game);
-	const UiElementInstanceID titleTextBoxElementInstID = uiManager.getElementByName("ChooseGenderTitleTextBox");
-	uiManager.setTextBoxText(titleTextBoxElementInstID, titleText.c_str());
-
 	const std::string maleText = ChooseGenderUiModel::getMaleText(game);
-	const UiElementInstanceID maleTextBoxElementInstID = uiManager.getElementByName("ChooseGenderMaleTextBox");
-	uiManager.setTextBoxText(maleTextBoxElementInstID, maleText.c_str());
-
 	const std::string femaleText = ChooseGenderUiModel::getFemaleText(game);
-	const UiElementInstanceID femaleTextBoxElementInstID = uiManager.getElementByName("ChooseGenderFemaleTextBox");
-	uiManager.setTextBoxText(femaleTextBoxElementInstID, femaleText.c_str());
+	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("ChooseGenderMessageBox");
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, titleText.c_str());
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 0, maleText.c_str());
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 1, femaleText.c_str());
 }
 
 void ChooseGenderUI::destroy()
@@ -45,7 +41,7 @@ void ChooseGenderUI::destroy()
 	ChooseGenderUiState &state = ChooseGenderUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	
+
 	if (state.contextInstID >= 0)
 	{
 		uiManager.freeContext(state.contextInstID, game.inputManager, game.renderer);
