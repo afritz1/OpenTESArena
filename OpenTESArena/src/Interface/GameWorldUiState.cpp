@@ -1244,57 +1244,6 @@ void GameWorldUI::showCampModal()
 
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
-	constexpr int campModalImageTextureWidth = 156;
-	constexpr int campModalImageTextureHeight = 24;
-	const UiTextureID campModalImageTextureID = uiManager.getOrAddTexture(UiTexturePatternType::Dark, campModalImageTextureWidth, campModalImageTextureHeight, textureManager, renderer);
-
-	constexpr Color campModalTextColor(215, 158, 4);
-
-	UiElementInitInfo campModalTitleImageElementInitInfo;
-	campModalTitleImageElementInitInfo.name = "GameWorldCampModalTitleImage";
-	campModalTitleImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, 80);
-	campModalTitleImageElementInitInfo.pivotType = UiPivotType::Middle;
-	uiManager.createImage(campModalTitleImageElementInitInfo, campModalImageTextureID, state.campModalContextInstID, renderer);
-
-	UiElementInitInfo campModalTitleTextBoxElementInitInfo;
-	campModalTitleTextBoxElementInitInfo.name = "GameWorldCampModalTitleTextBox";
-	campModalTitleTextBoxElementInitInfo.position = campModalTitleImageElementInitInfo.position;
-	campModalTitleTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	campModalTitleTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo campModalTitleTextBoxInitInfo;
-	campModalTitleTextBoxInitInfo.text = GameWorldUiModel::getCampModalTitleText(exeData);
-	campModalTitleTextBoxInitInfo.fontName = ArenaFontName::A;
-	campModalTitleTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	campModalTitleTextBoxInitInfo.defaultColor = campModalTextColor;
-	campModalTitleTextBoxInitInfo.tabColorPaletteID = GameWorldUiView::getCampModalTextBoxPaletteID(textureManager);
-	uiManager.createTextBox(campModalTitleTextBoxElementInitInfo, campModalTitleTextBoxInitInfo, state.campModalContextInstID, renderer);
-
-	UiElementInitInfo campModalManualHoursImageElementInitInfo;
-	campModalManualHoursImageElementInitInfo.name = "GameWorldCampModalManualHoursImage";
-	campModalManualHoursImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, campModalTitleImageElementInitInfo.position.y + campModalImageTextureHeight);
-	campModalManualHoursImageElementInitInfo.pivotType = UiPivotType::Middle;
-	uiManager.createImage(campModalManualHoursImageElementInitInfo, campModalImageTextureID, state.campModalContextInstID, renderer);
-
-	UiElementInitInfo campModalManualHoursTextBoxElementInitInfo;
-	campModalManualHoursTextBoxElementInitInfo.name = "GameWorldCampModalManualHoursTextBox";
-	campModalManualHoursTextBoxElementInitInfo.position = campModalManualHoursImageElementInitInfo.position;
-	campModalManualHoursTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	campModalManualHoursTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo campModalManualHoursTextBoxInitInfo;
-	campModalManualHoursTextBoxInitInfo.text = GameWorldUiModel::getCampModalManualHoursText(exeData);
-	campModalManualHoursTextBoxInitInfo.fontName = ArenaFontName::A;
-	campModalManualHoursTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	campModalManualHoursTextBoxInitInfo.defaultColor = campModalTextColor;
-	campModalManualHoursTextBoxInitInfo.tabColorPaletteID = campModalTitleTextBoxInitInfo.tabColorPaletteID;
-	uiManager.createTextBox(campModalManualHoursTextBoxElementInitInfo, campModalManualHoursTextBoxInitInfo, state.campModalContextInstID, renderer);
-
-	UiElementInitInfo campModalManualHoursButtonElementInitInfo;
-	campModalManualHoursButtonElementInitInfo.name = "GameWorldCampModalManualHoursButton";
-	campModalManualHoursButtonElementInitInfo.position = campModalManualHoursImageElementInitInfo.position;
-	campModalManualHoursButtonElementInitInfo.pivotType = UiPivotType::Middle;
-
 	auto campModalManualHoursButtonCallback = [](MouseButtonType)
 	{
 		GameWorldUiState &state = GameWorldUI::state;
@@ -1303,36 +1252,6 @@ void GameWorldUI::showCampModal()
 		game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
 		GameWorldUI::showCampManualHoursModal();
 	};
-
-	UiButtonInitInfo campModalManualHoursButtonInitInfo;
-	campModalManualHoursButtonInitInfo.callback = campModalManualHoursButtonCallback;
-	campModalManualHoursButtonInitInfo.contentElementName = campModalManualHoursImageElementInitInfo.name;
-	uiManager.createButton(campModalManualHoursButtonElementInitInfo, campModalManualHoursButtonInitInfo, state.campModalContextInstID);
-
-	UiElementInitInfo campModalUntilHealedImageElementInitInfo;
-	campModalUntilHealedImageElementInitInfo.name = "GameWorldCampModalUntilHealedImage";
-	campModalUntilHealedImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, campModalManualHoursImageElementInitInfo.position.y + campModalImageTextureHeight);
-	campModalUntilHealedImageElementInitInfo.pivotType = UiPivotType::Middle;
-	uiManager.createImage(campModalUntilHealedImageElementInitInfo, campModalImageTextureID, state.campModalContextInstID, renderer);
-
-	UiElementInitInfo campModalUntilHealedTextBoxElementInitInfo;
-	campModalUntilHealedTextBoxElementInitInfo.name = "GameWorldCampModalUntilHealedTextBox";
-	campModalUntilHealedTextBoxElementInitInfo.position = campModalUntilHealedImageElementInitInfo.position;
-	campModalUntilHealedTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	campModalUntilHealedTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo campModalUntilHealedTextBoxInitInfo;
-	campModalUntilHealedTextBoxInitInfo.text = GameWorldUiModel::getCampModalUntilHealedText(exeData);
-	campModalUntilHealedTextBoxInitInfo.fontName = ArenaFontName::A;
-	campModalUntilHealedTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	campModalUntilHealedTextBoxInitInfo.defaultColor = campModalTextColor;
-	campModalUntilHealedTextBoxInitInfo.tabColorPaletteID = campModalManualHoursTextBoxInitInfo.tabColorPaletteID;
-	uiManager.createTextBox(campModalUntilHealedTextBoxElementInitInfo, campModalUntilHealedTextBoxInitInfo, state.campModalContextInstID, renderer);
-
-	UiElementInitInfo campModalUntilHealedButtonElementInitInfo;
-	campModalUntilHealedButtonElementInitInfo.name = "GameWorldCampModalUntilHealedButton";
-	campModalUntilHealedButtonElementInitInfo.position = campModalUntilHealedImageElementInitInfo.position;
-	campModalUntilHealedButtonElementInitInfo.pivotType = UiPivotType::Middle;
 
 	auto campModalUntilHealedButtonCallback = [&exeData](MouseButtonType)
 	{
@@ -1354,10 +1273,29 @@ void GameWorldUI::showCampModal()
 		GameWorldUI::onPauseChanged(false);
 	};
 
-	UiButtonInitInfo campModalUntilHealedButtonInitInfo;
-	campModalUntilHealedButtonInitInfo.callback = campModalUntilHealedButtonCallback;
-	campModalUntilHealedButtonInitInfo.contentElementName = campModalUntilHealedImageElementInitInfo.name;
-	uiManager.createButton(campModalUntilHealedButtonElementInitInfo, campModalUntilHealedButtonInitInfo, state.campModalContextInstID);
+	constexpr Color campModalTextColor(215, 158, 4);
+
+	UiElementInitInfo campModalMessageBoxElementInitInfo;
+	campModalMessageBoxElementInitInfo.name = "GameWorldCampModalMessageBox";
+	campModalMessageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
+	campModalMessageBoxElementInitInfo.pivotType = UiPivotType::Middle;
+
+	UiMessageBoxInitInfo campModalMessageBoxInitInfo;
+	campModalMessageBoxInitInfo.titleText = GameWorldUiModel::getCampModalTitleText(exeData);
+	campModalMessageBoxInitInfo.titleFontName = ArenaFontName::A;
+	campModalMessageBoxInitInfo.titleTextColor = campModalTextColor;
+	campModalMessageBoxInitInfo.titleMinWidth = 156;
+	campModalMessageBoxInitInfo.titleMinHeight = 24;
+	campModalMessageBoxInitInfo.titleLineSpacing = 1;
+	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalManualHoursText(exeData), campModalManualHoursButtonCallback);	
+	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalUntilHealedText(exeData), campModalUntilHealedButtonCallback);
+	campModalMessageBoxInitInfo.buttonFontName = ArenaFontName::A;
+	campModalMessageBoxInitInfo.buttonTextColor = campModalTextColor;
+	campModalMessageBoxInitInfo.buttonMinHeight = 24;
+	campModalMessageBoxInitInfo.patternType = UiTexturePatternType::Dark;
+	campModalMessageBoxInitInfo.paddingWidth = 6;
+	campModalMessageBoxInitInfo.paddingHeight = 0;
+	uiManager.createMessageBox(campModalMessageBoxElementInitInfo, campModalMessageBoxInitInfo, state.campModalContextInstID, textureManager, renderer);
 
 	UiElementInitInfo campModalBackButtonElementInitInfo;
 	campModalBackButtonElementInitInfo.name = "GameWorldCampModalBackButton";
