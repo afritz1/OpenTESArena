@@ -2101,7 +2101,155 @@ void UiManager::updateComponents(double dt)
 	}
 }
 
-void UiManager::updateLayouts(const Renderer &renderer)
+void UiManager::updateTexturesPreLayout(TextureManager &textureManager, Renderer &renderer)
+{
+	const FontLibrary &fontLibrary = FontLibrary::getInstance();
+
+	for (UiTextBox &textBox : this->textBoxes.values)
+	{
+		if (!textBox.dirty)
+		{
+			continue;
+		}
+
+		const UiTextureID textBoxTextureID = textBox.textureID;
+		LockedTexture lockedTexture = renderer.lockUiTexture(textBoxTextureID);
+		if (!lockedTexture.isValid())
+		{
+			DebugLogError("Couldn't lock text box UI texture for updating.");
+			return;
+		}
+
+		Span2D<uint32_t> texels = lockedTexture.getTexels32();
+		texels.fill(0);
+
+		const Buffer<std::string_view> textLines = TextRenderUtils::getTextLines(textBox.text);
+		const FontDefinition &fontDef = fontLibrary.getDefinition(textBox.fontDefIndex);
+		const Palette *tabColorPalette = (textBox.tabColorPaletteID >= 0) ? &textureManager.getPaletteHandle(textBox.tabColorPaletteID) : nullptr;
+		const TextRenderShadowInfo *shadowInfoPtr = textBox.shadowInfo.has_value() ? &(*textBox.shadowInfo) : nullptr;
+		const bool isCursorVisible = textBox.isCursorVisible();
+
+		TextRenderUtils::drawTextLines(textLines, fontDef, 0, 0, textBox.defaultColor, tabColorPalette, textBox.alignment, textBox.lineSpacing, shadowInfoPtr, isCursorVisible, texels);
+
+		renderer.unlockUiTexture(textBoxTextureID);
+		textBox.dirty = false;
+	}
+
+	for (UiListBox &listBox : this->listBoxes.values)
+	{
+		if (!listBox.dirty)
+		{
+			continue;
+		}
+
+		const UiTextureID listBoxTextureID = listBox.textureID;
+		LockedTexture lockedTexture = renderer.lockUiTexture(listBoxTextureID);
+		if (!lockedTexture.isValid())
+		{
+			DebugLogError("Couldn't lock list box UI texture for updating.");
+			return;
+		}
+
+		Span2D<uint32_t> texels = lockedTexture.getTexels32();
+		texels.fill(0);
+
+		const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
+		const int itemHeight = fontDef.characterHeight;
+
+		for (int i = 0; i < static_cast<int>(listBox.items.size()); i++)
+		{
+			const UiListBoxItem &item = listBox.items[i];
+			const int listBoxColumnCount = static_cast<int>(listBox.columnPixelXOffsets.size());
+
+			for (int columnIndex = 0; columnIndex < listBoxColumnCount; columnIndex++)
+			{
+				const std::string &itemColumnText = item.textColumns[columnIndex];
+				const int itemColumnX = listBox.columnPixelXOffsets[columnIndex];
+				const double itemCurrentLocalY = listBox.getItemCurrentLocalY(i);
+				const Rect itemLocalRect(
+					itemColumnX,
+					static_cast<int>(itemCurrentLocalY),
+					listBox.textureWidth - itemColumnX,
+					itemHeight);
+
+				Color itemColor = item.overrideColor.value_or(listBox.defaultTextColor);
+				if ((i == listBox.highlightedItemIndex) && listBox.highlightedTextColor.has_value())
+				{
+					itemColor = *listBox.highlightedTextColor;
+				}
+
+				const Palette *tabColorPalette = nullptr; // No tab colors supported in list box text.
+				constexpr TextRenderShadowInfo *shadowInfo = nullptr;
+				TextRenderUtils::drawTextLine(itemColumnText, fontDef, itemLocalRect.getLeft(), itemLocalRect.getTop(), itemColor, tabColorPalette, shadowInfo, texels);
+			}
+		}
+
+		renderer.unlockUiTexture(listBoxTextureID);
+		listBox.dirty = false;
+	}
+
+	for (UiMessageBox &messageBox : this->messageBoxes.values)
+	{
+		if (!messageBox.dirty)
+		{
+			continue;
+		}
+
+		const Int2 textureDims = messageBox.getTotalTextureSize();
+		if (messageBox.textureID >= 0)
+		{
+			if (messageBox.textureID != this->invalidTextureID)
+			{
+				renderer.freeUiTexture(messageBox.textureID);
+			}
+
+			messageBox.textureID = renderer.createUiTexture(textureDims.x, textureDims.y);
+		}
+
+		const UiTextureID messageBoxTextureID = messageBox.textureID;
+		LockedTexture lockedTexture = renderer.lockUiTexture(messageBoxTextureID);
+		if (!lockedTexture.isValid())
+		{
+			DebugLogError("Couldn't lock message box UI texture for updating.");
+			return;
+		}
+
+		Span2D<uint32_t> texels = lockedTexture.getTexels32();
+		texels.fill(0);
+
+		const Int2 titleTextureSize = messageBox.getTitleTextureSize();
+		Span2D<uint32_t> titleTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, 0, textureDims.x, titleTextureSize.y);
+		TextureUtils::populateGeneratedTexture(messageBox.patternType, titleTexelsSubSpan, textureManager, renderer);
+
+		for (int i = 0; i < messageBox.buttonCount; i++)
+		{
+			const Rect buttonRect = messageBox.getButtonTextureRect(i);
+			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
+			TextureUtils::populateGeneratedTexture(messageBox.patternType, buttonTexelsSubSpan, textureManager, renderer);
+		}
+
+		const Palette &palette = textureManager.getPaletteHandle(messageBox.paletteID);
+		const TextAlignment textAlignment = TextAlignment::MiddleCenter;
+
+		const FontDefinition &titleFontDef = fontLibrary.getDefinition(messageBox.titleFontDefIndex);
+		const Buffer<std::string_view> titleTextLines = TextRenderUtils::getTextLines(messageBox.titleText);
+		TextRenderUtils::drawTextLines(titleTextLines, titleFontDef, 0, 0, messageBox.titleTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, titleTexelsSubSpan);
+
+		const FontDefinition &buttonFontDef = fontLibrary.getDefinition(messageBox.buttonFontDefIndex);
+		for (int i = 0; i < messageBox.buttonCount; i++)
+		{
+			const Rect buttonRect = messageBox.getButtonTextureRect(i);
+			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
+			const Buffer<std::string_view> buttonTextLines = TextRenderUtils::getTextLines(messageBox.buttonTexts[i]);
+			TextRenderUtils::drawTextLines(buttonTextLines, buttonFontDef, 0, 0, messageBox.buttonTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, buttonTexelsSubSpan);
+		}
+
+		renderer.unlockUiTexture(messageBoxTextureID);
+		messageBox.dirty = false;
+	}
+}
+
+void UiManager::updateLayoutFromContent(const Renderer &renderer)
 {
 	// Update element sizes with no dependency.
 	for (UiElement &element : this->elements.values)
@@ -2191,7 +2339,7 @@ void UiManager::updateLayouts(const Renderer &renderer)
 	}
 }
 
-void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &renderer)
+void UiManager::updateTexturesPostLayout(TextureManager &textureManager, Renderer &renderer)
 {
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
 
@@ -2232,155 +2380,6 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 		renderer.unlockUiTexture(imageSliced.textureID);
 
 		imageSliced.dirty = false;
-	}
-
-	for (UiTextBox &textBox : this->textBoxes.values)
-	{
-		if (!textBox.dirty)
-		{
-			continue;
-		}
-
-		const UiTextureID textBoxTextureID = textBox.textureID;
-		LockedTexture lockedTexture = renderer.lockUiTexture(textBoxTextureID);
-		if (!lockedTexture.isValid())
-		{
-			DebugLogError("Couldn't lock text box UI texture for updating.");
-			return;
-		}
-
-		Span2D<uint32_t> texels = lockedTexture.getTexels32();
-		texels.fill(0);
-
-		const Buffer<std::string_view> textLines = TextRenderUtils::getTextLines(textBox.text);
-		const FontDefinition &fontDef = fontLibrary.getDefinition(textBox.fontDefIndex);
-		const Palette *tabColorPalette = (textBox.tabColorPaletteID >= 0) ? &textureManager.getPaletteHandle(textBox.tabColorPaletteID) : nullptr;
-		const TextRenderShadowInfo *shadowInfoPtr = textBox.shadowInfo.has_value() ? &(*textBox.shadowInfo) : nullptr;
-		const bool isCursorVisible = textBox.isCursorVisible();
-
-		TextRenderUtils::drawTextLines(textLines, fontDef, 0, 0, textBox.defaultColor, tabColorPalette, textBox.alignment, textBox.lineSpacing, shadowInfoPtr, isCursorVisible, texels);
-
-		renderer.unlockUiTexture(textBoxTextureID);
-		textBox.dirty = false;
-	}
-
-	for (UiListBox &listBox : this->listBoxes.values)
-	{
-		if (!listBox.dirty)
-		{
-			continue;
-		}
-
-		const UiTextureID listBoxTextureID = listBox.textureID;
-		LockedTexture lockedTexture = renderer.lockUiTexture(listBoxTextureID);
-		if (!lockedTexture.isValid())
-		{
-			DebugLogError("Couldn't lock list box UI texture for updating.");
-			return;
-		}
-
-		Span2D<uint32_t> texels = lockedTexture.getTexels32();
-		texels.fill(0);
-
-		const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
-		const int itemHeight = fontDef.characterHeight;
-
-		for (int i = 0; i < static_cast<int>(listBox.items.size()); i++)
-		{
-			const UiListBoxItem &item = listBox.items[i];
-			const int listBoxColumnCount = static_cast<int>(listBox.columnPixelXOffsets.size());
-
-			for (int columnIndex = 0; columnIndex < listBoxColumnCount; columnIndex++)
-			{
-				const std::string &itemColumnText = item.textColumns[columnIndex];
-				const int itemColumnX = listBox.columnPixelXOffsets[columnIndex];
-				const double itemCurrentLocalY = listBox.getItemCurrentLocalY(i);
-				const Rect itemLocalRect(
-					itemColumnX,
-					static_cast<int>(itemCurrentLocalY),
-					listBox.textureWidth - itemColumnX,
-					itemHeight);
-
-				Color itemColor = item.overrideColor.value_or(listBox.defaultTextColor);
-				if ((i == listBox.highlightedItemIndex) && listBox.highlightedTextColor.has_value())
-				{
-					itemColor = *listBox.highlightedTextColor;
-				}
-
-				const Palette *tabColorPalette = nullptr; // No tab colors supported in list box text.
-				constexpr TextRenderShadowInfo *shadowInfo = nullptr;
-				TextRenderUtils::drawTextLine(itemColumnText, fontDef, itemLocalRect.getLeft(), itemLocalRect.getTop(), itemColor, tabColorPalette, shadowInfo, texels);
-			}
-		}
-
-		renderer.unlockUiTexture(listBoxTextureID);
-		listBox.dirty = false;
-	}
-
-	for (UiElement &element : this->elements.values)
-	{
-		if (element.type != UiElementType::MessageBox)
-		{
-			continue;
-		}
-
-		UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
-		if (!messageBox.dirty)
-		{
-			continue;
-		}
-
-		const Int2 textureDims = messageBox.getTotalTextureSize();
-		if (messageBox.textureID >= 0)
-		{
-			if (messageBox.textureID != this->invalidTextureID)
-			{
-				renderer.freeUiTexture(messageBox.textureID);
-			}
-
-			messageBox.textureID = renderer.createUiTexture(textureDims.x, textureDims.y);
-		}
-
-		const UiTextureID messageBoxTextureID = messageBox.textureID;
-		LockedTexture lockedTexture = renderer.lockUiTexture(messageBoxTextureID);
-		if (!lockedTexture.isValid())
-		{
-			DebugLogError("Couldn't lock message box UI texture for updating.");
-			return;
-		}
-
-		Span2D<uint32_t> texels = lockedTexture.getTexels32();
-		texels.fill(0);
-
-		const Int2 titleTextureSize = messageBox.getTitleTextureSize();
-		Span2D<uint32_t> titleTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, 0, textureDims.x, titleTextureSize.y);
-		TextureUtils::populateGeneratedTexture(messageBox.patternType, titleTexelsSubSpan, textureManager, renderer);
-
-		for (int i = 0; i < messageBox.buttonCount; i++)
-		{
-			const Rect buttonRect = messageBox.getButtonTextureRect(i);
-			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
-			TextureUtils::populateGeneratedTexture(messageBox.patternType, buttonTexelsSubSpan, textureManager, renderer);
-		}
-
-		const Palette &palette = textureManager.getPaletteHandle(messageBox.paletteID);
-		const TextAlignment textAlignment = TextAlignment::MiddleCenter;
-
-		const FontDefinition &titleFontDef = fontLibrary.getDefinition(messageBox.titleFontDefIndex);
-		const Buffer<std::string_view> titleTextLines = TextRenderUtils::getTextLines(messageBox.titleText);
-		TextRenderUtils::drawTextLines(titleTextLines, titleFontDef, 0, 0, messageBox.titleTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, titleTexelsSubSpan);
-
-		const FontDefinition &buttonFontDef = fontLibrary.getDefinition(messageBox.buttonFontDefIndex);
-		for (int i = 0; i < messageBox.buttonCount; i++)
-		{
-			const Rect buttonRect = messageBox.getButtonTextureRect(i);
-			Span2D<uint32_t> buttonTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, buttonRect.y, textureDims.x, buttonRect.height);
-			const Buffer<std::string_view> buttonTextLines = TextRenderUtils::getTextLines(messageBox.buttonTexts[i]);
-			TextRenderUtils::drawTextLines(buttonTextLines, buttonFontDef, 0, 0, messageBox.buttonTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, buttonTexelsSubSpan);
-		}
-
-		renderer.unlockUiTexture(messageBoxTextureID);
-		messageBox.dirty = false;
 	}
 }
 

@@ -196,8 +196,9 @@ public:
 
 	void updateContexts(double dt);
 	void updateComponents(double dt);
-	void updateLayouts(const Renderer &renderer);
-	void redrawDirtyComponents(TextureManager &textureManager, Renderer &renderer);
+	void updateTexturesPreLayout(TextureManager &textureManager, Renderer &renderer);
+	void updateLayoutFromContent(const Renderer &renderer);
+	void updateTexturesPostLayout(TextureManager &textureManager, Renderer &renderer);
 	void updateDrawList(const Window &window);
 
 	void populateCommandList(UiDrawCommandList &commandList);
