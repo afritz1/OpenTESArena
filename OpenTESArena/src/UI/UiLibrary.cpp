@@ -46,9 +46,10 @@ namespace
 	const std::string Keyword_EntryType_ImageSliced = "ImageSliced";
 	const std::string Keyword_EntryType_TextBox = "TextBox";
 	const std::string Keyword_EntryType_ListBox = "ListBox";
+	const std::string Keyword_EntryType_MessageBox = "MessageBox";
 	const std::string Keyword_EntryType_Button = "Button";
 	const std::string Keyword_EntryType_InputListener = "InputListener";
-	const std::string ValidEntryTypeKeys[] = { Keyword_EntryType_Image, Keyword_EntryType_ImageSliced, Keyword_EntryType_TextBox, Keyword_EntryType_ListBox, Keyword_EntryType_Button, Keyword_EntryType_InputListener };
+	const std::string ValidEntryTypeKeys[] = { Keyword_EntryType_Image, Keyword_EntryType_ImageSliced, Keyword_EntryType_TextBox, Keyword_EntryType_ListBox, Keyword_EntryType_MessageBox, Keyword_EntryType_Button, Keyword_EntryType_InputListener };
 
 	const std::string Keyword_ElementPosition = "Position";
 	const std::string Keyword_ElementSize = "Size";
@@ -91,6 +92,22 @@ namespace
 	const std::string Keyword_ListBoxScrollDeltaScale = "ScrollDeltaScale";
 	const std::string ValidListBoxKeys[] = { Keyword_ListBoxTextureSize, Keyword_ListBoxItemPixelSpacing, Keyword_ListBoxFontName, Keyword_ListBoxDefaultTextColor, Keyword_ListBoxIsHighlightEnabled, Keyword_ListBoxHighlightedTextColor, Keyword_ListBoxMouseButtons, Keyword_ListBoxScrollDeltaScale };
 
+	const std::string Keyword_MessageBoxTitleText = "TitleText";
+	const std::string Keyword_MessageBoxTitleFontName = "TitleFontName";
+	const std::string Keyword_MessageBoxTitleTextColor = "TitleTextColor";
+	const std::string Keyword_MessageBoxTitleMinWidth = "TitleMinWidth";
+	const std::string Keyword_MessageBoxTitleMinHeight = "TitleMinHeight";
+	const std::string Keyword_MessageBoxTitleLineSpacing = "TitleLineSpacing";
+	const std::string Keyword_MessageBoxButtonText = "ButtonText";
+	const std::string Keyword_MessageBoxButtonCallback = "ButtonCallback";
+	const std::string Keyword_MessageBoxButtonFontName = "ButtonFontName";
+	const std::string Keyword_MessageBoxButtonTextColor = "ButtonTextColor";
+	const std::string Keyword_MessageBoxButtonMinHeight = "ButtonMinHeight";
+	const std::string Keyword_MessageBoxPatternType = "PatternType";
+	const std::string Keyword_MessageBoxPaddingWidth = "PaddingWidth";
+	const std::string Keyword_MessageBoxPaddingHeight = "PaddingHeight";
+	const std::string ValidMessageBoxKeys[] = { Keyword_MessageBoxTitleText, Keyword_MessageBoxTitleFontName, Keyword_MessageBoxTitleTextColor, Keyword_MessageBoxTitleMinWidth, Keyword_MessageBoxTitleMinHeight, Keyword_MessageBoxTitleLineSpacing, Keyword_MessageBoxButtonText, Keyword_MessageBoxButtonCallback,Keyword_MessageBoxButtonFontName, Keyword_MessageBoxButtonTextColor, Keyword_MessageBoxButtonMinHeight, Keyword_MessageBoxPatternType, Keyword_MessageBoxPaddingWidth, Keyword_MessageBoxPaddingHeight };
+
 	const std::string Keyword_ButtonMouseButtons = "MouseButtons";
 	const std::string Keyword_ButtonCallback = "Callback";
 	const std::string Keyword_ButtonContentElementName = Keyword_ImageSlicedContentElementName;
@@ -107,6 +124,7 @@ namespace
 		ImageSliced,
 		TextBox,
 		ListBox,
+		MessageBox,
 		Button,
 		InputListener
 	};
@@ -118,6 +136,7 @@ namespace
 		UiImageSlicedDefinition imageSlicedDef;
 		UiTextBoxDefinition textBoxDef;
 		UiListBoxDefinition listBoxDef;
+		UiMessageBoxDefinition messageBoxDef;
 		UiButtonDefinition buttonDef;
 		UiInputListenerDefinition inputListenerDef;
 
@@ -133,6 +152,7 @@ namespace
 			this->imageSlicedDef.clear();
 			this->textBoxDef.clear();
 			this->listBoxDef.clear();
+			this->messageBoxDef.clear();
 			this->buttonDef.clear();
 			this->inputListenerDef.clear();
 		}
@@ -400,6 +420,16 @@ namespace
 		return std::find(std::begin(ValidListBoxKeys), std::end(ValidListBoxKeys), key) != std::end(ValidListBoxKeys);
 	}
 
+	bool IsKeyValidForMessageBoxEntry(const std::string &key)
+	{
+		if (key.starts_with(Keyword_MessageBoxButtonText) || key.starts_with(Keyword_MessageBoxButtonCallback))
+		{
+			return true;
+		}
+
+		return std::find(std::begin(ValidMessageBoxKeys), std::end(ValidMessageBoxKeys), key) != std::end(ValidMessageBoxKeys);
+	}
+
 	bool IsKeyValidForButtonEntry(const std::string &key)
 	{
 		return std::find(std::begin(ValidButtonKeys), std::end(ValidButtonKeys), key) != std::end(ValidButtonKeys);
@@ -457,6 +487,50 @@ namespace
 			DebugLogErrorFormat("Couldn't parse \"%s\" as a double.", str.c_str());
 			return false;
 		}
+	}
+
+	static constexpr char KEY_INDEX_SEPARATOR = '_';
+
+	bool TryParseKeyListIndex(const std::string &key, int *outIndex)
+	{
+		std::string tokens[2];
+		if (!String::splitExpected<2>(key, KEY_INDEX_SEPARATOR, tokens))
+		{
+			DebugLogErrorFormat("Couldn't split key \"%s\" to get index.", key.c_str());
+			return false;
+		}
+
+		const std::string &indexStr = tokens[1];
+		int index = 0;
+		if (!TryParseInteger(indexStr, &index))
+		{
+			DebugLogErrorFormat("Couldn't parse key index \"%s\".", indexStr.c_str());
+			return false;
+		}
+
+		*outIndex = index;
+		return true;
+	}
+
+	std::string UnescapeText(const std::string &text)
+	{
+		std::string resultText;
+
+		for (size_t i = 0; i < text.length(); i++)
+		{
+			const char c = text[i];
+			const bool isNewline = (c == '\\') && (i < (text.length() - 1)) && (text[i + 1] == 'n');
+			if (isNewline)
+			{
+				resultText.push_back('\n');
+			}
+			else
+			{
+				resultText.push_back(c);
+			}
+		}
+
+		return resultText;
 	}
 
 	bool TryParseElementLine(const std::string &key, const std::string &value, UiElementDefinition *outElementDef)
@@ -554,7 +628,7 @@ namespace
 			outElementDef->clipRect.x = rectX;
 			outElementDef->clipRect.y = rectY;
 			outElementDef->clipRect.width = rectWidth;
-			outElementDef->clipRect.height = rectHeight;			
+			outElementDef->clipRect.height = rectHeight;
 		}
 		else if (key == Keyword_ElementDrawOrder)
 		{
@@ -755,34 +829,13 @@ namespace
 			return false;
 		}
 
-		auto unescapeText = [](const std::string &text)
-		{
-			std::string resultText;
-
-			for (size_t i = 0; i < text.length(); i++)
-			{
-				const char c = text[i];
-				const bool isNewline = (c == '\\') && (i < (text.length() - 1)) && (text[i + 1] == 'n');
-				if (isNewline)
-				{
-					resultText.push_back('\n');
-				}
-				else
-				{
-					resultText.push_back(c);
-				}
-			}
-
-			return resultText;
-		};
-
 		if (key == Keyword_TextBoxWorstCaseText)
 		{
-			outTextBoxDef->worstCaseText = unescapeText(value);
+			outTextBoxDef->worstCaseText = UnescapeText(value);
 		}
 		else if (key == Keyword_TextBoxText)
 		{
-			outTextBoxDef->text = unescapeText(value);
+			outTextBoxDef->text = UnescapeText(value);
 		}
 		else if (key == Keyword_TextBoxFontName)
 		{
@@ -881,7 +934,7 @@ namespace
 				DebugLogErrorFormat("Couldn't parse has cursor value \"%s\".", value.c_str());
 				return false;
 			}
-			
+
 			outTextBoxDef->hasCursor = hasCursor;
 		}
 		else
@@ -1040,6 +1093,210 @@ namespace
 		return true;
 	}
 
+	bool TryParseMessageBoxLine(const std::string &key, const std::string &value, UiMessageBoxDefinition *outMessageBoxDef)
+	{
+		if (TryParseElementLine(key, value, &outMessageBoxDef->element))
+		{
+			return true;
+		}
+
+		if (!IsKeyValidForMessageBoxEntry(key))
+		{
+			return false;
+		}
+
+		if (key == Keyword_MessageBoxTitleText)
+		{
+			outMessageBoxDef->titleText = UnescapeText(value);
+		}
+		else if (key == Keyword_MessageBoxTitleFontName)
+		{
+			outMessageBoxDef->titleFontName = value;
+		}
+		else if (key == Keyword_MessageBoxTitleTextColor)
+		{
+			std::string colorTokens[4];
+			if (!String::splitExpected<4>(value, ',', colorTokens))
+			{
+				DebugLogErrorFormat("Couldn't split color value \"%s\" into r,g,b,a.", value.c_str());
+				return false;
+			}
+
+			int r = 0;
+			int g = 0;
+			int b = 0;
+			int a = 0;
+
+			bool success = true;
+			success &= TryParseInteger(colorTokens[0], &r);
+			success &= TryParseInteger(colorTokens[1], &g);
+			success &= TryParseInteger(colorTokens[2], &b);
+			success &= TryParseInteger(colorTokens[3], &a);
+			if (!success)
+			{
+				DebugLogErrorFormat("Couldn't parse color value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->titleTextColor = Color(r, g, b, a);
+		}
+		else if (key == Keyword_MessageBoxTitleMinWidth)
+		{
+			int minWidth = 0;
+			if (!TryParseInteger(value, &minWidth))
+			{
+				DebugLogErrorFormat("Couldn't parse min width value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->titleMinWidth = minWidth;
+		}
+		else if (key == Keyword_MessageBoxTitleMinHeight)
+		{
+			int minHeight = 0;
+			if (!TryParseInteger(value, &minHeight))
+			{
+				DebugLogErrorFormat("Couldn't parse min height value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->titleMinHeight = minHeight;
+		}
+		else if (key == Keyword_MessageBoxTitleLineSpacing)
+		{
+			int lineSpacing = 0;
+			if (!TryParseInteger(value, &lineSpacing))
+			{
+				DebugLogErrorFormat("Couldn't parse line spacing value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->titleLineSpacing = lineSpacing;
+		}
+		else if (key.starts_with(Keyword_MessageBoxButtonText) && key.find(KEY_INDEX_SEPARATOR) != std::string::npos)
+		{
+			int buttonIndex = 0;
+			if (!TryParseKeyListIndex(key, &buttonIndex))
+			{
+				DebugLogErrorFormat("Couldn't parse button text index in key \"%s\".", key.c_str());
+				return false;
+			}
+
+			DebugAssertIndex(outMessageBoxDef->buttonTexts, buttonIndex);
+			outMessageBoxDef->buttonTexts[buttonIndex] = UnescapeText(value);
+			outMessageBoxDef->buttonCount = std::max(outMessageBoxDef->buttonCount, buttonIndex + 1);
+		}
+		else if (key.starts_with(Keyword_MessageBoxButtonCallback) && key.find(KEY_INDEX_SEPARATOR) != std::string::npos)
+		{
+			int buttonIndex = 0;
+			if (!TryParseKeyListIndex(key, &buttonIndex))
+			{
+				DebugLogErrorFormat("Couldn't parse button callback index in key \"%s\".", key.c_str());
+				return false;
+			}
+
+			std::string functionTokens[2];
+			if (!String::splitExpected<2>(value, '.', functionTokens))
+			{
+				DebugLogErrorFormat("Couldn't split message box callback value \"%s\" into Namespace,Function.", value.c_str());
+				return false;
+			}
+
+			UiMessageBoxDefinitionCallback callback;
+			if (!TryGetButtonCallback(functionTokens[0], functionTokens[1], &callback))
+			{
+				DebugLogErrorFormat("Couldn't parse message box callback value \"%s\".", value.c_str());
+				return false;
+			}
+
+			DebugAssertIndex(outMessageBoxDef->buttonCallbacks, buttonIndex);
+			outMessageBoxDef->buttonCallbacks[buttonIndex] = std::move(callback);
+			outMessageBoxDef->buttonCount = std::max(outMessageBoxDef->buttonCount, buttonIndex + 1);
+		}
+		else if (key == Keyword_MessageBoxButtonFontName)
+		{
+			outMessageBoxDef->buttonFontName = value;
+		}
+		else if (key == Keyword_MessageBoxButtonTextColor)
+		{
+			std::string colorTokens[4];
+			if (!String::splitExpected<4>(value, ',', colorTokens))
+			{
+				DebugLogErrorFormat("Couldn't split color value \"%s\" into r,g,b,a.", value.c_str());
+				return false;
+			}
+
+			int r = 0;
+			int g = 0;
+			int b = 0;
+			int a = 0;
+
+			bool success = true;
+			success &= TryParseInteger(colorTokens[0], &r);
+			success &= TryParseInteger(colorTokens[1], &g);
+			success &= TryParseInteger(colorTokens[2], &b);
+			success &= TryParseInteger(colorTokens[3], &a);
+			if (!success)
+			{
+				DebugLogErrorFormat("Couldn't parse color value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->buttonTextColor = Color(r, g, b, a);
+		}
+		else if (key == Keyword_MessageBoxButtonMinHeight)
+		{
+			int minHeight = 0;
+			if (!TryParseInteger(value, &minHeight))
+			{
+				DebugLogErrorFormat("Couldn't parse min height value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->buttonMinHeight = minHeight;
+		}
+		else if (key == Keyword_MessageBoxPatternType)
+		{
+			UiTexturePatternType patternType = static_cast<UiTexturePatternType>(-1);
+			if (!TryGetTexturePatternTypeMapping(value, &patternType))
+			{
+				DebugLogErrorFormat("Couldn't parse pattern type value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->patternType = patternType;
+		}
+		else if (key == Keyword_MessageBoxPaddingWidth)
+		{
+			int paddingWidth = 0;
+			if (!TryParseInteger(value, &paddingWidth))
+			{
+				DebugLogErrorFormat("Couldn't parse padding width value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->paddingWidth = paddingWidth;
+		}
+		else if (key == Keyword_MessageBoxPaddingHeight)
+		{
+			int paddingHeight = 0;
+			if (!TryParseInteger(value, &paddingHeight))
+			{
+				DebugLogErrorFormat("Couldn't parse padding height value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outMessageBoxDef->paddingHeight = paddingHeight;
+		}
+		else
+		{
+			DebugLogErrorFormat("Unrecognized message box key \"%s\".", key.c_str());
+			return false;
+		}
+
+		return true;
+	}
+
 	bool TryParseButtonLine(const std::string &key, const std::string &value, UiButtonDefinition *outButtonDef)
 	{
 		if (TryParseElementLine(key, value, &outButtonDef->element))
@@ -1187,6 +1444,13 @@ void UiImageSlicedDefinition::clear()
 	this->paddingHeight = 0;
 }
 
+UiTextBoxDefinition::UiTextBoxDefinition()
+{
+	this->alignment = static_cast<TextAlignment>(-1);
+	this->lineSpacing = 0;
+	this->hasCursor = false;
+}
+
 void UiTextBoxDefinition::clear()
 {
 	this->element.clear();
@@ -1222,6 +1486,40 @@ void UiListBoxDefinition::clear()
 	this->highlightedTextColor = std::nullopt;
 	this->buttonFlags = MouseButtonTypeFlags(MouseButtonType::Left);
 	this->scrollDeltaScale = 1.0;
+}
+
+UiMessageBoxDefinition::UiMessageBoxDefinition()
+{
+	this->titleMinWidth = 0;
+	this->titleMinHeight = 0;
+	this->titleLineSpacing = 0;
+
+	this->buttonCount = 0;
+	this->buttonMinHeight = 0;
+
+	this->patternType = static_cast<UiTexturePatternType>(-1);
+	this->paddingWidth = 0;
+	this->paddingHeight = 0;
+}
+
+void UiMessageBoxDefinition::clear()
+{
+	this->element.clear();
+	this->titleText.clear();
+	this->titleFontName.clear();
+	this->titleTextColor = Color();
+	this->titleMinWidth = 0;
+	this->titleMinHeight = 0;
+	this->titleLineSpacing = 0;
+	std::fill(std::begin(this->buttonTexts), std::end(this->buttonTexts), std::string());
+	std::fill(std::begin(this->buttonCallbacks), std::end(this->buttonCallbacks), [](MouseButtonType) { });
+	this->buttonCount = 0;
+	this->buttonFontName.clear();
+	this->buttonTextColor = Color();
+	this->buttonMinHeight = 0;
+	this->patternType = static_cast<UiTexturePatternType>(-1);
+	this->paddingWidth = 0;
+	this->paddingHeight = 0;
 }
 
 UiButtonDefinition::UiButtonDefinition()
@@ -1261,6 +1559,7 @@ void UiContextDefinition::clear()
 	this->imageSlicedDefs.clear();
 	this->textBoxDefs.clear();
 	this->listBoxDefs.clear();
+	this->messageBoxDefs.clear();
 	this->buttonDefs.clear();
 	this->inputListenerDefs.clear();
 }
@@ -1345,6 +1644,10 @@ bool UiLibrary::init(const char *folderPath)
 					{
 						parseState.entryType = UiParseEntryType::ListBox;
 					}
+					else if (value == Keyword_EntryType_MessageBox)
+					{
+						parseState.entryType = UiParseEntryType::MessageBox;
+					}
 					else if (value == Keyword_EntryType_Button)
 					{
 						parseState.entryType = UiParseEntryType::Button;
@@ -1389,6 +1692,12 @@ bool UiLibrary::init(const char *folderPath)
 							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for list box entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
 						}
 						break;
+					case UiParseEntryType::MessageBox:
+						if (!TryParseMessageBoxLine(key, value, &parseState.messageBoxDef))
+						{
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for message box entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+						}
+						break;
 					case UiParseEntryType::Button:
 						if (!TryParseButtonLine(key, value, &parseState.buttonDef))
 						{
@@ -1427,6 +1736,10 @@ bool UiLibrary::init(const char *folderPath)
 			case UiParseEntryType::ListBox:
 				parseState.listBoxDef.element.name = entryName;
 				contextDef.listBoxDefs.emplace_back(parseState.listBoxDef);
+				break;
+			case UiParseEntryType::MessageBox:
+				parseState.messageBoxDef.element.name = entryName;
+				contextDef.messageBoxDefs.emplace_back(parseState.messageBoxDef);
 				break;
 			case UiParseEntryType::Button:
 				parseState.buttonDef.element.name = entryName;

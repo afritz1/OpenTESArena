@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 #include <numeric>
 
@@ -1653,6 +1654,32 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 		return initInfo;
 	};
 
+	auto messageBoxDefToInitInfo = [](const UiMessageBoxDefinition &def)
+	{
+		UiMessageBoxInitInfo initInfo;
+		initInfo.titleText = def.titleText;
+		initInfo.titleFontName = def.titleFontName;
+		initInfo.titleTextColor = def.titleTextColor;
+		initInfo.titleMinWidth = def.titleMinWidth;
+		initInfo.titleMinHeight = def.titleMinHeight;
+		initInfo.titleLineSpacing = def.titleLineSpacing;
+
+		DebugAssert(def.buttonCount <= UI_MESSAGE_BOX_MAX_BUTTONS);
+		Span<const std::string> srcButtonTexts(std::begin(def.buttonTexts), def.buttonCount);
+		Span<const UiMessageBoxDefinitionCallback> srcButtonCallbacks(std::begin(def.buttonCallbacks), def.buttonCount);
+		std::copy(srcButtonTexts.begin(), srcButtonTexts.end(), std::begin(initInfo.buttonTexts));
+		std::copy(srcButtonCallbacks.begin(), srcButtonCallbacks.end(), std::begin(initInfo.buttonCallbacks));
+		initInfo.buttonCount = def.buttonCount;
+
+		initInfo.buttonFontName = def.buttonFontName;
+		initInfo.buttonTextColor = def.buttonTextColor;
+		initInfo.buttonMinHeight = def.buttonMinHeight;
+		initInfo.patternType = def.patternType;
+		initInfo.paddingWidth = def.paddingWidth;
+		initInfo.paddingHeight = def.paddingHeight;
+		return initInfo;
+	};
+
 	auto buttonDefToInitInfo = [](const UiButtonDefinition &def)
 	{
 		UiButtonInitInfo initInfo;
@@ -1705,6 +1732,13 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 		const UiElementInitInfo elementInitInfo = elementDefToInitInfo(listBoxDef.element);
 		const UiListBoxInitInfo listBoxInitInfo = listBoxDefToInitInfo(listBoxDef);
 		this->createListBox(elementInitInfo, listBoxInitInfo, contextInstID, renderer);
+	}
+
+	for (const UiMessageBoxDefinition &messageBoxDef : contextDef.messageBoxDefs)
+	{
+		const UiElementInitInfo elementInitInfo = elementDefToInitInfo(messageBoxDef.element);
+		const UiMessageBoxInitInfo messageBoxInitInfo = messageBoxDefToInitInfo(messageBoxDef);
+		this->createMessageBox(elementInitInfo, messageBoxInitInfo, contextInstID, textureManager, renderer);
 	}
 
 	for (const UiButtonDefinition &buttonDef : contextDef.buttonDefs)
@@ -2283,7 +2317,6 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 				renderer.freeUiTexture(messageBox.textureID);
 			}
 
-			const UiTransform &transform = this->transforms.get(element.transformInstID);
 			messageBox.textureID = renderer.createUiTexture(textureDims.x, textureDims.y);
 		}
 
@@ -2297,9 +2330,6 @@ void UiManager::redrawDirtyComponents(TextureManager &textureManager, Renderer &
 
 		Span2D<uint32_t> texels = lockedTexture.getTexels32();
 		texels.fill(0);
-
-		// @todo we ought to cache all these layout sizes in UiMessageBox
-		// - changing any text will cause it to recache them
 
 		const Int2 titleTextureSize = messageBox.getTitleTextureSize();
 		Span2D<uint32_t> titleTexelsSubSpan(texels.begin(), texels.getWidth(), texels.getHeight(), 0, 0, textureDims.x, titleTextureSize.y);

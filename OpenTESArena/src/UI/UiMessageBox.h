@@ -23,10 +23,10 @@ struct UiMessageBoxInitInfo
 
 	std::string buttonTexts[UI_MESSAGE_BOX_MAX_BUTTONS];
 	UiMessageBoxButtonCallback buttonCallbacks[UI_MESSAGE_BOX_MAX_BUTTONS];
+	int buttonCount;
 	std::string buttonFontName;
 	Color buttonTextColor;
 	int buttonMinHeight;
-	int buttonCount;
 
 	UiTexturePatternType patternType;
 	int paddingWidth;

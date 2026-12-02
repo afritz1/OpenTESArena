@@ -11,8 +11,8 @@ UiMessageBoxInitInfo::UiMessageBoxInitInfo()
 	this->titleLineSpacing = 0;
 
 	std::fill(std::begin(this->buttonCallbacks), std::end(this->buttonCallbacks), [](MouseButtonType) { });
-	this->buttonMinHeight = 0;
 	this->buttonCount = 0;
+	this->buttonMinHeight = 0;
 
 	this->patternType = static_cast<UiTexturePatternType>(-1);
 	this->paddingWidth = 0;
