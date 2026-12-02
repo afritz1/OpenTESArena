@@ -11,8 +11,6 @@ Texture=STARTGAM.MNU
 
 ##################################
 
-# Title
-
 [ChooseClassCreationMessageBox]
 Type=MessageBox
 Position=160,121
