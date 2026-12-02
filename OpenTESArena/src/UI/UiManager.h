@@ -162,6 +162,8 @@ public:
 	Rect getMessageBoxButtonGlobalRect(UiElementInstanceID elementInstID, int buttonIndex) const;
 	const UiMessageBoxButtonCallback &getMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex) const;
 	bool isMouseButtonValidForMessageBoxButtons(UiElementInstanceID elementInstID, MouseButtonType mouseButtonType) const;
+	void setMessageBoxTitleText(UiElementInstanceID elementInstID, const char *text);
+	void setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text);
 	void freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer);
 
 	UiElementInstanceID createButton(const UiElementInitInfo &initInfo, const UiButtonInitInfo &buttonInitInfo, UiContextInstanceID contextInstID);

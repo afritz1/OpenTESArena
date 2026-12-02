@@ -1387,6 +1387,27 @@ bool UiManager::isMouseButtonValidForMessageBoxButtons(UiElementInstanceID eleme
 	return mouseButtonType == MouseButtonType::Left;
 }
 
+void UiManager::setMessageBoxTitleText(UiElementInstanceID elementInstID, const char *text)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	messageBox.titleText = text;
+	messageBox.dirty = true;
+}
+
+void UiManager::setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
+	messageBox.buttonTexts[buttonIndex] = text;
+	messageBox.dirty = true;
+}
+
 void UiManager::freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer)
 {
 	UiElement *element = this->elements.tryGet(elementInstID);
