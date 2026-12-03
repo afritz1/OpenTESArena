@@ -184,6 +184,7 @@ void ProvinceMapUI::create(Game &game)
 	searchInputTextEntryTextBoxInitInfo.worstCaseText = TextRenderUtils::makeWorstCaseText(ProvinceSearchUiModel::MaxNameLength);
 	searchInputTextEntryTextBoxInitInfo.fontName = ProvinceSearchUiView::TextEntryFontName;
 	searchInputTextEntryTextBoxInitInfo.defaultColor = ProvinceSearchUiView::TextEntryColor;
+	searchInputTextEntryTextBoxInitInfo.hasCursor = true;
 	uiManager.createTextBox(searchInputTextEntryTextBoxElementInitInfo, searchInputTextEntryTextBoxInitInfo, state.searchInputPopUpContextInstID, renderer);
 
 	uiManager.addTextInputListener(ProvinceMapUI::onSearchInputTextInput, ContextName_SearchInputPopUp, inputManager);
@@ -333,8 +334,6 @@ void ProvinceMapUI::update(double dt)
 	{
 		state.blinkState.update(dt);
 	}
-
-	// @todo: draw blinking cursor for search input text entry (not sure where to put that update()).
 }
 
 void ProvinceMapUI::initLocationIconUI(ProvinceDefinitionID provinceDefID)
