@@ -44,7 +44,7 @@ UiListBox::UiListBox()
 	this->textureHeight = 0;
 	this->columnPixelXOffsets = { 0 };
 	this->itemPixelSpacing = 0;
-	this->fontDefIndex = -1;
+	this->fontDefID = -1;
 	this->isHighlightEnabled = true;
 	this->mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Left);
 	this->scrollDeltaScale = 1.0;
@@ -54,7 +54,7 @@ UiListBox::UiListBox()
 }
 
 void UiListBox::init(UiTextureID textureID, int textureWidth, int textureHeight, Span<const int> columnPixelXOffsets, int itemPixelSpacing,
-	int fontDefIndex, Color defaultTextColor, bool isHighlightEnabled, std::optional<Color> highlightedTextColor, MouseButtonTypeFlags mouseButtonTypeFlags,
+	FontDefinitionID fontDefID, Color defaultTextColor, bool isHighlightEnabled, std::optional<Color> highlightedTextColor, MouseButtonTypeFlags mouseButtonTypeFlags,
 	double scrollDeltaScale)
 {
 	DebugAssert(textureID >= 0);
@@ -70,7 +70,7 @@ void UiListBox::init(UiTextureID textureID, int textureWidth, int textureHeight,
 	std::copy(columnPixelXOffsets.begin(), columnPixelXOffsets.end(), this->columnPixelXOffsets.begin());
 
 	this->itemPixelSpacing = itemPixelSpacing;
-	this->fontDefIndex = fontDefIndex;
+	this->fontDefID = fontDefID;
 	this->defaultTextColor = defaultTextColor;
 	this->isHighlightEnabled = isHighlightEnabled;
 	this->highlightedTextColor = highlightedTextColor;
@@ -94,7 +94,7 @@ void UiListBox::free(Renderer &renderer)
 double UiListBox::getItemCurrentLocalY(int index) const
 {
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	const FontDefinition &fontDef = fontLibrary.getDefinition(this->fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(this->fontDefID);
 	const int itemHeight = fontDef.characterHeight;
 	const double baseYOffset = static_cast<double>((index * (itemHeight + this->itemPixelSpacing)));
 	return baseYOffset - this->scrollPixelOffset;
@@ -103,7 +103,7 @@ double UiListBox::getItemCurrentLocalY(int index) const
 double UiListBox::getScrollDeltaPixels() const
 {
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	const FontDefinition &fontDef = fontLibrary.getDefinition(this->fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(this->fontDefID);
 	const int itemHeight = fontDef.characterHeight;
 	return static_cast<double>(itemHeight + this->itemPixelSpacing) * this->scrollDeltaScale;
 }

@@ -651,10 +651,10 @@ UiListBoxInitInfo ProvinceSearchUiView::makeListBoxProperties()
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
 
 	const char *fontName = ArenaFontName::Arena;
-	int fontDefIndex;
-	if (!fontLibrary.tryGetDefinitionIndex(fontName, &fontDefIndex))
+	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(fontName);
+	if (fontDefID < 0)
 	{
-		DebugCrash("Couldn't get search UI list box font \"" + std::string(fontName) + "\".");
+		DebugCrashFormat("Couldn't get search UI list box font \"%s\".", fontName);
 	}
 
 	constexpr int maxDisplayedItemCount = 6;
@@ -670,7 +670,7 @@ UiListBoxInitInfo ProvinceSearchUiView::makeListBoxProperties()
 		dummyText += dummyLine;
 	}
 
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
 	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(dummyText, fontDef);
 
 	UiListBoxInitInfo listBoxInitInfo;

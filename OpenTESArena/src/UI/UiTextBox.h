@@ -3,6 +3,7 @@
 #include <optional>
 #include <string>
 
+#include "FontLibrary.h"
 #include "TextRenderUtils.h"
 #include "../Assets/TextureUtils.h"
 #include "../Rendering/RenderTextureUtils.h"
@@ -38,7 +39,7 @@ struct UiTextBox
 	int textureWidth;
 	int textureHeight;
 
-	int fontDefIndex; // Index in font library.
+	FontDefinitionID fontDefID;
 	Color defaultColor;
 	PaletteID tabColorPaletteID; // Provides a palette for tab color ('\t') lookups.
 	TextAlignment alignment;
@@ -50,7 +51,7 @@ struct UiTextBox
 
 	UiTextBox();
 
-	void init(UiTextureID textureID, int textureWidth, int textureHeight, int fontDefIndex, const Color &defaultColor,
+	void init(UiTextureID textureID, int textureWidth, int textureHeight, FontDefinitionID fontDefID, const Color &defaultColor,
 		PaletteID tabColorPaletteID, TextAlignment alignment, const std::optional<TextRenderShadowInfo> &shadowInfo, int lineSpacing,
 		bool hasCursor);
 

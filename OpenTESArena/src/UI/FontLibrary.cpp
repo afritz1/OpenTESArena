@@ -6,13 +6,12 @@
 
 bool FontLibrary::init()
 {
-	// Read a hardcoded set of fonts from file.
 	for (const char *fontName : ArenaFontName::FontPtrs)
 	{
 		FontDefinition fontDef;
 		if (!fontDef.init(fontName))
 		{
-			DebugLogWarning("Couldn't init font definition \"" + std::string(fontName) + "\".");
+			DebugLogWarningFormat("Couldn't init font definition \"%s\".", fontName);
 			return false;
 		}
 
@@ -27,11 +26,17 @@ int FontLibrary::getDefinitionCount() const
 	return static_cast<int>(this->defs.size());
 }
 
-bool FontLibrary::tryGetDefinitionIndex(const char *name, int *outIndex) const
+const FontDefinition &FontLibrary::getDefinition(FontDefinitionID id) const
+{
+	DebugAssertIndex(this->defs, id);
+	return this->defs[id];
+}
+
+FontDefinitionID FontLibrary::getDefinitionID(const char *name) const
 {
 	if (String::isNullOrEmpty(name))
 	{
-		return false;
+		return -1;
 	}
 
 	const int defCount = static_cast<int>(this->defs.size());
@@ -40,16 +45,9 @@ bool FontLibrary::tryGetDefinitionIndex(const char *name, int *outIndex) const
 		const FontDefinition &def = this->defs[i];
 		if (StringView::caseInsensitiveEquals(def.name, name))
 		{
-			*outIndex = i;
-			return true;
+			return static_cast<FontDefinitionID>(i);
 		}
 	}
 
-	return false;
-}
-
-const FontDefinition &FontLibrary::getDefinition(int index) const
-{
-	DebugAssertIndex(this->defs, index);
-	return this->defs[index];
+	return -1;
 }

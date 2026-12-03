@@ -798,10 +798,10 @@ UiListBoxInitInfo GameWorldUiView::getLootListBoxProperties()
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
 
 	constexpr const char *fontName = ArenaFontName::Teeny;
-	int fontDefIndex;
-	if (!fontLibrary.tryGetDefinitionIndex(fontName, &fontDefIndex))
+	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(fontName);
+	if (fontDefID < 0)
 	{
-		DebugCrash("Couldn't get loot list box font \"" + std::string(fontName) + "\".");
+		DebugCrashFormat("Couldn't get loot list box font \"%s\".", fontName);
 	}
 
 	constexpr int maxDisplayedItemCount = 7;
@@ -817,7 +817,7 @@ UiListBoxInitInfo GameWorldUiView::getLootListBoxProperties()
 		dummyText += dummyLine;
 	}
 
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
 	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(dummyText, fontDef);
 
 	UiListBoxInitInfo listBoxInitInfo;

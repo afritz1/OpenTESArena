@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "FontLibrary.h"
 #include "TextRenderUtils.h"
 #include "../Input/PointerTypes.h"
 #include "../Rendering/RenderTextureUtils.h"
@@ -44,14 +45,14 @@ struct UiListBoxItem
 
 struct UiListBox
 {
-	UiTextureID textureID; // Owned by UI manager.
+	UiTextureID textureID; // Owned by this list box, must be freed.
 	int textureWidth;
 	int textureHeight;
 
 	std::vector<int> columnPixelXOffsets;
 
 	int itemPixelSpacing;
-	int fontDefIndex; // Index in font library.
+	FontDefinitionID fontDefID;
 	Color defaultTextColor;
 	bool isHighlightEnabled;
 	std::optional<Color> highlightedTextColor;
@@ -68,7 +69,7 @@ struct UiListBox
 	UiListBox();
 
 	void init(UiTextureID textureID, int textureWidth, int textureHeight, Span<const int> columnPixelXOffsets, int itemPixelSpacing,
-		int fontDefIndex, Color defaultTextColor, bool isHighlightEnabled, std::optional<Color> highlightedTextColor, MouseButtonTypeFlags mouseButtonTypeFlags,
+		FontDefinitionID fontDefID, Color defaultTextColor, bool isHighlightEnabled, std::optional<Color> highlightedTextColor, MouseButtonTypeFlags mouseButtonTypeFlags,
 		double scrollDeltaScale);
 
 	void free(Renderer &renderer);

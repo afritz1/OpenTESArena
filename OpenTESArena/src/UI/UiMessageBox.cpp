@@ -37,14 +37,14 @@ UiMessageBox::UiMessageBox()
 	this->textureID = -1;
 	this->paletteID = -1;
 
-	this->titleFontDefIndex = -1;
+	this->titleFontDefID = -1;
 	this->titleMinWidth = 0;
 	this->titleMinHeight = 0;
 	this->titleLineSpacing = 0;
 
 	std::fill(std::begin(this->buttonCallbacks), std::end(this->buttonCallbacks), [](MouseButtonType) { });
 	this->buttonCount = 0;
-	this->buttonFontDefIndex = -1;
+	this->buttonFontDefID = -1;
 	this->buttonMinHeight = 0;
 
 	this->patternType = static_cast<UiTexturePatternType>(-1);
@@ -54,16 +54,16 @@ UiMessageBox::UiMessageBox()
 	this->dirty = false;
 }
 
-void UiMessageBox::init(UiTextureID textureID, PaletteID paletteID, const std::string &titleText, int titleFontDefIndex, Color titleTextColor,
-	int titleMinWidth, int titleMinHeight, int titleLineSpacing, Span<const std::string> buttonTexts,
-	Span<const UiMessageBoxButtonCallback> buttonCallbacks, int buttonFontDefIndex, Color buttonTextColor, int buttonMinHeight,
+void UiMessageBox::init(UiTextureID textureID, PaletteID paletteID, const std::string &titleText, FontDefinitionID titleFontDefID,
+	Color titleTextColor, int titleMinWidth, int titleMinHeight, int titleLineSpacing, Span<const std::string> buttonTexts,
+	Span<const UiMessageBoxButtonCallback> buttonCallbacks, FontDefinitionID buttonFontDefID, Color buttonTextColor, int buttonMinHeight,
 	int buttonCount, UiTexturePatternType patternType, int paddingWidth, int paddingHeight)
 {
 	this->textureID = textureID;
 	this->paletteID = paletteID;
 
 	this->titleText = titleText;
-	this->titleFontDefIndex = titleFontDefIndex;
+	this->titleFontDefID = titleFontDefID;
 	this->titleTextColor = titleTextColor;
 	this->titleMinWidth = titleMinWidth;
 	this->titleMinHeight = titleMinHeight;
@@ -74,7 +74,7 @@ void UiMessageBox::init(UiTextureID textureID, PaletteID paletteID, const std::s
 	std::copy(buttonTexts.begin(), buttonTexts.end(), std::begin(this->buttonTexts));
 	std::copy(buttonCallbacks.begin(), buttonCallbacks.end(), std::begin(this->buttonCallbacks));
 	this->buttonCount = buttonCount;
-	this->buttonFontDefIndex = buttonFontDefIndex;
+	this->buttonFontDefID = buttonFontDefID;
 	this->buttonTextColor = buttonTextColor;
 	this->buttonMinHeight = buttonMinHeight;
 
@@ -96,7 +96,7 @@ void UiMessageBox::free(Renderer &renderer)
 
 Int2 UiMessageBox::getTitleTextureSize() const
 {
-	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(this->titleFontDefIndex);
+	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(this->titleFontDefID);
 	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(this->titleText, fontDef, std::nullopt, this->titleLineSpacing);
 	const int textureWidth = std::max(textureGenInfo.width + (this->paddingWidth * 2), this->titleMinWidth);
 	const int textureHeight = std::max(textureGenInfo.height + (this->paddingHeight * 2), this->titleMinHeight);
@@ -105,7 +105,7 @@ Int2 UiMessageBox::getTitleTextureSize() const
 
 Int2 UiMessageBox::getButtonTextureSize(int buttonIndex) const
 {
-	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(this->buttonFontDefIndex);
+	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(this->buttonFontDefID);
 	DebugAssertIndex(this->buttonTexts, buttonIndex);
 	const std::string &buttonText = this->buttonTexts[buttonIndex];
 	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(buttonText, fontDef);

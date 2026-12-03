@@ -761,8 +761,8 @@ UiElementInstanceID UiManager::createTextBox(const UiElementInitInfo &initInfo, 
 	}
 
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	int fontDefIndex;
-	if (!fontLibrary.tryGetDefinitionIndex(textBoxInitInfo.fontName.c_str(), &fontDefIndex))
+	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(textBoxInitInfo.fontName.c_str());
+	if (fontDefID < 0)
 	{
 		DebugLogErrorFormat("Couldn't get font definition index for \"%s\".", textBoxInitInfo.fontName.c_str());
 		this->textBoxes.free(textBoxInstID);
@@ -771,7 +771,7 @@ UiElementInstanceID UiManager::createTextBox(const UiElementInitInfo &initInfo, 
 		return -1;
 	}
 
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
 
 	TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(textBoxInitInfo.text, fontDef, textBoxInitInfo.shadowInfo, textBoxInitInfo.lineSpacing);
 	if (!textBoxInitInfo.worstCaseText.empty())
@@ -791,7 +791,7 @@ UiElementInstanceID UiManager::createTextBox(const UiElementInitInfo &initInfo, 
 	const UiTextureID textBoxTextureID = renderer.createUiTexture(textureGenInfo.width, textureGenInfo.height);
 
 	UiTextBox &textBox = this->textBoxes.get(textBoxInstID);
-	textBox.init(textBoxTextureID, textureGenInfo.width, textureGenInfo.height, fontDefIndex, textBoxInitInfo.defaultColor, textBoxInitInfo.tabColorPaletteID, textBoxInitInfo.alignment, textBoxInitInfo.shadowInfo, textBoxInitInfo.lineSpacing, textBoxInitInfo.hasCursor);
+	textBox.init(textBoxTextureID, textureGenInfo.width, textureGenInfo.height, fontDefID, textBoxInitInfo.defaultColor, textBoxInitInfo.tabColorPaletteID, textBoxInitInfo.alignment, textBoxInitInfo.shadowInfo, textBoxInitInfo.lineSpacing, textBoxInitInfo.hasCursor);
 	textBox.text = textBoxInitInfo.text;
 
 	Int2 contentSize = initInfo.size;
@@ -854,7 +854,7 @@ Int2 UiManager::getTextBoxMinimumDimensions(UiElementInstanceID elementInstID) c
 
 	DebugAssert(element.type == UiElementType::TextBox);
 	const UiTextBox &textBox = this->textBoxes.get(element.textBoxInstID);
-	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(textBox.fontDefIndex);
+	const FontDefinition &fontDef = FontLibrary::getInstance().getDefinition(textBox.fontDefID);
 	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(textBox.text, fontDef, textBox.shadowInfo, textBox.lineSpacing);
 	return Int2(textureGenInfo.width, textureGenInfo.height);
 }
@@ -963,8 +963,8 @@ UiElementInstanceID UiManager::createListBox(const UiElementInitInfo &initInfo, 
 	}
 
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	int fontDefIndex;
-	if (!fontLibrary.tryGetDefinitionIndex(listBoxInitInfo.fontName.c_str(), &fontDefIndex))
+	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(listBoxInitInfo.fontName.c_str());
+	if (fontDefID < 0)
 	{
 		DebugLogErrorFormat("Couldn't get font definition index for \"%s\".", listBoxInitInfo.fontName.c_str());
 		this->listBoxes.free(listBoxInstID);
@@ -977,7 +977,7 @@ UiElementInstanceID UiManager::createListBox(const UiElementInitInfo &initInfo, 
 
 	UiListBox &listBox = this->listBoxes.get(listBoxInstID);
 	listBox.init(listBoxTextureID, listBoxInitInfo.textureWidth, listBoxInitInfo.textureHeight, listBoxInitInfo.columnPixelXOffsets,
-		listBoxInitInfo.itemPixelSpacing, fontDefIndex, listBoxInitInfo.defaultTextColor, listBoxInitInfo.isHighlightEnabled,
+		listBoxInitInfo.itemPixelSpacing, fontDefID, listBoxInitInfo.defaultTextColor, listBoxInitInfo.isHighlightEnabled,
 		listBoxInitInfo.highlightedTextColor, listBoxInitInfo.mouseButtonFlags, listBoxInitInfo.scrollDeltaScale);
 
 	Int2 contentSize = initInfo.size;
@@ -1034,7 +1034,7 @@ Rect UiManager::getListBoxItemGlobalRect(UiElementInstanceID elementInstID, int 
 	const UiListBox &listBox = this->listBoxes.get(element.listBoxInstID);
 
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefID);
 	const int itemHeight = fontDef.characterHeight;
 	const double itemCurrentLocalY = listBox.getItemCurrentLocalY(itemIndex);
 	const Rect itemLocalRect(
@@ -1238,7 +1238,7 @@ void UiManager::scrollListBoxDown(UiElementInstanceID elementInstID)
 	const int itemCount = static_cast<int>(listBox.items.size());
 
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefID);
 	const int itemHeight = fontDef.characterHeight;
 
 	const int itemHeightSum = itemHeight * itemCount;
@@ -1317,18 +1317,16 @@ UiElementInstanceID UiManager::createMessageBox(const UiElementInitInfo &initInf
 		return -1;
 	}
 
-	const PaletteID paletteID = textureManager.getPaletteID(ArenaPaletteName::Default); // @todo this might need to be a parameter for choose attributes save/reroll popup
+	const PaletteID paletteID = textureManager.getPaletteID(ArenaPaletteName::Default);
 
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-	int titleFontDefIndex = -1;
-	int buttonFontDefIndex = -1;
-	fontLibrary.tryGetDefinitionIndex(messageBoxInitInfo.titleFontName.c_str(), &titleFontDefIndex);
-	fontLibrary.tryGetDefinitionIndex(messageBoxInitInfo.buttonFontName.c_str(), &buttonFontDefIndex);
+	const FontDefinitionID titleFontDefID = fontLibrary.getDefinitionID(messageBoxInitInfo.titleFontName.c_str());
+	const FontDefinitionID buttonFontDefID = fontLibrary.getDefinitionID(messageBoxInitInfo.buttonFontName.c_str());
 
 	UiMessageBox &messageBox = this->messageBoxes.get(messageBoxInstID);
-	messageBox.init(this->invalidTextureID, paletteID, messageBoxInitInfo.titleText, titleFontDefIndex, messageBoxInitInfo.titleTextColor,
+	messageBox.init(this->invalidTextureID, paletteID, messageBoxInitInfo.titleText, titleFontDefID, messageBoxInitInfo.titleTextColor,
 		messageBoxInitInfo.titleMinWidth, messageBoxInitInfo.titleMinHeight, messageBoxInitInfo.titleLineSpacing, messageBoxInitInfo.buttonTexts,
-		messageBoxInitInfo.buttonCallbacks, buttonFontDefIndex, messageBoxInitInfo.buttonTextColor, messageBoxInitInfo.buttonMinHeight,
+		messageBoxInitInfo.buttonCallbacks, buttonFontDefID, messageBoxInitInfo.buttonTextColor, messageBoxInitInfo.buttonMinHeight,
 		messageBoxInitInfo.buttonCount, messageBoxInitInfo.patternType, messageBoxInitInfo.paddingWidth, messageBoxInitInfo.paddingHeight);
 
 	UiTransform &transform = this->transforms.get(transformInstID);
@@ -2124,7 +2122,7 @@ void UiManager::updateTexturesPreLayout(TextureManager &textureManager, Renderer
 		texels.fill(0);
 
 		const Buffer<std::string_view> textLines = TextRenderUtils::getTextLines(textBox.text);
-		const FontDefinition &fontDef = fontLibrary.getDefinition(textBox.fontDefIndex);
+		const FontDefinition &fontDef = fontLibrary.getDefinition(textBox.fontDefID);
 		const Palette *tabColorPalette = (textBox.tabColorPaletteID >= 0) ? &textureManager.getPaletteHandle(textBox.tabColorPaletteID) : nullptr;
 		const TextRenderShadowInfo *shadowInfoPtr = textBox.shadowInfo.has_value() ? &(*textBox.shadowInfo) : nullptr;
 		const bool isCursorVisible = textBox.isCursorVisible();
@@ -2153,7 +2151,7 @@ void UiManager::updateTexturesPreLayout(TextureManager &textureManager, Renderer
 		Span2D<uint32_t> texels = lockedTexture.getTexels32();
 		texels.fill(0);
 
-		const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefIndex);
+		const FontDefinition &fontDef = fontLibrary.getDefinition(listBox.fontDefID);
 		const int itemHeight = fontDef.characterHeight;
 
 		for (int i = 0; i < static_cast<int>(listBox.items.size()); i++)
@@ -2231,11 +2229,11 @@ void UiManager::updateTexturesPreLayout(TextureManager &textureManager, Renderer
 		const Palette &palette = textureManager.getPaletteHandle(messageBox.paletteID);
 		const TextAlignment textAlignment = TextAlignment::MiddleCenter;
 
-		const FontDefinition &titleFontDef = fontLibrary.getDefinition(messageBox.titleFontDefIndex);
+		const FontDefinition &titleFontDef = fontLibrary.getDefinition(messageBox.titleFontDefID);
 		const Buffer<std::string_view> titleTextLines = TextRenderUtils::getTextLines(messageBox.titleText);
 		TextRenderUtils::drawTextLines(titleTextLines, titleFontDef, 0, 0, messageBox.titleTextColor, &palette, textAlignment, messageBox.titleLineSpacing, nullptr, false, titleTexelsSubSpan);
 
-		const FontDefinition &buttonFontDef = fontLibrary.getDefinition(messageBox.buttonFontDefIndex);
+		const FontDefinition &buttonFontDef = fontLibrary.getDefinition(messageBox.buttonFontDefID);
 		for (int i = 0; i < messageBox.buttonCount; i++)
 		{
 			const Rect buttonRect = messageBox.getButtonTextureRect(i);

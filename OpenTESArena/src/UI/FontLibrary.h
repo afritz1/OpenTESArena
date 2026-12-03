@@ -1,11 +1,12 @@
 #pragma once
 
-#include <string>
 #include <vector>
 
 #include "FontDefinition.h"
 
 #include "components/utilities/Singleton.h"
+
+using FontDefinitionID = int;
 
 class FontLibrary : public Singleton<FontLibrary>
 {
@@ -15,6 +16,6 @@ public:
 	bool init();
 
 	int getDefinitionCount() const;
-	bool tryGetDefinitionIndex(const char *name, int *outIndex) const; // @todo: change to std::optional
-	const FontDefinition &getDefinition(int index) const;
+	const FontDefinition &getDefinition(FontDefinitionID id) const;
+	FontDefinitionID getDefinitionID(const char *name) const;
 };

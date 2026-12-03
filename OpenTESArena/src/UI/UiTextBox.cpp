@@ -21,7 +21,7 @@ UiTextBox::UiTextBox()
 	this->textureID = -1;
 	this->textureWidth = -1;
 	this->textureHeight = -1;
-	this->fontDefIndex = -1;
+	this->fontDefID = -1;
 	this->tabColorPaletteID = -1;
 	this->alignment = TextAlignment::TopLeft;
 	this->lineSpacing = -1;
@@ -29,7 +29,7 @@ UiTextBox::UiTextBox()
 	this->cursorCurrentSeconds = 0.0;
 }
 
-void UiTextBox::init(UiTextureID textureID, int textureWidth, int textureHeight, int fontDefIndex, const Color &defaultColor,
+void UiTextBox::init(UiTextureID textureID, int textureWidth, int textureHeight, FontDefinitionID fontDefID, const Color &defaultColor,
 	PaletteID tabColorPaletteID, TextAlignment alignment, const std::optional<TextRenderShadowInfo> &shadowInfo, int lineSpacing,
 	bool hasCursor)
 {
@@ -42,7 +42,7 @@ void UiTextBox::init(UiTextureID textureID, int textureWidth, int textureHeight,
 	this->textureID = textureID;
 	this->textureWidth = textureWidth;
 	this->textureHeight = textureHeight;
-	this->fontDefIndex = fontDefIndex;
+	this->fontDefID = fontDefID;
 	this->defaultColor = defaultColor;
 	this->tabColorPaletteID = tabColorPaletteID;
 	this->alignment = alignment;

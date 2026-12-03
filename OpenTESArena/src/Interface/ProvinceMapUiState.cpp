@@ -307,13 +307,13 @@ void ProvinceMapUI::update(double dt)
 	// Can't use the text box dimensions with clamping since it's allocated for worst-case location name now.
 	const FontLibrary &fontLibrary = FontLibrary::getInstance();
 	const std::string &fontName = ProvinceMapUiView::LocationFontName;
-	int fontDefIndex;
-	if (!fontLibrary.tryGetDefinitionIndex(fontName.c_str(), &fontDefIndex))
+	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(fontName.c_str());
+	if (fontDefID < 0)
 	{
-		DebugCrash("Couldn't get hovered location font name \"" + fontName + "\".");
+		DebugCrashFormat("Couldn't get hovered location font name \"%s\".", fontName.c_str());
 	}
 
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
 	const std::string locationName = ProvinceMapUiModel::getLocationName(game, state.provinceDefID, state.hoveredLocationID);
 	TextRenderShadowInfo shadowInfo;
 	shadowInfo.init(ProvinceMapUiView::LocationTextShadowOffsetX, ProvinceMapUiView::LocationTextShadowOffsetY, ProvinceMapUiView::LocationTextShadowColor);

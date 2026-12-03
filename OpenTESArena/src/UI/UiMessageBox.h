@@ -3,6 +3,7 @@
 #include <functional>
 #include <string>
 
+#include "FontLibrary.h"
 #include "TextRenderUtils.h"
 #include "../Assets/TextureUtils.h"
 #include "../Input/PointerTypes.h"
@@ -43,7 +44,7 @@ struct UiMessageBox
 	PaletteID paletteID; // For tab color text.
 
 	std::string titleText;
-	int titleFontDefIndex;
+	FontDefinitionID titleFontDefID;
 	Color titleTextColor;
 	int titleMinWidth;
 	int titleMinHeight;
@@ -52,7 +53,7 @@ struct UiMessageBox
 	std::string buttonTexts[UI_MESSAGE_BOX_MAX_BUTTONS];
 	UiMessageBoxButtonCallback buttonCallbacks[UI_MESSAGE_BOX_MAX_BUTTONS];
 	int buttonCount;
-	int buttonFontDefIndex;
+	FontDefinitionID buttonFontDefID;
 	Color buttonTextColor;
 	int buttonMinHeight;
 
@@ -64,9 +65,9 @@ struct UiMessageBox
 
 	UiMessageBox();
 
-	void init(UiTextureID textureID, PaletteID paletteID, const std::string &titleText, int titleFontDefIndex, Color titleTextColor,
+	void init(UiTextureID textureID, PaletteID paletteID, const std::string &titleText, FontDefinitionID titleFontDefID, Color titleTextColor,
 		int titleMinWidth, int titleMinHeight, int titleLineSpacing, Span<const std::string> buttonTexts,
-		Span<const UiMessageBoxButtonCallback> buttonCallbacks, int buttonFontDefIndex, Color buttonTextColor, int buttonMinHeight,
+		Span<const UiMessageBoxButtonCallback> buttonCallbacks, FontDefinitionID buttonFontDefID, Color buttonTextColor, int buttonMinHeight,
 		int buttonCount, UiTexturePatternType patternType, int paddingWidth, int paddingHeight);
 
 	void free(Renderer &renderer);

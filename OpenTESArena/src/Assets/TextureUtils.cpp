@@ -291,13 +291,13 @@ void TextureUtils::populateGeneratedTexture(UiTexturePatternType type, Span2D<ui
 Surface TextureUtils::createTooltip(const std::string &text, const FontLibrary &fontLibrary)
 {
 	const char *fontName = ArenaFontName::D;
-	int fontDefIndex;
-	if (!fontLibrary.tryGetDefinitionIndex(fontName, &fontDefIndex))
+	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(fontName);
+	if (fontDefID < 0)
 	{
-		DebugCrash("Couldn't get font definition for \"" + std::string(fontName) + "\".");
+		DebugCrashFormat("Couldn't get font definition for \"%s\".", fontName);
 	}
 
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefIndex);
+	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
 	constexpr int lineSpacing = 1;
 	TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(text, fontDef, std::nullopt, lineSpacing);
 	constexpr int padding = 4;
