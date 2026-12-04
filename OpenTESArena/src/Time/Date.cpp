@@ -1,5 +1,6 @@
 #include "ArenaDateUtils.h"
 #include "Date.h"
+#include "../Assets/BinaryAssetLibrary.h"
 
 #include "components/debug/Debug.h"
 
@@ -75,6 +76,12 @@ std::string Date::getOrdinalDay() const
 int Date::getSeason() const
 {
 	return ((this->month + 10) % ArenaDateUtils::MONTHS_PER_YEAR) / 3;
+}
+
+int Date::getTotalMinutes() const
+{
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	return ArenaDateUtils::getDateFromModern(this->year, this->month, this->day, exeData);
 }
 
 void Date::incrementYear()

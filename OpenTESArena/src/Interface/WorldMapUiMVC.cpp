@@ -159,7 +159,7 @@ std::string FastTravelUiModel::getCityArrivalMessage(Game &game, ProvinceDefinit
 		}
 	}();
 
-	const std::string dateString = exeData.travel.arrivalPopUpDate + ArenaDateUtils::makeDateString(gameState.getDate(), exeData);
+	const std::string dateString = exeData.travel.arrivalPopUpDate + ArenaDateUtils::makeDateString(gameState.getDate().getTotalMinutes(), exeData);
 
 	const std::string daysString = [travelDays, &exeData]()
 	{

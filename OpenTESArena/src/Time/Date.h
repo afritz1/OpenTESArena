@@ -26,6 +26,8 @@ public:
 	std::string getOrdinalDay() const;
 	int getSeason() const; // March is 0 (spring).
 
+	int getTotalMinutes() const; // Used with classic calendar.
+
 	void incrementYear();
 	void incrementMonth();
 	void incrementDay();
