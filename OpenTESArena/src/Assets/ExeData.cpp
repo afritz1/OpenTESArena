@@ -248,12 +248,28 @@ bool ExeDataCalendar::init(Span<const std::byte> exeBytes, const KeyValueFile &k
 	}
 
 	const int monthNamesOffset = GetExeAddress(*section, "MonthNames");
+	const int minutesPerMonthOffset = GetExeAddress(*section, "MinutesPerMonth");
+	const int daySuffixesOffset = GetExeAddress(*section, "DaySuffixes");
+	const int daySuffixesOffsetOffset = GetExeAddress(*section, "DaySuffixesOffset");
+	const int daySuffixAddressesOffset = GetExeAddress(*section, "DaySuffixAddresses");
 	const int timesOfDayOffset = GetExeAddress(*section, "TimesOfDay");
 	const int weekdayNamesOffset = GetExeAddress(*section, "WeekdayNames");
 	const int holidayNamesOffset = GetExeAddress(*section, "HolidayNames");
 	const int holidayDatesOffset = GetExeAddress(*section, "HolidayDates");
 
 	initStringArrayNullTerminated(this->monthNames, exeBytes, monthNamesOffset);
+	initInt32Array(this->minutesPerMonth, exeBytes, minutesPerMonthOffset);
+	initStringArrayNullTerminated(this->daySuffixes, exeBytes, daySuffixesOffset);
+
+	uint16_t daySuffixAddresses[10];
+	initInt16Array(daySuffixAddresses, exeBytes, daySuffixAddressesOffset);
+
+	for (int i = 0; i < static_cast<int>(std::size(daySuffixAddresses)); i++)
+	{
+		constexpr int suffixCharLength = 3; // @todo this may break in other translated .exes
+		this->daySuffixIndices[i] = (daySuffixAddresses[i] - daySuffixesOffsetOffset) / suffixCharLength;
+	}
+
 	initStringArrayNullTerminated(this->timesOfDay, exeBytes, timesOfDayOffset);
 	initStringArrayNullTerminated(this->weekdayNames, exeBytes, weekdayNamesOffset);
 	initStringArrayNullTerminated(this->holidayNames, exeBytes, holidayNamesOffset);

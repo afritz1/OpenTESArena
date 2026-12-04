@@ -5,6 +5,10 @@
 
 [Calendar]
 MonthNames=0x3EB98
+MinutesPerMonth=0x408CE
+DaySuffixes=0x409FA
+DaySuffixesOffset=0x4FFA
+DaySuffixAddresses=0x409E6
 TimesOfDay=0x4086D
 WeekdayNames=0x3EC2E
 HolidayNames=0x3EC61
