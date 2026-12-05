@@ -77,24 +77,12 @@ void FastTravelUiModel::tickTravelTime(Game &game, int travelDays)
 
 	GameState &gameState = game.gameState;
 	Random &random = game.random;
-
-	Date &date = gameState.getDate();
-	for (int i = 0; i < travelDays; i++)
-	{
-		date.incrementDay();
-	}
-
+	ArenaDateMinutes &date = gameState.getDate();
 	Clock &clock = gameState.getClock();
-	const int randomHours = random.next(23);
-	for (int i = 0; i < randomHours; i++)
-	{
-		clock.incrementHour();
 
-		if (clock.hours == 0)
-		{
-			date.incrementDay();
-		}
-	}
+	const int randomHours = random.next(23);
+	date += (travelDays * ArenaDateUtils::MINUTES_PER_DAY) + (randomHours * 60);
+	clock.hours = randomHours;
 }
 
 std::string FastTravelUiModel::getCityArrivalMessage(Game &game, ProvinceDefinitionID targetProvinceDefID, int targetLocationID, int travelDays)
@@ -159,7 +147,7 @@ std::string FastTravelUiModel::getCityArrivalMessage(Game &game, ProvinceDefinit
 		}
 	}();
 
-	const std::string dateString = exeData.travel.arrivalPopUpDate + ArenaDateUtils::makeDateString(gameState.getDate().getTotalMinutes(), exeData);
+	const std::string dateString = exeData.travel.arrivalPopUpDate + ArenaDateUtils::makeDateString(gameState.getDate(), exeData);
 
 	const std::string daysString = [travelDays, &exeData]()
 	{
@@ -429,7 +417,7 @@ void FastTravelUiController::onAnimationFinished(Game &game, ProvinceDefinitionI
 		MapGenerationCityInfo cityGenInfo;
 		cityGenInfo.init(cityDef, travelProvinceDef.originalProvinceIndex);
 
-		const int currentDay = gameState.getDate().getDay();
+		const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
 		const WeatherDefinition overrideWeather = [&game, &random, weatherType, currentDay]()
 		{
 			WeatherDefinition weatherDef;

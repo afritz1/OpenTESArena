@@ -15,6 +15,7 @@
 #include "../Sky/SkyUtils.h"
 #include "../Stats/CharacterClassLibrary.h"
 #include "../Time/ArenaClockUtils.h"
+#include "../Time/ArenaDateUtils.h"
 #include "../Voxels/ArenaVoxelUtils.h"
 #include "../Voxels/VoxelFacing.h"
 
@@ -189,7 +190,8 @@ void MapLogic::handleStartDungeonLevelUpVoxelEnter(Game &game)
 	MapGenerationCityInfo cityGenInfo;
 	cityGenInfo.init(cityDef, provinceDef.originalProvinceIndex);
 
-	const int currentDay = gameState.getDate().getDay();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
 	const WeatherDefinition overrideWeather = [&game, weatherType, currentDay]()
 	{
 		WeatherDefinition weatherDef;
@@ -247,7 +249,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 	DebugAssert(locationDef.type == LocationDefinitionType::City);
 	const LocationCityDefinition &cityDef = locationDef.city;
 
-	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
 	// Decide based on the active world type.
 	if (activeMapType == MapType::Interior)
@@ -407,7 +409,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 				{
 					const ArenaTemplateDat &templateDat = TextAssetLibrary::getInstance().templateDat;
 					const bool isDaytime = !isNight;
-					const int seasonIndex = gameState.getDate().getSeason();
+					const int seasonIndex = ArenaDateUtils::getSeason(gameState.getDate(), exeData);
 					const WeatherType weatherType = gameState.getWeatherDefinition().type;
 
 					const int tilesetIndex = static_cast<int>(cityDef.climateType);
@@ -432,7 +434,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 			const ProvinceDefinition &provinceDef = gameState.getProvinceDefinition();
 			const LocationDefinition &locationDef = gameState.getLocationDefinition();
 			const WeatherDefinition &weatherDef = gameState.getWeatherDefinition();
-			const int currentDay = gameState.getDate().getDay();
+			const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
 			const int starCount = SkyUtils::getStarCountFromDensity(game.options.getMisc_StarDensity());
 
 			if (activeMapType == MapType::City)

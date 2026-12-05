@@ -25,6 +25,7 @@
 #include "../Sky/SkyUtils.h"
 #include "../Stats/CharacterClassLibrary.h"
 #include "../Time/ArenaClockUtils.h"
+#include "../Time/ArenaDateUtils.h"
 #include "../UI/FontLibrary.h"
 #include "../UI/Surface.h"
 #include "../Weather/ArenaWeatherUtils.h"
@@ -614,7 +615,7 @@ void MainMenuUiController::onQuickStartButtonSelected(Game &game, int testType, 
 	Renderer &renderer = game.renderer;
 	const Options &options = game.options;
 	const int starCount = SkyUtils::getStarCountFromDensity(options.getMisc_StarDensity());
-	const int currentDay = gameState.getDate().getDay();
+	const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
 
 	// Load the selected level based on world type (writing into active game state).
 	if (mapType == MapType::Interior)

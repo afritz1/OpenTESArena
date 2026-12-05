@@ -4,6 +4,7 @@
 #include "../Assets/ArenaTextureName.h"
 #include "../Assets/BinaryAssetLibrary.h"
 #include "../Game/Game.h"
+#include "../Time/ArenaDateUtils.h"
 #include "../UI/FontDefinition.h"
 #include "../UI/FontLibrary.h"
 #include "../UI/Surface.h"
@@ -67,21 +68,11 @@ std::string ProvinceMapUiModel::makeTravelText(Game &game, ProvinceDefinitionID 
 	const LocationDefinition &dstLocationDef = dstProvinceDef.locations[dstLocationInst.locationDefIndex];
 	const std::string &dstLocationName = dstLocationInst.getName(dstLocationDef);
 
-	const Date &currentDate = gameState.getDate();
 	const ProvinceMapUiTravelData *travelDataPtr = gameState.getTravelData();
 	DebugAssert(travelDataPtr != nullptr);
 	const ProvinceMapUiTravelData &travelData = *travelDataPtr;
-
-	const Date destinationDate = [&currentDate, &travelData]()
-	{
-		Date newDate = currentDate;
-		for (int i = 0; i < travelData.travelDays; i++)
-		{
-			newDate.incrementDay();
-		}
-
-		return newDate;
-	}();
+	const ArenaDateMinutes currentDate = gameState.getDate();
+	const ArenaDateMinutes destinationDate = currentDate + (travelData.travelDays * ArenaDateUtils::MINUTES_PER_DAY);
 
 	const std::string locationFormatText = [&exeData, &dstProvinceDef, &dstLocationDef, &dstLocationName]()
 	{
@@ -160,40 +151,11 @@ std::string ProvinceMapUiModel::makeTravelText(Game &game, ProvinceDefinitionID 
 		return formatText;
 	}();
 
-	// Lambda for getting the date string for a given date.
-	auto getDateString = [&exeData](const Date &date)
+	auto getDateString = [&exeData](ArenaDateMinutes date)
 	{
-		std::string text = exeData.status.date;
-
-		// Replace carriage returns with newlines.
+		std::string text = ArenaDateUtils::makeDateString(date, exeData);
 		text = String::replace(text, '\r', '\n');
-
-		// Remove newline at end.
-		text.pop_back();
-
-		// Replace first %s with weekday.
-		const int weekday = date.getWeekday();
-		DebugAssertIndex(exeData.calendar.weekdayNames, weekday);
-		const std::string &weekdayString = exeData.calendar.weekdayNames[weekday];
-		size_t index = text.find("%s");
-		text.replace(index, 2, weekdayString);
-
-		// Replace %u%s with day and ordinal suffix.
-		const std::string dayString = date.getOrdinalDay();
-		index = text.find("%u%s");
-		text.replace(index, 4, dayString);
-
-		// Replace third %s with month.
-		const int month = date.getMonth();
-		DebugAssertIndex(exeData.calendar.monthNames, month);
-		const std::string &monthString = exeData.calendar.monthNames[month];
-		index = text.find("%s");
-		text.replace(index, 2, monthString);
-
-		// Replace %d with year.
-		index = text.find("%d");
-		text.replace(index, 2, std::to_string(date.getYear()));
-
+		text.pop_back(); // Remove newline at end.
 		return text;
 	};
 
@@ -201,8 +163,6 @@ std::string ProvinceMapUiModel::makeTravelText(Game &game, ProvinceDefinitionID 
 	{
 		// The date prefix is shared between the province map pop-up and the arrival pop-up.
 		const std::string datePrefix = exeData.travel.arrivalPopUpDate;
-
-		// Replace carriage returns with newlines.
 		return String::replace(datePrefix + getDateString(currentDate), '\r', '\n');
 	}();
 

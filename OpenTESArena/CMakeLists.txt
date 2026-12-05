@@ -477,9 +477,7 @@ SET(TES_TIME
     "${SRC_ROOT}/Time/Clock.cpp"
     "${SRC_ROOT}/Time/Clock.h"
     "${SRC_ROOT}/Time/ClockLibrary.cpp"
-    "${SRC_ROOT}/Time/ClockLibrary.h"
-    "${SRC_ROOT}/Time/Date.cpp"
-    "${SRC_ROOT}/Time/Date.h")
+    "${SRC_ROOT}/Time/ClockLibrary.h")
 
 SET(TES_UI
     "${SRC_ROOT}/UI/AnimationState.cpp"

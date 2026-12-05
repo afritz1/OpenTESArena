@@ -7,6 +7,7 @@
 #include "../Game/Game.h"
 #include "../Input/InputActionMapName.h"
 #include "../Input/InputActionName.h"
+#include "../Time/ArenaDateUtils.h"
 #include "../UI/FontLibrary.h"
 #include "../UI/TextEntry.h"
 #include "../UI/UiPivotType.h"
@@ -615,6 +616,7 @@ void ProvinceMapUI::trySelectLocation(int selectedLocationID)
 	Game &game = *state.game;
 	GameState &gameState = game.gameState;
 	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
+	const ExeData &exeData = binaryAssetLibrary.getExeData();
 
 	const ProvinceLibrary &provinceLibrary = ProvinceLibrary::getInstance();
 	const ProvinceDefinitionID playerProvinceDefID = gameState.getProvinceDefinitionID();
@@ -641,12 +643,12 @@ void ProvinceMapUI::trySelectLocation(int selectedLocationID)
 
 	const Int2 srcGlobalPoint = makeGlobalPoint(playerLocationDef, playerProvinceDef);
 	const Int2 dstGlobalPoint = makeGlobalPoint(selectedLocationDef, selectedProvinceDef);
-	const Date &currentDate = gameState.getDate();
 
 	// Use a copy of the RNG so repeating the travel pop-up doesn't cause different day amounts.
 	ArenaRandom tempRandom = game.arenaRandom;
 
-	const int travelDays = ArenaLocationUtils::getTravelDays(srcGlobalPoint, dstGlobalPoint, currentDate.getMonth(), gameState.getWorldMapWeathers(), tempRandom, binaryAssetLibrary);
+	const int currentMonth = ArenaDateUtils::getMonth(gameState.getDate(), exeData);
+	const int travelDays = ArenaLocationUtils::getTravelDays(srcGlobalPoint, dstGlobalPoint, currentMonth, gameState.getWorldMapWeathers(), tempRandom, binaryAssetLibrary);
 
 	gameState.setTravelData(ProvinceMapUiTravelData(selectedLocationID, state.provinceDefID, travelDays));
 	state.blinkState.reset();

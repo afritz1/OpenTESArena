@@ -31,6 +31,7 @@
 #include "../Stats/CharacterClassLibrary.h"
 #include "../Stats/CharacterRaceLibrary.h"
 #include "../Time/ArenaClockUtils.h"
+#include "../Time/ArenaDateUtils.h"
 #include "../Time/ClockLibrary.h"
 #include "../UI/TextAlignment.h"
 #include "../UI/TextRenderUtils.h"
@@ -324,26 +325,28 @@ void GameState::init(ArenaRandom &random)
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	this->updateWeatherList(random, exeData);
 
-	this->date = Date();
+	this->date = 0;
 	this->weatherInst = WeatherInstance();
 }
 
 void GameState::clearSession()
 {
-	// @todo: this function doesn't clear everything, i.e. weather state. Might want to revise later.
-
 	this->isLevelTransitionCalculationPending = false;
 
 	// Don't have to clear on-screen text box durations.
 	this->provinceDefID = -1;
 	this->locationIndex = -1;
 
+	this->date = 0;
+	this->clock.clear();
 	this->chasmAnimSeconds = 0.0;
 
 	this->travelData = std::nullopt;
 	this->clearMaps();
 
 	this->weatherDef.initClear();
+	this->weatherInst = WeatherInstance();
+	std::fill(std::begin(this->worldMapWeathers), std::end(this->worldMapWeathers), static_cast<ArenaWeatherType>(-1));
 
 	this->campingState.clear();
 	this->tavernRentedRoomState.clear();
@@ -437,7 +440,8 @@ void GameState::queueMapDefPop(Game &game)
 		return;
 	}
 
-	const int currentDay = this->date.getDay();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int currentDay = ArenaDateUtils::getDay(this->date, exeData);
 	const ArenaWeatherType weatherType = this->getWeatherForLocation(this->provinceDefID, this->locationIndex);
 	this->nextMapDefWeatherDef = WeatherDefinition();
 	this->nextMapDefWeatherDef->initFromClassic(weatherType, currentDay, game.random);
@@ -703,7 +707,7 @@ ArenaWeatherType GameState::getWeatherForLocation(ProvinceDefinitionID provinceD
 	return weatherType;
 }
 
-Date &GameState::getDate()
+ArenaDateMinutes &GameState::getDate()
 {
 	return this->date;
 }
@@ -782,11 +786,11 @@ void GameState::clearMaps()
 
 void GameState::updateWeatherList(ArenaRandom &random, const ExeData &exeData)
 {
-	const int seasonIndex = this->date.getSeason();
+	const int seasonIndex = ArenaDateUtils::getSeason(this->date, exeData);
 
 	const size_t weatherCount = std::size(this->worldMapWeathers);
-	const auto &climates = exeData.locations.climates;
-	DebugAssert(std::size(climates) == weatherCount);
+	const Span<const uint8_t> climates = exeData.locations.climates;
+	DebugAssert(climates.getCount() == weatherCount);
 
 	for (size_t i = 0; i < weatherCount; i++)
 	{
@@ -818,9 +822,8 @@ void GameState::updateWeatherList(ArenaRandom &random, const ExeData &exeData)
 			}
 		}();
 
+		const Span<const uint8_t> weatherTable = exeData.locations.weatherTable;
 		const int weatherTableIndex = (climateIndex * 20) + (seasonIndex * 5) + variantIndex;
-		const auto &weatherTable = exeData.locations.weatherTable;
-		DebugAssertIndex(weatherTable, weatherTableIndex);
 		this->worldMapWeathers[i] = static_cast<ArenaWeatherType>(weatherTable[weatherTableIndex]);
 	}
 }
@@ -1276,14 +1279,16 @@ void GameState::applyPendingSceneChange(Game &game, JPH::PhysicsSystem &physicsS
 	const SkyDefinition &activeSkyDef = this->activeMapDef.getSky(activeSkyIndex);
 	const SkyInfoDefinition &activeSkyInfoDef = this->activeMapDef.getSkyInfoForSky(activeSkyIndex);
 
-	sceneManager.skyInstance.init(activeSkyDef, activeSkyInfoDef, this->date.getDay(), textureManager);
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int day = ArenaDateUtils::getDay(this->date, exeData);
+
+	sceneManager.skyInstance.init(activeSkyDef, activeSkyInfoDef, day, textureManager);
 	sceneManager.renderEntityManager.loadScene(textureManager, renderer);
 	sceneManager.renderLightManager.loadScene(renderer);
 	sceneManager.renderSkyManager.loadScene(sceneManager.skyInstance, activeSkyInfoDef, textureManager, renderer);
 	sceneManager.renderWeatherManager.loadScene();
 
-	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
-	this->weatherInst.init(this->weatherDef, this->clock, binaryAssetLibrary.getExeData(), game.random, textureManager);
+	this->weatherInst.init(this->weatherDef, this->clock, exeData, game.random, textureManager);
 
 	this->queuedEntityInitInfos.clear();
 	this->guardSpawnState.clearQueue();
@@ -1333,12 +1338,25 @@ void GameState::tickGameClock(double dt, Game &game)
 	const int prevHour = prevClock.hours;
 	const int newHour = this->clock.hours;
 
-	if (this->clock.isDayChanged)
+	if (this->clock.isMinuteChanged)
 	{
-		this->date.incrementDay();
+		const int prevMinutes = prevClock.minutes;
+		const int newMinutes = this->clock.minutes;
+
+		int minutesDelta = newMinutes - prevMinutes;
+		if (this->clock.isHourChanged)
+		{
+			// @todo this only supports scaledDt <= 1h59m.
+			// - ideally Clock would provide minutesChange that we would just accumulate here
+			DebugAssert(scaledDt <= 120.0);
+			minutesDelta = newMinutes + (60 - minutesDelta);
+		}
+
+		this->date += minutesDelta;
 	}
 
-	const int currentDay = this->date.getDay();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int currentDay = ArenaDateUtils::getDay(this->date, exeData);
 	const bool isNightForEncounters = ArenaClockUtils::isNightForEncounters(newHour);
 	const ArenaEnvironmentType environmentType = this->getEnvironmentType();
 	const ArenaBuildingType buildingType = this->getBuildingType();
@@ -1347,7 +1365,6 @@ void GameState::tickGameClock(double dt, Game &game)
 	const MapDefinition &activeMapDef = this->getActiveMapDef();
 	const MapType activeMapType = activeMapDef.getMapType();
 	const EntityChunkManager &entityChunkManager = game.sceneManager.entityChunkManager;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	ArenaRandom &arenaRandom = game.arenaRandom;
 
 	bool canAttemptEnemyEncounterThisHour = false;

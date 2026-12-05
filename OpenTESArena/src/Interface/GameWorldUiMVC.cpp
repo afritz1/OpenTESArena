@@ -181,7 +181,7 @@ std::string GameWorldUiModel::getStatusButtonText(Game &game)
 	index = baseText.find("%s", index);
 	baseText.replace(index, 2, timeString);
 
-	std::string dateString = ArenaDateUtils::makeDateString(gameState.getDate().getTotalMinutes(), exeData);
+	std::string dateString = ArenaDateUtils::makeDateString(gameState.getDate(), exeData);
 	dateString.back() = '\n'; // Replace \r with \n.
 
 	index = baseText.find("%s", index);
