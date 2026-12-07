@@ -34,9 +34,24 @@ namespace
 	}
 }
 
-void ArenaDateTime::init(ArenaDateMinutes minutes)
+void ArenaDateTime::init(ArenaDateMinutes minutes, double seconds)
 {
 	this->minutes = minutes;
+	this->seconds = seconds;
+	this->isDayChanged = false;
+	this->isHourChanged = false;
+	this->isMinuteChanged = false;
+	this->isSecondChanged = false;
+}
+
+void ArenaDateTime::init(ArenaDateMinutes minutes)
+{
+	this->init(minutes, 0.0);
+}
+
+void ArenaDateTime::clear()
+{
+	this->minutes = 0;
 	this->seconds = 0.0;
 	this->isDayChanged = false;
 	this->isHourChanged = false;
@@ -81,7 +96,7 @@ Clock ArenaDateTime::toClock() const
 	const double wholeSecondsReal = std::floor(this->seconds);
 	const int wholeSeconds = static_cast<int>(wholeSecondsReal);
 	const double fractionalSecond = std::max(this->seconds - wholeSecondsReal, 0.0);
-	
+
 	Clock clock;
 	clock.init(this->getClockHours24(), this->getClockMinutes(), wholeSeconds, fractionalSecond);
 	return clock;

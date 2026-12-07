@@ -35,7 +35,10 @@ struct ArenaDateTime
 		this->isSecondChanged = false;
 	}
 
+	void init(ArenaDateMinutes minutes, double seconds);
 	void init(ArenaDateMinutes minutes);
+
+	void clear();
 
 	// Gets hours in 24-hour format.
 	int getClockHours24() const;

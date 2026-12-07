@@ -1052,7 +1052,7 @@ void Game::loop()
 
 				const MapDefinition &activeMapDef = this->gameState.getActiveMapDef();
 				const MapType activeMapType = activeMapDef.getMapType();
-				const double ambientPercent = ArenaRenderUtils::getAmbientPercent(this->gameState.getClock(), activeMapType, isFoggy);
+				const double ambientPercent = ArenaRenderUtils::getAmbientPercent(this->gameState.getDateTimeClock(), activeMapType, isFoggy);
 				const UniformBufferID visibleLightsBufferID = this->sceneManager.renderLightManager.getVisibleLightsBufferID();
 				const int visibleLightCount = this->sceneManager.renderLightManager.getVisibleLightCount();
 				const double screenSpaceAnimPercent = this->gameState.getChasmAnimPercent();

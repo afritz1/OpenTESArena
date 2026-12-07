@@ -71,8 +71,8 @@ std::string ProvinceMapUiModel::makeTravelText(Game &game, ProvinceDefinitionID 
 	const ProvinceMapUiTravelData *travelDataPtr = gameState.getTravelData();
 	DebugAssert(travelDataPtr != nullptr);
 	const ProvinceMapUiTravelData &travelData = *travelDataPtr;
-	const ArenaDateMinutes currentDate = gameState.getDate();
-	const ArenaDateMinutes destinationDate = currentDate + (travelData.travelDays * ArenaDateUtils::MINUTES_PER_DAY);
+	const ArenaDateTime currentDateTime = gameState.getDateTime();
+	const ArenaDateTime destinationDateTime(currentDateTime.minutes + (travelData.travelDays * ArenaDateUtils::MINUTES_PER_DAY));
 
 	const std::string locationFormatText = [&exeData, &dstProvinceDef, &dstLocationDef, &dstLocationName]()
 	{
@@ -159,11 +159,11 @@ std::string ProvinceMapUiModel::makeTravelText(Game &game, ProvinceDefinitionID 
 		return text;
 	};
 
-	const std::string startDateString = [&exeData, &getDateString, &currentDate]()
+	const std::string startDateString = [&exeData, &getDateString, &currentDateTime]()
 	{
 		// The date prefix is shared between the province map pop-up and the arrival pop-up.
 		const std::string datePrefix = exeData.travel.arrivalPopUpDate;
-		return String::replace(datePrefix + getDateString(currentDate), '\r', '\n');
+		return String::replace(datePrefix + getDateString(currentDateTime.minutes), '\r', '\n');
 	}();
 
 	const std::string dayString = [&exeData, &travelData]()
@@ -209,12 +209,12 @@ std::string ProvinceMapUiModel::makeTravelText(Game &game, ProvinceDefinitionID 
 		return String::replace(text, '\r', '\n');
 	}();
 
-	const std::string arrivalDateString = [&exeData, &getDateString, &destinationDate]()
+	const std::string arrivalDateString = [&exeData, &getDateString, &destinationDateTime]()
 	{
 		const std::string text = exeData.travel.arrivalDatePrediction;
 
 		// Replace carriage returns with newlines.
-		return String::replace(text + getDateString(destinationDate), '\r', '\n');
+		return String::replace(text + getDateString(destinationDateTime.minutes), '\r', '\n');
 	}();
 
 	return locationFormatText + startDateString + "\n\n" + dayString + distanceString + arrivalDateString;

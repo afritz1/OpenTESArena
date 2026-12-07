@@ -647,7 +647,7 @@ void ProvinceMapUI::trySelectLocation(int selectedLocationID)
 	// Use a copy of the RNG so repeating the travel pop-up doesn't cause different day amounts.
 	ArenaRandom tempRandom = game.arenaRandom;
 
-	const int currentMonth = ArenaDateUtils::getMonth(gameState.getDate(), exeData);
+	const int currentMonth = gameState.getDateTime().getMonth();
 	const int travelDays = ArenaLocationUtils::getTravelDays(srcGlobalPoint, dstGlobalPoint, currentMonth, gameState.getWorldMapWeathers(), tempRandom, binaryAssetLibrary);
 
 	gameState.setTravelData(ProvinceMapUiTravelData(selectedLocationID, state.provinceDefID, travelDays));

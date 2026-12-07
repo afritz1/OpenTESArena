@@ -334,7 +334,7 @@ namespace PlayerLogic
 
 		GameState &gameState = game.gameState;
 		const MapType mapType = gameState.getActiveMapType();
-		const Clock &clock = gameState.getClock();
+		const Clock clock = gameState.getDateTimeClock();
 		const bool isNight = ArenaClockUtils::nightMusicIsActive(clock);
 		const Player &player = game.player;
 		Random &random = game.random;

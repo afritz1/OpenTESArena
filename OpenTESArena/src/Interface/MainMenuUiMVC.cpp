@@ -615,7 +615,7 @@ void MainMenuUiController::onQuickStartButtonSelected(Game &game, int testType, 
 	Renderer &renderer = game.renderer;
 	const Options &options = game.options;
 	const int starCount = SkyUtils::getStarCountFromDensity(options.getMisc_StarDensity());
-	const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
+	const int currentDay = gameState.getDateTime().getDay();
 
 	// Load the selected level based on world type (writing into active game state).
 	if (mapType == MapType::Interior)
@@ -966,8 +966,10 @@ void MainMenuUiController::onQuickStartButtonSelected(Game &game, int testType, 
 		DebugCrash("Unrecognized world type \"" + std::to_string(static_cast<int>(mapType)) + "\".");
 	}
 
-	Clock &clock = gameState.getClock();
-	clock.init(6, 45, 0);
+	const int clockHours = 6;
+	const int clockMinutes = 45;
+	ArenaDateTime &dateTime = gameState.getDateTime();
+	dateTime.init((clockHours * 60) + clockMinutes);
 
 	GameState::SceneChangeMusicFunc musicFunc = [](Game &game)
 	{
@@ -982,7 +984,7 @@ void MainMenuUiController::onQuickStartButtonSelected(Game &game, int testType, 
 		const MusicDefinition *musicDef = nullptr;
 		if (isExterior)
 		{
-			musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), game.random);
+			musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), game.random);
 		}
 		else
 		{

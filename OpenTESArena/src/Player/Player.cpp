@@ -1049,7 +1049,7 @@ void Player::postPhysicsStep(double dt, Game &game)
 		{
 			if (activeMapType != MapType::Interior)
 			{
-				const MusicDefinition *exteriorMusicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), game.random);
+				const MusicDefinition *exteriorMusicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), game.random);
 				audioManager.setMusic(exteriorMusicDef);
 			}
 

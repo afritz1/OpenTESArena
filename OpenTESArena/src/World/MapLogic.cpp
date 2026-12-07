@@ -191,7 +191,7 @@ void MapLogic::handleStartDungeonLevelUpVoxelEnter(Game &game)
 	cityGenInfo.init(cityDef, provinceDef.originalProvinceIndex);
 
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
+	const int currentDay = gameState.getDateTime().getDay();
 	const WeatherDefinition overrideWeather = [&game, weatherType, currentDay]()
 	{
 		WeatherDefinition weatherDef;
@@ -217,7 +217,7 @@ void MapLogic::handleStartDungeonLevelUpVoxelEnter(Game &game)
 		// Set music based on weather and time.
 		const MusicLibrary &musicLibrary = MusicLibrary::getInstance();
 		GameState &gameState = game.gameState;
-		const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), game.random);
+		const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), game.random);
 		if (musicDef == nullptr)
 		{
 			DebugLogWarning("Missing exterior music.");
@@ -249,6 +249,8 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 	DebugAssert(locationDef.type == LocationDefinitionType::City);
 	const LocationCityDefinition &cityDef = locationDef.city;
 
+	const ArenaDateTime dateTime = gameState.getDateTime();
+
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
 	// Decide based on the active world type.
@@ -259,7 +261,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 		GameState::SceneChangeMusicFunc musicDefFunc = [](Game &game)
 		{
 			const GameState &gameState = game.gameState;
-			const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), game.random);
+			const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), game.random);
 			if (musicDef == nullptr)
 			{
 				DebugLogWarning("Missing exterior music.");
@@ -403,13 +405,13 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 			if (isInteriorValidForEntrancePopUp)
 			{
 				const ArenaBuildingType buildingType = ArenaTypes::interiorTypeToBuildingType(*storeEntranceIter);
-				const bool isNight = ArenaClockUtils::isNightForEncounters(gameState.getClock().hours);
+				const bool isNight = ArenaClockUtils::isNightForEncounters(dateTime.toClock().hours);
 				const bool isEntrancePopUpAllowed = !ArenaInteriorUtils::isPlayerTrespassing(buildingType, isNight);
 				if (isEntrancePopUpAllowed)
 				{
 					const ArenaTemplateDat &templateDat = TextAssetLibrary::getInstance().templateDat;
 					const bool isDaytime = !isNight;
-					const int seasonIndex = ArenaDateUtils::getSeason(gameState.getDate(), exeData);
+					const int seasonIndex = ArenaDateUtils::getSeason(dateTime.minutes, exeData);
 					const WeatherType weatherType = gameState.getWeatherDefinition().type;
 
 					const int tilesetIndex = static_cast<int>(cityDef.climateType);
@@ -434,7 +436,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 			const ProvinceDefinition &provinceDef = gameState.getProvinceDefinition();
 			const LocationDefinition &locationDef = gameState.getLocationDefinition();
 			const WeatherDefinition &weatherDef = gameState.getWeatherDefinition();
-			const int currentDay = ArenaDateUtils::getDay(gameState.getDate(), exeData);
+			const int currentDay = dateTime.getDay();
 			const int starCount = SkyUtils::getStarCountFromDensity(game.options.getMisc_StarDensity());
 
 			if (activeMapType == MapType::City)
@@ -531,7 +533,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 			GameState::SceneChangeMusicFunc musicFunc = [](Game &game)
 			{
 				const GameState &gameState = game.gameState;
-				const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), game.random);
+				const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), game.random);
 				if (musicDef == nullptr)
 				{
 					DebugLogWarning("Missing exterior music.");
@@ -722,7 +724,7 @@ void MapLogic::handleInteriorLevelTransition(Game &game, const CoordInt3 &player
 			GameState::SceneChangeMusicFunc musicFunc = [](Game &game)
 			{
 				GameState &gameState = game.gameState;
-				const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), game.random);
+				const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), game.random);
 				if (musicDef == nullptr)
 				{
 					DebugLogWarning("Missing exterior music.");
