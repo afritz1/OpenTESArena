@@ -1022,9 +1022,11 @@ void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, Te
 	Renderer &renderer = game.renderer;
 	uiManager.clearContextElements(state.textPopUpContextInstID, inputManager, renderer);
 
+	constexpr Int2 center = ArenaRenderUtils::SCREEN_CENTER;
+
 	UiElementInitInfo textPopUpTextBoxElementInitInfo;
 	textPopUpTextBoxElementInitInfo.name = "GameWorldTextPopUpTextBox";
-	textPopUpTextBoxElementInitInfo.position = GameWorldUiView::getStatusPopUpTextCenterPoint(game);
+	textPopUpTextBoxElementInitInfo.position = center;
 	textPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
 	textPopUpTextBoxElementInitInfo.drawOrder = 1;
 
@@ -1039,7 +1041,7 @@ void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, Te
 
 	UiElementInitInfo textPopUpImageElementInitInfo;
 	textPopUpImageElementInitInfo.name = "GameWorldTextPopUpImage";
-	textPopUpImageElementInitInfo.position = GameWorldUiView::getStatusPopUpTextCenterPoint(game);
+	textPopUpImageElementInitInfo.position = center;
 	textPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
 	textPopUpImageElementInitInfo.drawOrder = 0;
 
