@@ -15,6 +15,10 @@ namespace ArenaDateUtils
 	static constexpr ArenaDateMinutes INITIAL_MINUTES = 346320;
 	static constexpr int MINUTES_PER_YEAR = 518400;
 	static constexpr int MINUTES_PER_DAY = 1440;
+	static constexpr int SECONDS_PER_DAY = 86400;
+
+	// Converts the date (in minutes) to the current month, with leftover minutes into the current month.
+	int getMonthFromDate(ArenaDateMinutes date, int *outMinutesIntoMonth, const ExeData &exeData);
 
 	// Current year based on total minutes plus initial year.
 	int getYear(ArenaDateMinutes date);

@@ -472,6 +472,8 @@ SET(TES_STATS
 SET(TES_TIME
     "${SRC_ROOT}/Time/ArenaClockUtils.cpp"
     "${SRC_ROOT}/Time/ArenaClockUtils.h"
+    "${SRC_ROOT}/Time/ArenaDateTime.cpp"
+    "${SRC_ROOT}/Time/ArenaDateTime.h"
     "${SRC_ROOT}/Time/ArenaDateUtils.cpp"
     "${SRC_ROOT}/Time/ArenaDateUtils.h"
     "${SRC_ROOT}/Time/Clock.cpp"

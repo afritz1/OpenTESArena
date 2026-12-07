@@ -4,27 +4,24 @@
 #include "components/debug/Debug.h"
 #include "components/utilities/Span.h"
 
-namespace
+int ArenaDateUtils::getMonthFromDate(ArenaDateMinutes date, int *outMinutesIntoMonth, const ExeData &exeData)
 {
-	int GetMonthFromDate(ArenaDateMinutes date, int *outMinutesIntoMonth, const ExeData &exeData)
+	Span<const uint32_t> minutesPerMonth = exeData.calendar.minutesPerMonth;
+	int minutesPassedInYear = date % ArenaDateUtils::MINUTES_PER_YEAR;
+
+	int monthIndex = 0;
+	while (minutesPassedInYear >= minutesPerMonth[monthIndex])
 	{
-		Span<const uint32_t> minutesPerMonth = exeData.calendar.minutesPerMonth;
-		int minutesPassedInYear = date % ArenaDateUtils::MINUTES_PER_YEAR;
-
-		int monthIndex = 0;
-		while (minutesPassedInYear >= minutesPerMonth[monthIndex])
-		{
-			minutesPassedInYear -= minutesPerMonth[monthIndex];
-			monthIndex++;
-		}
-
-		if (outMinutesIntoMonth != nullptr)
-		{
-			*outMinutesIntoMonth = minutesPassedInYear;
-		}
-
-		return monthIndex;
+		minutesPassedInYear -= minutesPerMonth[monthIndex];
+		monthIndex++;
 	}
+
+	if (outMinutesIntoMonth != nullptr)
+	{
+		*outMinutesIntoMonth = minutesPassedInYear;
+	}
+
+	return monthIndex;
 }
 
 int ArenaDateUtils::getYear(ArenaDateMinutes date)
@@ -35,19 +32,19 @@ int ArenaDateUtils::getYear(ArenaDateMinutes date)
 
 int ArenaDateUtils::getMonth(ArenaDateMinutes date, const ExeData &exeData)
 {
-	return GetMonthFromDate(date, nullptr, exeData);
+	return ArenaDateUtils::getMonthFromDate(date, nullptr, exeData);
 }
 
 int ArenaDateUtils::getDay(ArenaDateMinutes date, const ExeData &exeData)
 {	
 	int minutesPassedInMonth;
-	GetMonthFromDate(date, &minutesPassedInMonth, exeData);
+	ArenaDateUtils::getMonthFromDate(date, &minutesPassedInMonth, exeData);
 	return minutesPassedInMonth / ArenaDateUtils::MINUTES_PER_DAY;
 }
 
 int ArenaDateUtils::getSeason(ArenaDateMinutes date, const ExeData &exeData)
 {
-	const int month = GetMonthFromDate(date, nullptr, exeData);
+	const int month = ArenaDateUtils::getMonthFromDate(date, nullptr, exeData);
 	return ((month + 10) % ArenaDateUtils::MONTHS_PER_YEAR) / 3;
 }
 
