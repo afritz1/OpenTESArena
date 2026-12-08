@@ -164,22 +164,18 @@ void ArenaDateTime::update(double dt)
 	this->isMinuteChanged = false;
 	this->isSecondChanged = false;
 
-	const double prevWholeSecondsReal = std::floor(this->seconds);
-	const int prevWholeSeconds = static_cast<int>(prevWholeSecondsReal);
+	const int prevWholeSeconds = static_cast<int>(std::floor(this->seconds));
 	this->seconds += dt;
+	const int currentWholeSeconds = static_cast<int>(std::floor(this->seconds));
 
-	const double currentWholeSecondsReal = std::floor(this->seconds);
-	const int currentWholeSeconds = static_cast<int>(currentWholeSecondsReal);
 	this->isSecondChanged = currentWholeSeconds > prevWholeSeconds;
 
 	const int accumulatedMinutes = currentWholeSeconds / 60;
-	if (accumulatedMinutes > 0)
+	for (int i = 0; i < accumulatedMinutes; i++)
 	{
-		for (int i = 0; i < accumulatedMinutes; i++)
-		{
-			this->incrementMinute();
-		}
-
-		this->seconds = std::max(this->seconds - prevWholeSecondsReal, 0.0);
+		this->incrementMinute();
 	}
+
+	const double accumulatedMinutesAsSeconds = static_cast<double>(accumulatedMinutes * 60);
+	this->seconds = std::max(this->seconds - accumulatedMinutesAsSeconds, 0.0);
 }
