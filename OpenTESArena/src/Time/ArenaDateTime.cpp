@@ -4,6 +4,7 @@
 #include "ArenaDateUtils.h"
 #include "Clock.h"
 #include "../Assets/BinaryAssetLibrary.h"
+#include "../Math/MathUtils.h"
 
 #include "components/debug/Debug.h"
 
@@ -164,9 +165,9 @@ void ArenaDateTime::update(double dt)
 	this->isMinuteChanged = false;
 	this->isSecondChanged = false;
 
-	const int prevWholeSeconds = static_cast<int>(std::floor(this->seconds));
+	const int prevWholeSeconds = MathUtils::floorToInt(this->seconds);
 	this->seconds += dt;
-	const int currentWholeSeconds = static_cast<int>(std::floor(this->seconds));
+	const int currentWholeSeconds = MathUtils::floorToInt(this->seconds);
 
 	this->isSecondChanged = currentWholeSeconds > prevWholeSeconds;
 

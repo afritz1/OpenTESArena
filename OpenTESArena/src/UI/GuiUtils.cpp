@@ -4,6 +4,7 @@
 #include "GuiUtils.h"
 #include "UiPivotType.h"
 #include "UiRenderSpace.h"
+#include "../Math/MathUtils.h"
 #include "../Math/Rect.h"
 #include "../Rendering/ArenaRenderUtils.h"
 
@@ -110,10 +111,10 @@ Rect GuiUtils::makeWindowSpaceRect(int x, int y, int width, int height, UiPivotT
 		const double windowWidthReal = static_cast<double>(windowWidth);
 		const double windowHeightReal = static_cast<double>(windowHeight);
 
-		windowRect.x = static_cast<int>(std::round(xPercent * windowWidthReal));
-		windowRect.y = static_cast<int>(std::round(yPercent * windowHeightReal));
-		windowRect.width = static_cast<int>(std::round(widthPercent * windowWidthReal));
-		windowRect.height = static_cast<int>(std::round(heightPercent * windowHeightReal));
+		windowRect.x = MathUtils::roundToInt(xPercent * windowWidthReal);
+		windowRect.y = MathUtils::roundToInt(yPercent * windowHeightReal);
+		windowRect.width = MathUtils::roundToInt(widthPercent * windowWidthReal);
+		windowRect.height = MathUtils::roundToInt(heightPercent * windowHeightReal);
 	}
 	else if (renderSpace == UiRenderSpace::Classic)
 	{
@@ -130,8 +131,8 @@ Rect GuiUtils::makeWindowSpaceRect(int x, int y, int width, int height, UiPivotT
 			const double letterboxWidthReal = static_cast<double>(letterboxRect.width);
 			const double letterboxHeightReal = static_cast<double>(letterboxRect.height);
 			const Int2 letterboxPoint(
-				static_cast<int>(std::round(letterboxWidthReal * originalXPercent)),
-				static_cast<int>(std::round(letterboxHeightReal * originalYPercent)));
+				MathUtils::roundToInt(letterboxWidthReal * originalXPercent),
+				MathUtils::roundToInt(letterboxHeightReal * originalYPercent));
 			const Int2 nativePoint(
 				letterboxPoint.x + letterboxRect.getLeft(),
 				letterboxPoint.y + letterboxRect.getTop());
@@ -139,10 +140,10 @@ Rect GuiUtils::makeWindowSpaceRect(int x, int y, int width, int height, UiPivotT
 		};
 
 		Rect originalRect;
-		originalRect.x = static_cast<int>(std::round(xPercent * classicScreenWidthReal));
-		originalRect.y = static_cast<int>(std::round(yPercent * classicScreenHeightReal));
-		originalRect.width = static_cast<int>(std::round(widthPercent * classicScreenWidthReal));
-		originalRect.height = static_cast<int>(std::round(heightPercent * classicScreenHeightReal));
+		originalRect.x = MathUtils::roundToInt(xPercent * classicScreenWidthReal);
+		originalRect.y = MathUtils::roundToInt(yPercent * classicScreenHeightReal);
+		originalRect.width = MathUtils::roundToInt(widthPercent * classicScreenWidthReal);
+		originalRect.height = MathUtils::roundToInt(heightPercent * classicScreenHeightReal);
 
 		const Int2 oldTopLeft(originalRect.x, originalRect.y);
 		const Int2 oldBottomRight(originalRect.x + originalRect.width, originalRect.y + originalRect.height);

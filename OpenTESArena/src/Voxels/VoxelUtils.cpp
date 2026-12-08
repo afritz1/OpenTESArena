@@ -3,6 +3,7 @@
 #include "VoxelFacing.h"
 #include "VoxelUtils.h"
 #include "../Assets/RMDFile.h"
+#include "../Math/MathUtils.h"
 #include "../World/ChunkUtils.h"
 #include "../World/MapType.h"
 
@@ -57,7 +58,7 @@ VoxelInt3 VoxelUtils::pointToVoxel(const VoxelDouble3 &point, double ceilingScal
 {
 	return VoxelInt3(
 		static_cast<SNInt>(std::floor(point.x)),
-		static_cast<int>(std::floor(point.y / ceilingScale)),
+		MathUtils::floorToInt(point.y / ceilingScale),
 		static_cast<WEInt>(std::floor(point.z)));
 }
 

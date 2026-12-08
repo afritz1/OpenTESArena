@@ -44,8 +44,8 @@ CharacterEquipmentPresentationState::CharacterEquipmentPresentationState()
 
 std::string CharacterSheetUiModel::getStatusValueCurrentAndMaxString(double currentValue, double maxValue)
 {
-	const int currentInt = static_cast<int>(std::round(currentValue));
-	const int maxInt = static_cast<int>(std::round(maxValue));
+	const int currentInt = MathUtils::roundToInt(currentValue);
+	const int maxInt = MathUtils::roundToInt(maxValue);
 	return String::format("%d/%d", currentInt, maxInt);
 }
 

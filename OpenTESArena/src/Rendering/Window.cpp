@@ -5,6 +5,7 @@
 #include "ArenaRenderUtils.h"
 #include "Window.h"
 #include "../Math/Constants.h"
+#include "../Math/MathUtils.h"
 #include "../Math/Rect.h"
 #include "../UI/Surface.h"
 #include "../Utilities/Platform.h"
@@ -216,7 +217,7 @@ Int2 Window::getSceneViewDimensions() const
 	constexpr double classicViewHeightRatio = static_cast<double>(ArenaRenderUtils::SCENE_VIEW_HEIGHT) / ArenaRenderUtils::SCREEN_HEIGHT_REAL;
 
 	const Int2 windowDims = this->getPixelDimensions();
-	const int viewHeight = this->fullGameWindow ? windowDims.y : static_cast<int>(std::ceil(windowDims.y * classicViewHeightRatio));
+	const int viewHeight = this->fullGameWindow ? windowDims.y : MathUtils::ceilToInt(windowDims.y * classicViewHeightRatio);
 
 	return Int2(windowDims.x, viewHeight);
 }
@@ -247,7 +248,7 @@ Rect Window::getLetterboxRect() const
 	else if (windowAspect > letterboxAspect)
 	{
 		// Native window is wider = empty left and right.
-		const int subWidth = static_cast<int>(std::ceil(static_cast<double>(windowDims.y) * letterboxAspect));
+		const int subWidth = MathUtils::ceilToInt(static_cast<double>(windowDims.y) * letterboxAspect);
 		rect.x = (windowDims.x - subWidth) / 2;
 		rect.y = 0;
 		rect.width = subWidth;
@@ -256,7 +257,7 @@ Rect Window::getLetterboxRect() const
 	else
 	{
 		// Native window is taller = empty top and bottom.
-		const int subHeight = static_cast<int>(std::ceil(static_cast<double>(windowDims.x) / letterboxAspect));
+		const int subHeight = MathUtils::ceilToInt(static_cast<double>(windowDims.x) / letterboxAspect);
 		rect.x = 0;
 		rect.y = (windowDims.y - subHeight) / 2;
 		rect.width = windowDims.x;
@@ -310,8 +311,8 @@ Int2 Window::originalToNative(Int2 originalPoint) const
 
 	// Convert to letterbox point. Round to avoid off-by-one errors.
 	const Int2 letterboxPoint(
-		static_cast<int>(std::round(letterboxWidthReal * originalXPercent)),
-		static_cast<int>(std::round(letterboxHeightReal * originalYPercent)));
+		MathUtils::roundToInt(letterboxWidthReal * originalXPercent),
+		MathUtils::roundToInt(letterboxHeightReal * originalYPercent));
 
 	// Then from letterbox point to native point.
 	const Int2 nativePoint(

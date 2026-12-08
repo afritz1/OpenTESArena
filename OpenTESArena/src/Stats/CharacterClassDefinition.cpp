@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include "CharacterClassDefinition.h"
+#include "../Math/MathUtils.h"
 
 #include "components/debug/Debug.h"
 
@@ -129,7 +130,7 @@ int CharacterClassDefinition::getExperienceCap(int level) const
 	for (int currentLevel = 2; currentLevel <= level; currentLevel++)
 	{
 		const double multiplier = GetExperienceMultiplierForLevel(currentLevel);
-		experienceCap = static_cast<int>(std::floor(static_cast<double>(experienceCap) * multiplier));
+		experienceCap = MathUtils::floorToInt(static_cast<double>(experienceCap) * multiplier);
 	}
 
 	return experienceCap;

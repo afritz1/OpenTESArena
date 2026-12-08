@@ -712,11 +712,11 @@ void GameWorldUI::update(double dt)
 				static_cast<double>(weaponTextureDims->y) / static_cast<double>(classicViewHeight));
 
 			weaponPosition = Int2(
-				static_cast<int>(std::round(weaponOffsetPercents.x * windowDimsReal.x)),
-				static_cast<int>(std::round(weaponOffsetPercents.y * windowDimsReal.y)));
+				MathUtils::roundToInt(weaponOffsetPercents.x * windowDimsReal.x),
+				MathUtils::roundToInt(weaponOffsetPercents.y * windowDimsReal.y));
 			weaponSize = Int2(
-				static_cast<int>(std::round(weaponTextureScreenSizePercents.x * windowDimsReal.x)),
-				static_cast<int>(std::round(weaponTextureScreenSizePercents.y * windowDimsReal.y)));
+				MathUtils::roundToInt(weaponTextureScreenSizePercents.x * windowDimsReal.x),
+				MathUtils::roundToInt(weaponTextureScreenSizePercents.y * windowDimsReal.y));
 		}
 		else
 		{
@@ -754,11 +754,11 @@ void GameWorldUI::update(double dt)
 				static_cast<double>(spellTextureDims->y) / static_cast<double>(classicViewHeight));
 
 			spellCastPosition = Int2(
-				static_cast<int>(std::round(spellOffsetPercents.x * windowDimsReal.x)),
-				static_cast<int>(std::round(spellOffsetPercents.y * windowDimsReal.y)));
+				MathUtils::roundToInt(spellOffsetPercents.x * windowDimsReal.x),
+				MathUtils::roundToInt(spellOffsetPercents.y * windowDimsReal.y));
 			spellCastSize = Int2(
-				static_cast<int>(std::round(spellTextureScreenSizePercents.x * windowDimsReal.x)),
-				static_cast<int>(std::round(spellTextureScreenSizePercents.y * windowDimsReal.y)));
+				MathUtils::roundToInt(spellTextureScreenSizePercents.x * windowDimsReal.x),
+				MathUtils::roundToInt(spellTextureScreenSizePercents.y * windowDimsReal.y));
 		}
 		else
 		{

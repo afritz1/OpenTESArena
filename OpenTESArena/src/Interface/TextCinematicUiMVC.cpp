@@ -91,7 +91,7 @@ std::string TextCinematicUiModel::getSubtitleText(Game &game, const TextCinemati
 std::vector<std::string> TextCinematicUiModel::getSubtitleTextPages(const std::string &text)
 {
 	const int textLineCount = static_cast<int>(std::count(text.begin(), text.end(), '\n'));
-	const int textPagesToMake = static_cast<int>(std::ceil(textLineCount / 3)) + 1;
+	const int textPagesToMake = (textLineCount / 3) + 1;
 	const Buffer<std::string> textLines = String::split(text, '\n');
 
 	// Group up to three text lines per text box.

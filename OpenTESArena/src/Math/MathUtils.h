@@ -104,6 +104,27 @@ namespace MathUtils
 		return (value % alignment) == 0;
 	}
 
+	template<typename T>
+	constexpr int ceilToInt(T value)
+	{
+		static_assert(std::is_floating_point_v<T>);
+		return static_cast<int>(std::ceil(value));
+	}
+
+	template<typename T>
+	constexpr int roundToInt(T value)
+	{
+		static_assert(std::is_floating_point_v<T>);
+		return static_cast<int>(std::round(value));
+	}
+
+	template<typename T>
+	constexpr int floorToInt(T value)
+	{
+		static_assert(std::is_floating_point_v<T>);
+		return static_cast<int>(std::floor(value));
+	}
+
 	constexpr int roundToGreaterMultipleOf(int value, int alignment)
 	{
 		return ((value + (alignment - 1)) / alignment) * alignment;

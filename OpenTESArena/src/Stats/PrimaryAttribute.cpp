@@ -5,6 +5,7 @@
 
 #include "PrimaryAttribute.h"
 #include "../Assets/ExeData.h"
+#include "../Math/MathUtils.h"
 
 #include "components/debug/Debug.h"
 
@@ -42,7 +43,7 @@ void PrimaryAttributes::init(CharacterRaceDefinitionID raceDefID, bool isMale, c
 		const int raceAttributesIndex = (raceDef.originalRaceIndex * 2) + (isMale ? 0 : 1); // Alternates male/female
 		const Span<const uint8_t> raceAttributes = exeData.entities.raceAttributes[raceAttributesIndex];
 		const uint8_t attributeValue = raceAttributes[i]; // 0..255
-		const int attributeValueCorrected = static_cast<int>(std::round(static_cast<double>(attributeValue) / (255.0 / 100.0))); // @todo use ArenaStatUtils::scale256To100() here?
+		const int attributeValueCorrected = MathUtils::roundToInt(static_cast<double>(attributeValue) / (255.0 / 100.0)); // @todo use ArenaStatUtils::scale256To100() here?
 		
 		PrimaryAttribute &attribute = attributes[i];
 		attribute.init(attributeName.c_str(), attributeValueCorrected);

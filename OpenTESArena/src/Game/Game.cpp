@@ -131,7 +131,7 @@ namespace
 			constexpr double timeUnitsReal = static_cast<double>(std::nano::den);
 			this->deltaTime = static_cast<double>(previousFrameDuration.count()) / timeUnitsReal;
 			this->clampedDeltaTime = std::fmin(previousFrameDuration.count(), this->maximumFrameDuration.count()) / timeUnitsReal;
-			this->physicsSteps = static_cast<int>(std::ceil(this->clampedDeltaTime / Physics::DeltaTime));
+			this->physicsSteps = MathUtils::ceilToInt(this->clampedDeltaTime / Physics::DeltaTime);
 		}
 	};
 

@@ -38,8 +38,8 @@ namespace
 		const double scaledHeightReal = static_cast<double>(dimensions.y) * resolutionScale;
 
 		// Avoid off-by-one like 1079p.
-		const int roundedWidth = static_cast<int>(std::round(scaledWidthReal));
-		const int roundedHeight = static_cast<int>(std::round(scaledHeightReal));
+		const int roundedWidth = MathUtils::roundToInt(scaledWidthReal);
+		const int roundedHeight = MathUtils::roundToInt(scaledHeightReal);
 
 		// Keep as a multiple of a power of 2 for SIMD-friendliness. Don't worry about skewing aspect ratio at low resolution.
 		// The camera retains the projection so the result is taller/wider pixels.

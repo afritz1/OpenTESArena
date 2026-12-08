@@ -35,8 +35,8 @@ namespace
 	Int2 MakeAutomapTransformPosition(Double2 offset)
 	{
 		constexpr double pixelSizeReal = static_cast<double>(AutomapUiView::PixelSize);
-		const int offsetX = static_cast<int>(std::floor(offset.x * pixelSizeReal));
-		const int offsetY = static_cast<int>(std::floor(offset.y * pixelSizeReal));
+		const int offsetX = MathUtils::floorToInt(offset.x * pixelSizeReal);
+		const int offsetY = MathUtils::floorToInt(offset.y * pixelSizeReal);
 
 		constexpr Rect drawingArea = AutomapUiView::DrawingArea;
 		const int positionX = (drawingArea.getLeft() + (drawingArea.width / 2)) + offsetX;
