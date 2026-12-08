@@ -1022,7 +1022,13 @@ void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, Te
 	Renderer &renderer = game.renderer;
 	uiManager.clearContextElements(state.textPopUpContextInstID, inputManager, renderer);
 
-	constexpr Int2 center = ArenaRenderUtils::SCREEN_CENTER;
+	Int2 center = GameWorldUiView::getStatusPopUpTextCenterPoint(game);
+
+	const bool isInDialogue = game.dialogueManager.entityInstID >= 0;
+	if (isInDialogue)
+	{
+		center = ArenaRenderUtils::SCREEN_CENTER;
+	}
 
 	UiElementInitInfo textPopUpTextBoxElementInitInfo;
 	textPopUpTextBoxElementInitInfo.name = "GameWorldTextPopUpTextBox";
