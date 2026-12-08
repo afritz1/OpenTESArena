@@ -9,7 +9,8 @@ void ItemMaterialLibrary::init(const ExeData &exeData)
 	for (int i = 0; i < materialNames.getCount(); i++)
 	{
 		ItemMaterialDefinition materialDef;
-		materialDef.init(materialNames[i].c_str(), -1, -1, -1);
+		ArenaPlateMaterialID materialID = static_cast<ArenaPlateMaterialID>(i);
+		materialDef.init(materialNames[i].c_str(), materialID, -1, -1, -1);
 		this->materialDefs.emplace_back(std::move(materialDef));
 	}
 }

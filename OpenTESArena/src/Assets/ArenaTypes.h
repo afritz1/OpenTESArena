@@ -34,6 +34,8 @@ enum class ArenaArmorMaterialType
 	Leather = 2
 };
 
+using ArenaPlateMaterialID = uint16_t;
+
 using ArenaAccessoryTypeID = int16_t;
 using ArenaConsumableTypeID = int16_t;
 using ArenaMiscTypeID = int16_t;

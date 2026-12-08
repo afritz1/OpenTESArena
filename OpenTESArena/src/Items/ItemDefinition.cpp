@@ -78,14 +78,16 @@ void ItemConditionDefinition::init(const char *name, int current, int max, int d
 ItemMaterialDefinition::ItemMaterialDefinition()
 {
 	std::fill(std::begin(this->name), std::end(this->name), '\0');
+	this->materialID = -1;
 	this->ratingMultiplier = 0;
 	this->conditionMultiplier = 0;
 	this->weightMultiplier = 0;
 }
 
-void ItemMaterialDefinition::init(const char *name, int ratingMultiplier, int conditionMultiplier, int weightMultiplier)
+void ItemMaterialDefinition::init(const char *name, ArenaPlateMaterialID materialID, int ratingMultiplier, int conditionMultiplier, int weightMultiplier)
 {
 	std::snprintf(std::begin(this->name), std::size(this->name), "%s", name);
+	this->materialID = materialID;
 	this->ratingMultiplier = ratingMultiplier;
 	this->conditionMultiplier = conditionMultiplier;
 	this->weightMultiplier = weightMultiplier;

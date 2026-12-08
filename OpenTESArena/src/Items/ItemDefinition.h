@@ -28,13 +28,14 @@ using ItemMaterialDefinitionID = int;
 struct ItemMaterialDefinition
 {
 	char name[64]; // Iron, steel, etc.
+	ArenaPlateMaterialID materialID;
 	int ratingMultiplier;
 	int conditionMultiplier;
 	int weightMultiplier;
 
 	ItemMaterialDefinition();
 
-	void init(const char *name, int ratingMultiplier, int conditionMultiplier, int weightMultiplier);
+	void init(const char *name, ArenaPlateMaterialID materialID, int ratingMultiplier, int conditionMultiplier, int weightMultiplier);
 };
 
 struct AccessoryItemDefinition
