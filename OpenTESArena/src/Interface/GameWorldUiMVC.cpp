@@ -170,7 +170,9 @@ std::string GameWorldUiModel::getStatusButtonText(Game &game)
 	const LocationInstance &locationInst = gameState.getLocationInstance();
 	const std::string &locationName = locationInst.getName(locationDef);
 	const Player &player = game.player;
-	const std::string timeString = GetStatusTimeString(gameState.getClock(), exeData);
+
+	const ArenaDateTime dateTime = gameState.getDateTime();
+	const std::string timeString = GetStatusTimeString(dateTime.toClock(), exeData);
 
 	std::string baseText = exeData.status.popUp;
 	baseText = String::replace(baseText, '\r', '\n');
@@ -181,7 +183,7 @@ std::string GameWorldUiModel::getStatusButtonText(Game &game)
 	index = baseText.find("%s", index);
 	baseText.replace(index, 2, timeString);
 
-	std::string dateString = ArenaDateUtils::makeDateString(gameState.getDate(), exeData);
+	std::string dateString = ArenaDateUtils::makeDateString(dateTime.minutes, exeData);
 	dateString.back() = '\n'; // Replace \r with \n.
 
 	index = baseText.find("%s", index);

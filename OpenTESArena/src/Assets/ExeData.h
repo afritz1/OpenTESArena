@@ -18,6 +18,9 @@ enum class MapType;
 struct ExeDataCalendar
 {
 	std::string monthNames[12];
+	uint32_t minutesPerMonth[12];
+	std::string daySuffixes[4];
+	int daySuffixIndices[10]; // Points into daySuffixes, populated by daySuffixAddresses.
 	std::string timesOfDay[7];
 	std::string weekdayNames[7];
 	std::string holidayNames[15];

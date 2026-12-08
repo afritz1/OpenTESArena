@@ -31,6 +31,7 @@
 #include "../Stats/CharacterClassLibrary.h"
 #include "../Stats/CharacterRaceLibrary.h"
 #include "../Time/ArenaClockUtils.h"
+#include "../Time/ArenaDateUtils.h"
 #include "../Time/ClockLibrary.h"
 #include "../UI/TextAlignment.h"
 #include "../UI/TextRenderUtils.h"
@@ -324,26 +325,27 @@ void GameState::init(ArenaRandom &random)
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	this->updateWeatherList(random, exeData);
 
-	this->date = Date();
+	this->dateTime.clear();
 	this->weatherInst = WeatherInstance();
 }
 
 void GameState::clearSession()
 {
-	// @todo: this function doesn't clear everything, i.e. weather state. Might want to revise later.
-
 	this->isLevelTransitionCalculationPending = false;
 
 	// Don't have to clear on-screen text box durations.
 	this->provinceDefID = -1;
 	this->locationIndex = -1;
 
+	this->dateTime.clear();
 	this->chasmAnimSeconds = 0.0;
 
 	this->travelData = std::nullopt;
 	this->clearMaps();
 
 	this->weatherDef.initClear();
+	this->weatherInst = WeatherInstance();
+	std::fill(std::begin(this->worldMapWeathers), std::end(this->worldMapWeathers), static_cast<ArenaWeatherType>(-1));
 
 	this->campingState.clear();
 	this->tavernRentedRoomState.clear();
@@ -437,7 +439,8 @@ void GameState::queueMapDefPop(Game &game)
 		return;
 	}
 
-	const int currentDay = this->date.getDay();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int currentDay = this->dateTime.getDay();
 	const ArenaWeatherType weatherType = this->getWeatherForLocation(this->provinceDefID, this->locationIndex);
 	this->nextMapDefWeatherDef = WeatherDefinition();
 	this->nextMapDefWeatherDef->initFromClassic(weatherType, currentDay, game.random);
@@ -703,24 +706,19 @@ ArenaWeatherType GameState::getWeatherForLocation(ProvinceDefinitionID provinceD
 	return weatherType;
 }
 
-Date &GameState::getDate()
+ArenaDateTime &GameState::getDateTime()
 {
-	return this->date;
+	return this->dateTime;
 }
 
-Clock &GameState::getClock()
+Clock GameState::getDateTimeClock() const
 {
-	return this->clock;
-}
-
-const Clock &GameState::getClock() const
-{
-	return this->clock;
+	return this->dateTime.toClock();
 }
 
 double GameState::getDayPercent() const
 {
-	return this->clock.getDayPercent();
+	return this->dateTime.getDayPercent();
 }
 
 double GameState::getChasmAnimPercent() const
@@ -750,7 +748,7 @@ bool GameState::isFogActive() const
 	}
 	else
 	{
-		const bool canDaytimeFogBeActive = ArenaClockUtils::isDaytimeFogActive(this->clock);
+		const bool canDaytimeFogBeActive = ArenaClockUtils::isDaytimeFogActive(this->getDateTimeClock());
 		const WeatherType activeWeatherType = this->getWeatherDefinition().type;
 		return canDaytimeFogBeActive && ((activeWeatherType == WeatherType::Overcast) || (activeWeatherType == WeatherType::Snow));
 	}
@@ -782,11 +780,11 @@ void GameState::clearMaps()
 
 void GameState::updateWeatherList(ArenaRandom &random, const ExeData &exeData)
 {
-	const int seasonIndex = this->date.getSeason();
+	const int seasonIndex = ArenaDateUtils::getSeason(this->dateTime.minutes, exeData);
 
 	const size_t weatherCount = std::size(this->worldMapWeathers);
-	const auto &climates = exeData.locations.climates;
-	DebugAssert(std::size(climates) == weatherCount);
+	const Span<const uint8_t> climates = exeData.locations.climates;
+	DebugAssert(climates.getCount() == weatherCount);
 
 	for (size_t i = 0; i < weatherCount; i++)
 	{
@@ -818,9 +816,8 @@ void GameState::updateWeatherList(ArenaRandom &random, const ExeData &exeData)
 			}
 		}();
 
+		const Span<const uint8_t> weatherTable = exeData.locations.weatherTable;
 		const int weatherTableIndex = (climateIndex * 20) + (seasonIndex * 5) + variantIndex;
-		const auto &weatherTable = exeData.locations.weatherTable;
-		DebugAssertIndex(weatherTable, weatherTableIndex);
 		this->worldMapWeathers[i] = static_cast<ArenaWeatherType>(weatherTable[weatherTableIndex]);
 	}
 }
@@ -1276,14 +1273,16 @@ void GameState::applyPendingSceneChange(Game &game, JPH::PhysicsSystem &physicsS
 	const SkyDefinition &activeSkyDef = this->activeMapDef.getSky(activeSkyIndex);
 	const SkyInfoDefinition &activeSkyInfoDef = this->activeMapDef.getSkyInfoForSky(activeSkyIndex);
 
-	sceneManager.skyInstance.init(activeSkyDef, activeSkyInfoDef, this->date.getDay(), textureManager);
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int day = this->dateTime.getDay();
+
+	sceneManager.skyInstance.init(activeSkyDef, activeSkyInfoDef, day, textureManager);
 	sceneManager.renderEntityManager.loadScene(textureManager, renderer);
 	sceneManager.renderLightManager.loadScene(renderer);
 	sceneManager.renderSkyManager.loadScene(sceneManager.skyInstance, activeSkyInfoDef, textureManager, renderer);
 	sceneManager.renderWeatherManager.loadScene();
 
-	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
-	this->weatherInst.init(this->weatherDef, this->clock, binaryAssetLibrary.getExeData(), game.random, textureManager);
+	this->weatherInst.init(this->weatherDef, this->getDateTimeClock(), exeData, game.random, textureManager);
 
 	this->queuedEntityInitInfos.clear();
 	this->guardSpawnState.clearQueue();
@@ -1325,20 +1324,15 @@ void GameState::tickGameClock(double dt, Game &game)
 {
 	DebugAssert(dt >= 0.0);
 
-	const Clock prevClock = this->clock;
 	const bool isPlayerCamping = this->isCamping();
 	const double timeScale = ArenaClockUtils::GameSecondsPerRealTimeSecond * (isPlayerCamping ? ArenaClockUtils::CampingTimeScale : 1.0);
 	const double scaledDt = dt * timeScale;
-	this->clock.incrementTime(scaledDt);
-	const int prevHour = prevClock.hours;
-	const int newHour = this->clock.hours;
+	const ArenaDateTime prevDateTime = this->dateTime;
+	this->dateTime.update(scaledDt);
+	const int newHour = this->dateTime.getClockHours24();
 
-	if (this->clock.isDayChanged)
-	{
-		this->date.incrementDay();
-	}
-
-	const int currentDay = this->date.getDay();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const int currentDay = this->dateTime.getDay();
 	const bool isNightForEncounters = ArenaClockUtils::isNightForEncounters(newHour);
 	const ArenaEnvironmentType environmentType = this->getEnvironmentType();
 	const ArenaBuildingType buildingType = this->getBuildingType();
@@ -1347,11 +1341,10 @@ void GameState::tickGameClock(double dt, Game &game)
 	const MapDefinition &activeMapDef = this->getActiveMapDef();
 	const MapType activeMapType = activeMapDef.getMapType();
 	const EntityChunkManager &entityChunkManager = game.sceneManager.entityChunkManager;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	ArenaRandom &arenaRandom = game.arenaRandom;
 
 	bool canAttemptEnemyEncounterThisHour = false;
-	if (this->clock.isHourChanged)
+	if (this->dateTime.isHourChanged)
 	{
 		canAttemptEnemyEncounterThisHour = ArenaEntityUtils::isEnemyEncounterAllowedOnHourChanged(environmentType, isPlayerCamping, player.groundState.onRaisedPlatform);
 
@@ -1377,7 +1370,7 @@ void GameState::tickGameClock(double dt, Game &game)
 	}
 
 	bool canAttemptEnemyEncounterThisMinute = false;
-	if (this->clock.isMinuteChanged)
+	if (this->dateTime.isMinuteChanged)
 	{
 		const bool areCitizensPresent = !isNightForEncounters || entityChunkManager.anyCitizensNearby(playerPosition);
 		canAttemptEnemyEncounterThisMinute = ArenaEntityUtils::isEnemyEncounterAllowedOnMinuteChanged(environmentType, areCitizensPresent, isPlayerCamping, player.groundState.onRaisedPlatform);
@@ -1411,8 +1404,8 @@ void GameState::tickGameClock(double dt, Game &game)
 	}
 
 	// See if the clock passed the boundary between night and day, and vice versa.
-	const double oldClockTime = prevClock.getTotalSeconds();
-	const double newClockTime = this->clock.getTotalSeconds();
+	const double oldClockTime = prevDateTime.toClock().getTotalSeconds();
+	const double newClockTime = this->dateTime.toClock().getTotalSeconds();
 
 	const ClockLibrary &clockLibrary = ClockLibrary::getInstance();
 	const Clock &lamppostActivateClock = clockLibrary.getClock(ArenaClockUtils::LamppostActivate);
@@ -1500,7 +1493,7 @@ void GameState::tickWeather(double dt, Game &game)
 {
 	const Window &window = game.window;
 	const double windowAspectRatio = window.getAspectRatio();
-	this->weatherInst.update(dt, this->clock, windowAspectRatio, game.random, game.audioManager);
+	this->weatherInst.update(dt, this->getDateTimeClock(), windowAspectRatio, game.random, game.audioManager);
 }
 
 void GameState::tickUiMessages(double dt)
@@ -1632,7 +1625,7 @@ void GameState::tickPlayerStamina(double dt, Game &game)
 	if (player.currentStamina == 0.0 || (isSwimming && isParalyzed))
 	{
 		const bool isInterior = this->getActiveMapType() == MapType::Interior;
-		const bool isNight = ArenaClockUtils::nightLightsAreActive(this->clock);
+		const bool isNight = ArenaClockUtils::nightLightsAreActive(this->getDateTimeClock());
 		GameWorldUiController::onStaminaExhausted(game, isSwimming, isParalyzed, isInterior, isNight);
 	}
 }
@@ -1892,7 +1885,7 @@ void GameState::tickEntitiesPrePhysicsStep(double dt, Game &game)
 	}
 
 	EntityGenInfo entityGenInfo;
-	entityGenInfo.init(player.level, ArenaClockUtils::nightLightsAreActive(this->clock), lootCityType, lootInteriorType, levelIndex, this->provinceDefID);
+	entityGenInfo.init(player.level, ArenaClockUtils::nightLightsAreActive(this->getDateTimeClock()), lootCityType, lootInteriorType, levelIndex, this->provinceDefID);
 
 	const double ceilingScale = this->getActiveCeilingScale();
 
@@ -2015,8 +2008,9 @@ void GameState::tickRendering(double dt, const RenderCamera &renderCamera, bool 
 	TextureManager &textureManager = game.textureManager;
 	Renderer &renderer = game.renderer;
 
+	const Clock dateTimeClock = this->getDateTimeClock();
 	const bool isFoggy = this->isFogActive();
-	const bool nightLightsAreActive = ArenaClockUtils::nightLightsAreActive(this->clock);	
+	const bool nightLightsAreActive = ArenaClockUtils::nightLightsAreActive(dateTimeClock);
 	const Options &options = game.options;
 
 	const VoxelFrustumCullingChunkManager &voxelFrustumCullingChunkManager = sceneManager.voxelFrustumCullingChunkManager;
@@ -2040,7 +2034,7 @@ void GameState::tickRendering(double dt, const RenderCamera &renderCamera, bool 
 	sceneManager.updateGameWorldPalette(isInterior, weatherType, isFoggy, dayPercent, textureManager);
 
 	const SkyVisibilityManager &skyVisManager = sceneManager.skyVisManager;
-	const double distantAmbientPercent = ArenaRenderUtils::getDistantAmbientPercent(this->clock);
+	const double distantAmbientPercent = ArenaRenderUtils::getDistantAmbientPercent(dateTimeClock);
 	RenderSkyManager &renderSkyManager = sceneManager.renderSkyManager;
 	renderSkyManager.update(skyInst, skyVisManager, this->weatherInst, renderCamera, isInterior, dayPercent, isFoggy, distantAmbientPercent, renderer);
 

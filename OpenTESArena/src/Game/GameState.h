@@ -15,8 +15,8 @@
 #include "../Math/Random.h"
 #include "../Math/Vector2.h"
 #include "../Player/Player.h"
+#include "../Time/ArenaDateTime.h"
 #include "../Time/Clock.h"
-#include "../Time/Date.h"
 #include "../Weather/WeatherDefinition.h"
 #include "../Weather/WeatherInstance.h"
 #include "../World/MapDefinition.h"
@@ -194,8 +194,7 @@ private:
 	static constexpr int WORLD_MAP_WEATHER_QUADRANT_COUNT = 36;
 	ArenaWeatherType worldMapWeathers[WORLD_MAP_WEATHER_QUADRANT_COUNT];
 
-	Date date;
-	Clock clock;
+	ArenaDateTime dateTime;
 	double chasmAnimSeconds;
 
 	WeatherDefinition weatherDef;
@@ -263,9 +262,8 @@ public:
 	Span<const ArenaWeatherType> getWorldMapWeathers() const;
 	int getLocationGlobalQuarter(ProvinceDefinitionID provinceDefID, int locationIndex) const;
 	ArenaWeatherType getWeatherForLocation(ProvinceDefinitionID provinceDefID, int locationIndex) const;
-	Date &getDate();
-	Clock &getClock();
-	const Clock &getClock() const;
+	ArenaDateTime &getDateTime();
+	Clock getDateTimeClock() const;
 	double getDayPercent() const;
 
 	// Gets a percentage representing the current progress through the looping chasm animation.

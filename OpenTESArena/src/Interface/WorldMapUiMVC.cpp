@@ -77,23 +77,17 @@ void FastTravelUiModel::tickTravelTime(Game &game, int travelDays)
 
 	GameState &gameState = game.gameState;
 	Random &random = game.random;
+	ArenaDateTime &dateTime = gameState.getDateTime();
 
-	Date &date = gameState.getDate();
 	for (int i = 0; i < travelDays; i++)
 	{
-		date.incrementDay();
+		dateTime.incrementDay();
 	}
 
-	Clock &clock = gameState.getClock();
-	const int randomHours = random.next(23);
+	const int randomHours = random.next(23); // Helps with feeling of time passing.
 	for (int i = 0; i < randomHours; i++)
 	{
-		clock.incrementHour();
-
-		if (clock.hours == 0)
-		{
-			date.incrementDay();
-		}
+		dateTime.incrementHour();
 	}
 }
 
@@ -159,7 +153,8 @@ std::string FastTravelUiModel::getCityArrivalMessage(Game &game, ProvinceDefinit
 		}
 	}();
 
-	const std::string dateString = exeData.travel.arrivalPopUpDate + ArenaDateUtils::makeDateString(gameState.getDate(), exeData);
+	const ArenaDateTime &dateTime = gameState.getDateTime();
+	const std::string dateString = exeData.travel.arrivalPopUpDate + ArenaDateUtils::makeDateString(dateTime.minutes, exeData);
 
 	const std::string daysString = [travelDays, &exeData]()
 	{
@@ -429,7 +424,7 @@ void FastTravelUiController::onAnimationFinished(Game &game, ProvinceDefinitionI
 		MapGenerationCityInfo cityGenInfo;
 		cityGenInfo.init(cityDef, travelProvinceDef.originalProvinceIndex);
 
-		const int currentDay = gameState.getDate().getDay();
+		const int currentDay = gameState.getDateTime().getDay();
 		const WeatherDefinition overrideWeather = [&game, &random, weatherType, currentDay]()
 		{
 			WeatherDefinition weatherDef;
@@ -455,7 +450,7 @@ void FastTravelUiController::onAnimationFinished(Game &game, ProvinceDefinitionI
 			// Choose time-based music and enter the game world.
 			const MusicLibrary &musicLibrary = MusicLibrary::getInstance();
 			const GameState &gameState = game.gameState;
-			const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getClock(), random);
+			const MusicDefinition *musicDef = MusicUtils::getExteriorMusicDefinition(gameState.getWeatherDefinition(), gameState.getDateTimeClock(), random);
 			if (musicDef == nullptr)
 			{
 				DebugLogWarning("Missing exterior music.");
