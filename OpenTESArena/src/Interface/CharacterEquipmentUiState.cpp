@@ -17,8 +17,8 @@
 
 namespace
 {
-	constexpr char ContextName_ItemDetail[] = "CharacterEquipmentItemDetail";
-	constexpr char ContextName_DropItemModal[] = "CharacterEquipmentDropItemModal";
+	constexpr char ContextName_ItemDetailPopUp[] = "CharacterEquipment_ItemDetailPopUp";
+	constexpr char ContextName_DropItemModalPopUp[] = "CharacterEquipment_DropItemModalPopUp";
 
 	constexpr char ElementName_InventoryListBox[] = "CharacterEquipmentInventoryListBox";	
 	constexpr char ElementName_InventoryListBoxHighlight[] = "CharacterEquipmentInventoryListBoxHighlight";
@@ -324,16 +324,12 @@ void CharacterEquipmentUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(CharacterEquipmentUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo itemDetailContextInitInfo;
-	itemDetailContextInitInfo.name = ContextName_ItemDetail;
-	itemDetailContextInitInfo.drawOrder = 1;
-	state.itemDetailContextInstID = uiManager.createContext(itemDetailContextInitInfo);
+	const UiContextDefinition &itemDetailContextDef = uiLibrary.getDefinition(ContextName_ItemDetailPopUp);
+	state.itemDetailContextInstID = uiManager.createContext(itemDetailContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.itemDetailContextInstID, false);
 
-	UiContextInitInfo dropItemModalContextInitInfo;
-	dropItemModalContextInitInfo.name = ContextName_DropItemModal;
-	dropItemModalContextInitInfo.drawOrder = 2;
-	state.dropItemModalContextInstID = uiManager.createContext(dropItemModalContextInitInfo);
+	const UiContextDefinition &dropItemModalContextDef = uiLibrary.getDefinition(ContextName_DropItemModalPopUp);
+	state.dropItemModalContextInstID = uiManager.createContext(dropItemModalContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, false);
 
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(CharacterEquipmentUI::ContextName, state.contextInstID, game);
@@ -491,7 +487,7 @@ void CharacterEquipmentUI::showItemDetail(const char *text, Color textColor)
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, inputActionCallback, ContextName_ItemDetail, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, inputActionCallback, ContextName_ItemDetailPopUp, inputManager);
 	uiManager.setContextEnabled(state.itemDetailContextInstID, true);
 }
 
@@ -614,7 +610,7 @@ void CharacterEquipmentUI::showDropItemMessageBox(const char *titleText, const s
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_DropItemModal, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_DropItemModalPopUp, inputManager);
 
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, true);
 }

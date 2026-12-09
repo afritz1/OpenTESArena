@@ -21,10 +21,10 @@
 
 namespace
 {
-	constexpr char ContextName_InitialPopUp[] = "ChooseAttributesInitialPopUp";
-	constexpr char ContextName_SaveReroll[] = "ChooseAttributesSaveReroll";
-	constexpr char ContextName_RemainingPointsPopUp[] = "ChooseAttributesRemainingPointsPopUp";
-	constexpr char ContextName_PortraitPopUp[] = "ChooseAttributesPortraitPopUp";
+	constexpr char ContextName_InitialPopUp[] = "ChooseAttributes_InitialPopUp";
+	constexpr char ContextName_SaveRerollPopUp[] = "ChooseAttributes_SaveRerollPopUp";
+	constexpr char ContextName_RemainingPointsPopUp[] = "ChooseAttributes_RemainingPointsPopUp";
+	constexpr char ContextName_PortraitPopUp[] = "ChooseAttributes_PortraitPopUp";
 
 	constexpr char PlayerHealthTextBoxElementName[] = "ChooseAttributesHealthTextBox";
 	constexpr char PlayerStaminaTextBoxElementName[] = "ChooseAttributesStaminaTextBox";
@@ -246,10 +246,8 @@ void ChooseAttributesUI::create(Game &game)
 	const UiTextureID shirtTextureID = uiManager.getOrAddTexture(shirtTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
 	uiManager.createImage(playerShirtImageElementInitInfo, shirtTextureID, state.contextInstID, renderer);
 
-	UiContextInitInfo initialPopUpContextInitInfo;
-	initialPopUpContextInitInfo.name = ContextName_InitialPopUp;
-	initialPopUpContextInitInfo.drawOrder = 1;
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextInitInfo);
+	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
+	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
 
 	UiElementInitInfo initialPopUpTextBoxElementInitInfo;
 	initialPopUpTextBoxElementInitInfo.name = "ChooseAttributesInitialPopUpTextBox";
@@ -291,10 +289,8 @@ void ChooseAttributesUI::create(Game &game)
 	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onInitialPopUpBackInputAction, ContextName_InitialPopUp, inputManager);
 
 	// Save/Reroll popup.
-	UiContextInitInfo saveRerollContextInitInfo;
-	saveRerollContextInitInfo.name = ContextName_SaveReroll;
-	saveRerollContextInitInfo.drawOrder = 1;
-	state.saveRerollContextInstID = uiManager.createContext(saveRerollContextInitInfo);
+	const UiContextDefinition &saveRerollPopUpContextDef = uiLibrary.getDefinition(ContextName_SaveRerollPopUp);
+	state.saveRerollContextInstID = uiManager.createContext(saveRerollPopUpContextDef, inputManager, textureManager, renderer);
 
 	UiElementInitInfo saveRerollMessageBoxElementInitInfo;
 	saveRerollMessageBoxElementInitInfo.name = "ChooseAttributesSaveRerollMessageBox";
@@ -319,15 +315,13 @@ void ChooseAttributesUI::create(Game &game)
 	saveRerollMessageBoxInitInfo.paddingHeight = 0;
 	uiManager.createMessageBox(saveRerollMessageBoxElementInitInfo, saveRerollMessageBoxInitInfo, state.saveRerollContextInstID, textureManager, renderer);
 
-	uiManager.addInputActionListener(InputActionName::SaveAttributes, ChooseAttributesUI::onSaveRerollSaveInputAction, ContextName_SaveReroll, inputManager);
-	uiManager.addInputActionListener(InputActionName::RerollAttributes, ChooseAttributesUI::onSaveRerollRerollInputAction, ContextName_SaveReroll, inputManager);
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onSaveRerollBackInputAction, ContextName_SaveReroll, inputManager);
+	uiManager.addInputActionListener(InputActionName::SaveAttributes, ChooseAttributesUI::onSaveRerollSaveInputAction, ContextName_SaveRerollPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::RerollAttributes, ChooseAttributesUI::onSaveRerollRerollInputAction, ContextName_SaveRerollPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onSaveRerollBackInputAction, ContextName_SaveRerollPopUp, inputManager);
 
 	// Remaining points popup.
-	UiContextInitInfo remainingPointsPopUpContextInitInfo;
-	remainingPointsPopUpContextInitInfo.name = ContextName_RemainingPointsPopUp;
-	remainingPointsPopUpContextInitInfo.drawOrder = 1;
-	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextInitInfo);
+	const UiContextDefinition &remainingPointsPopUpContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
+	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextDef, inputManager, textureManager, renderer);
 
 	UiElementInitInfo remainingPointsPopUpTextBoxElementInitInfo;
 	remainingPointsPopUpTextBoxElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpTextBox";
@@ -369,10 +363,8 @@ void ChooseAttributesUI::create(Game &game)
 	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onRemainingPointsPopUpBackInputAction, ContextName_RemainingPointsPopUp, inputManager);
 
 	// Attributes saved, portrait now available popup.
-	UiContextInitInfo portraitPopUpContextInitInfo;
-	portraitPopUpContextInitInfo.name = ContextName_PortraitPopUp;
-	portraitPopUpContextInitInfo.drawOrder = 1;
-	state.portraitPopUpContextInstID = uiManager.createContext(portraitPopUpContextInitInfo);
+	const UiContextDefinition &portraitPopUpContextDef = uiLibrary.getDefinition(ContextName_PortraitPopUp);
+	state.portraitPopUpContextInstID = uiManager.createContext(portraitPopUpContextDef, inputManager, textureManager, renderer);
 
 	UiElementInitInfo portraitPopUpTextBoxElementInitInfo;
 	portraitPopUpTextBoxElementInitInfo.name = "ChooseAttributesPortraitPopUpTextBox";

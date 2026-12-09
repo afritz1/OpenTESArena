@@ -34,12 +34,12 @@
 
 namespace
 {
-	constexpr char ContextName_TextPopUp[] = "GameWorldTextPopUp";
-	constexpr char ContextName_LootPopUp[] = "GameWorldLootPopUp";
-	constexpr char ContextName_CampModal[] = "GameWorldCampModal";
-	constexpr char ContextName_CampManualHoursModal[] = "GameWorldCampManualHoursModal";
-	constexpr char ContextName_ConversationModal[] = "GameWorldConversationModal";
-	constexpr char ContextName_ShopkeeperBackground[] = "GameWorldShopkeeperBackground";
+	constexpr char ContextName_TextPopUp[] = "GameWorld_TextPopUp";
+	constexpr char ContextName_LootPopUp[] = "GameWorld_LootPopUp";
+	constexpr char ContextName_CampModalPopUp[] = "GameWorld_CampModalPopUp";
+	constexpr char ContextName_CampManualHoursModalPopUp[] = "GameWorld_CampManualHoursModalPopUp";
+	constexpr char ContextName_ConversationModalPopUp[] = "GameWorld_ConversationModalPopUp";
+	constexpr char ContextName_ShopkeeperBackgroundPopUp[] = "GameWorld_ShopkeeperBackgroundPopUp";
 
 	constexpr char InterfaceImageElementName[] = "GameWorldInterfaceImage";
 	constexpr char NoMagicImageElementName[] = "GameWorldNoMagicImage";
@@ -408,40 +408,28 @@ void GameWorldUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(GameWorldUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo textPopUpContextInitInfo;
-	textPopUpContextInitInfo.name = ContextName_TextPopUp;
-	textPopUpContextInitInfo.drawOrder = 1;
-	state.textPopUpContextInstID = uiManager.createContext(textPopUpContextInitInfo);
+	const UiContextDefinition &textPopUpContextDef = uiLibrary.getDefinition(ContextName_TextPopUp);
+	state.textPopUpContextInstID = uiManager.createContext(textPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.textPopUpContextInstID, false);
 
-	UiContextInitInfo lootPopUpContextInitInfo;
-	lootPopUpContextInitInfo.name = ContextName_LootPopUp;
-	lootPopUpContextInitInfo.drawOrder = 1;
-	state.lootPopUpContextInstID = uiManager.createContext(lootPopUpContextInitInfo);
+	const UiContextDefinition &lootPopUpContextDef = uiLibrary.getDefinition(ContextName_LootPopUp);
+	state.lootPopUpContextInstID = uiManager.createContext(lootPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.lootPopUpContextInstID, false);
 
-	UiContextInitInfo campModalContextInitInfo;
-	campModalContextInitInfo.name = ContextName_CampModal;
-	campModalContextInitInfo.drawOrder = 1;
-	state.campModalContextInstID = uiManager.createContext(campModalContextInitInfo);
+	const UiContextDefinition &campModalPopUpContextDef = uiLibrary.getDefinition(ContextName_CampModalPopUp);
+	state.campModalContextInstID = uiManager.createContext(campModalPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.campModalContextInstID, false);
 
-	UiContextInitInfo campManualHoursModalContextInitInfo;
-	campManualHoursModalContextInitInfo.name = ContextName_CampManualHoursModal;
-	campManualHoursModalContextInitInfo.drawOrder = 1;
-	state.campManualHoursModalContextInstID = uiManager.createContext(campManualHoursModalContextInitInfo);
+	const UiContextDefinition &campManualHoursModalPopUpContextDef = uiLibrary.getDefinition(ContextName_CampManualHoursModalPopUp);
+	state.campManualHoursModalContextInstID = uiManager.createContext(campManualHoursModalPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, false);
 
-	UiContextInitInfo conversationModalContextInitInfo;
-	conversationModalContextInitInfo.name = ContextName_ConversationModal;
-	conversationModalContextInitInfo.drawOrder = 2;
-	state.conversationModalContextInstID = uiManager.createContext(conversationModalContextInitInfo);
+	const UiContextDefinition &conversationModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationModalPopUp);
+	state.conversationModalContextInstID = uiManager.createContext(conversationModalPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.conversationModalContextInstID, false);
 
-	UiContextInitInfo shopkeeperBackgroundContextInitInfo;
-	shopkeeperBackgroundContextInitInfo.name = ContextName_ShopkeeperBackground;
-	shopkeeperBackgroundContextInitInfo.drawOrder = 1;
-	state.shopkeeperBgContextInstID = uiManager.createContext(shopkeeperBackgroundContextInitInfo);
+	const UiContextDefinition &shopkeeperBackgroundPopUpContextDef = uiLibrary.getDefinition(ContextName_ShopkeeperBackgroundPopUp);
+	state.shopkeeperBgContextInstID = uiManager.createContext(shopkeeperBackgroundPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.shopkeeperBgContextInstID, false);
 
 	const bool isModernInterface = options.getGraphics_ModernInterface();
@@ -1348,9 +1336,9 @@ void GameWorldUI::showCampModal()
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, campModalBackInputActionCallback, ContextName_CampModal, inputManager);
-	uiManager.addInputActionListener(InputActionName::CampManualHours, campModalManualHoursInputActionCallback, ContextName_CampModal, inputManager);
-	uiManager.addInputActionListener(InputActionName::CampUntilHealed, campModalUntilHealedInputActionCallback, ContextName_CampModal, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, campModalBackInputActionCallback, ContextName_CampModalPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::CampManualHours, campModalManualHoursInputActionCallback, ContextName_CampModalPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::CampUntilHealed, campModalUntilHealedInputActionCallback, ContextName_CampModalPopUp, inputManager);
 
 	uiManager.setContextEnabled(state.campModalContextInstID, true);
 
@@ -1509,10 +1497,10 @@ void GameWorldUI::showCampManualHoursModal()
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_CampManualHoursModal, inputManager);
-	uiManager.addInputActionListener(InputActionName::Accept, acceptInputActionCallback, ContextName_CampManualHoursModal, inputManager);
-	uiManager.addTextInputListener(textInputCallback, ContextName_CampManualHoursModal, inputManager);
-	uiManager.addInputActionListener(InputActionName::Backspace, textBackspaceCallback, ContextName_CampManualHoursModal, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_CampManualHoursModalPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::Accept, acceptInputActionCallback, ContextName_CampManualHoursModalPopUp, inputManager);
+	uiManager.addTextInputListener(textInputCallback, ContextName_CampManualHoursModalPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::Backspace, textBackspaceCallback, ContextName_CampManualHoursModalPopUp, inputManager);
 
 	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, true);
 
@@ -1559,7 +1547,7 @@ void GameWorldUI::addConversationMessageBoxInputActionListeners(const char *mapN
 	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
 
-	const char *contextName = ContextName_ConversationModal;
+	const char *contextName = ContextName_ConversationModalPopUp;
 
 	const GameState &gameState = game.gameState;
 	const Player &player = game.player;
@@ -1893,7 +1881,7 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationModal, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationModalPopUp, inputManager);
 
 	GameWorldUI::setShopkeeperPlayerGoldVisible(false);
 	GameWorldUI::setConversationMessageBoxInputActionMapActive(inputActionMapName);
@@ -2404,7 +2392,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationModal, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationModalPopUp, inputManager);
 
 	MouseScrollChangedCallback mouseScrollChangedListener = [&uiManager, listBoxElementInstID](Game &game, MouseWheelScrollType type, Int2 position)
 	{
@@ -2418,7 +2406,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 		}
 	};
 
-	uiManager.addMouseScrollChangedListener(mouseScrollChangedListener, ContextName_ConversationModal, inputManager);
+	uiManager.addMouseScrollChangedListener(mouseScrollChangedListener, ContextName_ConversationModalPopUp, inputManager);
 
 	GameWorldUI::setShopkeeperPlayerGoldVisible(shouldShowPlayerGold);
 

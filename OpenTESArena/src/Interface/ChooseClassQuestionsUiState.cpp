@@ -19,8 +19,8 @@
 
 namespace
 {
-	static constexpr const char ContextName_InitialPopUp[] = "ChooseClassQuestionsInitialPopUp";
-	static constexpr const char ContextName_SuggestedClassPopUp[] = "ChooseClassQuestionsSuggestedClassPopUp";
+	static constexpr const char ContextName_InitialPopUp[] = "ChooseClassQuestions_InitialPopUp";
+	static constexpr const char ContextName_SuggestedClassPopUp[] = "ChooseClassQuestions_SuggestedClassPopUp";
 
 	static constexpr const char ElementName_QuestionsScrollImage[] = "ChooseClassQuestionsScrollImage";
 	static constexpr const char ElementName_QuestionsTextBox[] = "ChooseClassQuestionsTextBox";
@@ -85,16 +85,12 @@ void ChooseClassQuestionsUI::create(Game &game)
 	const UiElementInstanceID bgImageElementInstID = uiManager.getElementByName("ChooseClassQuestionsBackground");
 	uiManager.setImageTexture(bgImageElementInstID, state.bgImageTextureID);
 
-	UiContextInitInfo initialPopUpContextInitInfo;
-	initialPopUpContextInitInfo.name = ContextName_InitialPopUp;
-	initialPopUpContextInitInfo.drawOrder = 1;
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextInitInfo);
+	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
+	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.initialPopUpContextInstID, false);
 
-	UiContextInitInfo suggestedClassPopUpContextInitInfo;
-	suggestedClassPopUpContextInitInfo.name = ContextName_SuggestedClassPopUp;
-	suggestedClassPopUpContextInitInfo.drawOrder = 1;
-	state.suggestedClassPopUpContextInstID = uiManager.createContext(suggestedClassPopUpContextInitInfo);
+	const UiContextDefinition &suggestedClassPopUpContextDef = uiLibrary.getDefinition(ContextName_SuggestedClassPopUp);
+	state.suggestedClassPopUpContextInstID = uiManager.createContext(suggestedClassPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.suggestedClassPopUpContextInstID, false);
 
 	Span<const CharacterQuestion> questions = TextAssetLibrary::getInstance().questionTxt;

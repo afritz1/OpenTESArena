@@ -11,12 +11,12 @@
 
 namespace
 {
-	constexpr char ContextName_InitialPopup[] = "ChooseRaceInitialPopUp";
-	constexpr char ContextName_ProvinceConfirm[] = "ChooseRaceProvinceConfirm";
-	constexpr char ContextName_ProvinceConfirmed1[] = "ChooseRaceProvinceConfirmed1";
-	constexpr char ContextName_ProvinceConfirmed2[] = "ChooseRaceProvinceConfirmed2";
-	constexpr char ContextName_ProvinceConfirmed3[] = "ChooseRaceProvinceConfirmed3";
-	constexpr char ContextName_ProvinceConfirmed4[] = "ChooseRaceProvinceConfirmed4";
+	constexpr char ContextName_InitialPopup[] = "ChooseRace_InitialPopUp";
+	constexpr char ContextName_ProvinceConfirm[] = "ChooseRace_ProvinceConfirmPopUp";
+	constexpr char ContextName_ProvinceConfirmed1[] = "ChooseRace_ProvinceConfirmed1PopUp";
+	constexpr char ContextName_ProvinceConfirmed2[] = "ChooseRace_ProvinceConfirmed2PopUp";
+	constexpr char ContextName_ProvinceConfirmed3[] = "ChooseRace_ProvinceConfirmed3PopUp";
+	constexpr char ContextName_ProvinceConfirmed4[] = "ChooseRace_ProvinceConfirmed4PopUp";
 
 	constexpr char ElementName_Background[] = "ChooseRaceBackground";
 	constexpr char ElementName_NoExitImage[] = "ChooseRaceNoExitImage";
@@ -62,12 +62,10 @@ void ChooseRaceUI::create(Game &game)
 	uiManager.addMouseButtonChangedListener(ChooseRaceUI::onMouseButtonChanged, contextDef.name.c_str(), inputManager);
 
 	// Initial pop-up.
-	const UiTextureID initialPopUpTextureID = uiManager.getOrAddTexture(ChooseRaceUiView::InitialPopUpPatternType, ChooseRaceUiView::InitialPopUpTextureWidth, ChooseRaceUiView::InitialPopUpTextureHeight, textureManager, renderer);
+	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopup);
+	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo initialPopUpContextInitInfo;
-	initialPopUpContextInitInfo.name = "ChooseRaceInitialPopUp";
-	initialPopUpContextInitInfo.drawOrder = 1;
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextInitInfo);
+	const UiTextureID initialPopUpTextureID = uiManager.getOrAddTexture(ChooseRaceUiView::InitialPopUpPatternType, ChooseRaceUiView::InitialPopUpTextureWidth, ChooseRaceUiView::InitialPopUpTextureHeight, textureManager, renderer);
 
 	UiElementInitInfo initialPopUpTextureElementInitInfo;
 	initialPopUpTextureElementInitInfo.name = "ChooseRaceInitialPopUpTexture";
@@ -101,34 +99,18 @@ void ChooseRaceUI::create(Game &game)
 	initialPopUpBackButtonInitInfo.callback = ChooseRaceUI::onInitialPopUpBackButtonSelected;
 	uiManager.createButton(initialPopUpBackButtonElementInitInfo, initialPopUpBackButtonInitInfo, state.initialPopUpContextInstID);
 
-	uiManager.addInputActionListener(InputActionName::Back, ChooseRaceUI::onInitialPopUpBackInputAction, initialPopUpContextInitInfo.name.c_str(), inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, ChooseRaceUI::onInitialPopUpBackInputAction, ContextName_InitialPopup, inputManager);
 
-	// Province confirm pop-up.
-	UiContextInitInfo provinceConfirmContextInitInfo;
-	provinceConfirmContextInitInfo.name = ContextName_ProvinceConfirm;
-	provinceConfirmContextInitInfo.drawOrder = 1;
-	state.provinceConfirmContextInstID = uiManager.createContext(provinceConfirmContextInitInfo);
-
-	// Province confirmed pop-ups.
-	UiContextInitInfo provinceConfirmed1ContextInitInfo;
-	provinceConfirmed1ContextInitInfo.name = ContextName_ProvinceConfirmed1;
-	provinceConfirmed1ContextInitInfo.drawOrder = 1;
-	state.provinceConfirmed1ContextInstID = uiManager.createContext(provinceConfirmed1ContextInitInfo);
-
-	UiContextInitInfo provinceConfirmed2ContextInitInfo;
-	provinceConfirmed2ContextInitInfo.name = ContextName_ProvinceConfirmed2;
-	provinceConfirmed2ContextInitInfo.drawOrder = 1;
-	state.provinceConfirmed2ContextInstID = uiManager.createContext(provinceConfirmed2ContextInitInfo);
-
-	UiContextInitInfo provinceConfirmed3ContextInitInfo;
-	provinceConfirmed3ContextInitInfo.name = ContextName_ProvinceConfirmed3;
-	provinceConfirmed3ContextInitInfo.drawOrder = 1;
-	state.provinceConfirmed3ContextInstID = uiManager.createContext(provinceConfirmed3ContextInitInfo);
-
-	UiContextInitInfo provinceConfirmed4ContextInitInfo;
-	provinceConfirmed4ContextInitInfo.name = ContextName_ProvinceConfirmed4;
-	provinceConfirmed4ContextInitInfo.drawOrder = 1;
-	state.provinceConfirmed4ContextInstID = uiManager.createContext(provinceConfirmed4ContextInitInfo);
+	const UiContextDefinition &provinceConfirmPopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirm);
+	const UiContextDefinition &provinceConfirmed1PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed1);
+	const UiContextDefinition &provinceConfirmed2PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed2);
+	const UiContextDefinition &provinceConfirmed3PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed3);
+	const UiContextDefinition &provinceConfirmed4PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed4);
+	state.provinceConfirmContextInstID = uiManager.createContext(provinceConfirmPopUpContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed1ContextInstID = uiManager.createContext(provinceConfirmed1PopUpContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed2ContextInstID = uiManager.createContext(provinceConfirmed2PopUpContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed3ContextInstID = uiManager.createContext(provinceConfirmed3PopUpContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed4ContextInstID = uiManager.createContext(provinceConfirmed4PopUpContextDef, inputManager, textureManager, renderer);
 
 	uiManager.setContextEnabled(state.initialPopUpContextInstID, false);
 	uiManager.setContextEnabled(state.provinceConfirmContextInstID, false);

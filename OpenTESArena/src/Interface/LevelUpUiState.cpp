@@ -14,7 +14,7 @@
 
 namespace
 {
-	constexpr char ContextName_RemainingPointsPopUp[] = "LevelUpRemainingPointsPopUp";
+	constexpr char ContextName_RemainingPointsPopUp[] = "LevelUp_RemainingPointsPopUp";
 
 	constexpr char PlayerHealthTextBoxElementName[] = "LevelUpHealthTextBox";
 	constexpr char PlayerStaminaTextBoxElementName[] = "LevelUpStaminaTextBox";
@@ -176,10 +176,8 @@ void LevelUpUI::create(Game &game)
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(LevelUpUI::ContextName, state.contextInstID, game);
 
 	// Remaining points popup.
-	UiContextInitInfo remainingPointsPopUpContextInitInfo;
-	remainingPointsPopUpContextInitInfo.name = ContextName_RemainingPointsPopUp;
-	remainingPointsPopUpContextInitInfo.drawOrder = 1;
-	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextInitInfo);
+	const UiContextDefinition &remainingPointsContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
+	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsContextDef, inputManager, textureManager, renderer);
 
 	UiElementInitInfo remainingPointsPopUpTextBoxElementInitInfo;
 	remainingPointsPopUpTextBoxElementInitInfo.name = "LevelUpRemainingPointsPopUpTextBox";
