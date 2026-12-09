@@ -17,10 +17,10 @@
 
 namespace
 {
-	constexpr char ContextName_TextPopUp[] = "ProvinceMapTextPopUp";
-	constexpr char ContextName_SearchInputPopUp[] = "ProvinceMapSearchInputPopUp";
-	constexpr char ContextName_SearchResultsPopUp[] = "ProvinceMapSearchResultsPopUp";
-	constexpr char ContextName_DiseaseWarningPopUp[] = "ProvinceMapDiseaseWarningPopUp";
+	constexpr char ContextName_TextPopUp[] = "ProvinceMap_TextPopUp";
+	constexpr char ContextName_SearchInputPopUp[] = "ProvinceMap_SearchInputPopUp";
+	constexpr char ContextName_SearchResultsPopUp[] = "ProvinceMap_SearchResultsPopUp";
+	constexpr char ContextName_DiseaseWarningPopUp[] = "ProvinceMap_DiseaseWarningPopUp";
 
 	constexpr char ElementName_LocationTextBox[] = "ProvinceMapLocationTextBox";
 
@@ -144,20 +144,17 @@ void ProvinceMapUI::create(Game &game)
 
 	uiManager.addMouseMotionListener(ProvinceMapUI::onMouseMotion, ProvinceMapUI::ContextName, inputManager);
 
-	UiContextInitInfo textPopUpContextInitInfo;
-	textPopUpContextInitInfo.name = ContextName_TextPopUp;
-	textPopUpContextInitInfo.drawOrder = 1;
-	state.textPopUpContextInstID = uiManager.createContext(textPopUpContextInitInfo);
+	const UiContextDefinition &textContextDef = uiLibrary.getDefinition(ContextName_TextPopUp);
+	state.textPopUpContextInstID = uiManager.createContext(textContextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo searchInputPopUpContextInitInfo;
-	searchInputPopUpContextInitInfo.name = ContextName_SearchInputPopUp;
-	searchInputPopUpContextInitInfo.drawOrder = 1;
-	state.searchInputPopUpContextInstID = uiManager.createContext(searchInputPopUpContextInitInfo);
+	const UiContextDefinition &searchInputContextDef = uiLibrary.getDefinition(ContextName_SearchInputPopUp);
+	state.searchInputPopUpContextInstID = uiManager.createContext(searchInputContextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo diseaseWarningPopUpContextInitInfo;
-	diseaseWarningPopUpContextInitInfo.name = ContextName_DiseaseWarningPopUp;
-	diseaseWarningPopUpContextInitInfo.drawOrder = 1;
-	state.diseaseWarningPopUpContextInstID = uiManager.createContext(diseaseWarningPopUpContextInitInfo);
+	const UiContextDefinition &searchResultsContextDef = uiLibrary.getDefinition(ContextName_SearchResultsPopUp);
+	state.searchResultsPopUpContextInstID = uiManager.createContext(searchResultsContextDef, inputManager, textureManager, renderer);
+
+	const UiContextDefinition &diseaseWarningContextDef = uiLibrary.getDefinition(ContextName_DiseaseWarningPopUp);
+	state.diseaseWarningPopUpContextInstID = uiManager.createContext(diseaseWarningContextDef, inputManager, textureManager, renderer);
 
 	UiElementInitInfo searchInputImageElementInitInfo;
 	searchInputImageElementInitInfo.name = "ProvinceMapSearchInputImage";
@@ -192,11 +189,6 @@ void ProvinceMapUI::create(Game &game)
 	uiManager.addInputActionListener(InputActionName::Accept, ProvinceMapUI::onSearchInputAcceptInputAction, ContextName_SearchInputPopUp, inputManager);
 	uiManager.addInputActionListener(InputActionName::Back, ProvinceMapUI::onSearchInputBackInputAction, ContextName_SearchInputPopUp, inputManager);
 	uiManager.addInputActionListener(InputActionName::Backspace, ProvinceMapUI::onSearchInputBackspaceInputAction, ContextName_SearchInputPopUp, inputManager);
-
-	UiContextInitInfo searchResultsPopUpContextInitInfo;
-	searchResultsPopUpContextInitInfo.name = ContextName_SearchResultsPopUp;
-	searchResultsPopUpContextInitInfo.drawOrder = 1;
-	state.searchResultsPopUpContextInstID = uiManager.createContext(searchResultsPopUpContextInitInfo);
 
 	UiElementInitInfo searchResultsImageElementInitInfo;
 	searchResultsImageElementInitInfo.name = "ProvinceMapSearchResultsImage";

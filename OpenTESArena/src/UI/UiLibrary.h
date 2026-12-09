@@ -174,6 +174,7 @@ struct UiInputListenerDefinition
 struct UiContextDefinition
 {
 	std::string name;
+	int drawOrder;
 	std::vector<UiImageDefinition> imageDefs;
 	std::vector<UiImageSlicedDefinition> imageSlicedDefs;
 	std::vector<UiTextBoxDefinition> textBoxDefs;

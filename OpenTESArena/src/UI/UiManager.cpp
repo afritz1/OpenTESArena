@@ -1609,7 +1609,7 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 {
 	UiContextInitInfo contextInitInfo;
 	contextInitInfo.name = contextDef.name;
-	contextInitInfo.drawOrder = 0; // Always first when coming from UI asset (no popups in assets yet).
+	contextInitInfo.drawOrder = contextDef.drawOrder;
 
 	UiContextInstanceID contextInstID = this->createContext(contextInitInfo);
 	if (contextInstID < 0)
