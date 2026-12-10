@@ -116,20 +116,7 @@ namespace CharacterCreationUiView
 
 namespace ChooseClassQuestionsUiView
 {
-	const Int2 InitialPopUpTextureCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	constexpr UiTexturePatternType InitialPopUpPatternType = UiTexturePatternType::Parchment;
 	
-	const Int2 InitialPopUpTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string InitialPopUpFontName = ArenaFontName::A;
-	const Color InitialPopUpColor(52, 24, 8);
-	constexpr TextAlignment InitialPopUpAlignment = TextAlignment::MiddleCenter;
-	constexpr int InitialPopUpLineSpacing = 1;
-
-	const Int2 SuggestedClassPopUpTextCenterPoint(ArenaRenderUtils::SCREEN_CENTER.x, 80);
-	const std::string SuggestedClassPopUpFontName = ArenaFontName::A;
-	const Color SuggestedClassPopUpTextColor(52, 24, 8);
-	constexpr TextAlignment SuggestedClassPopUpTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int SuggestedClassPopUpLineSpacing = 1;
 }
 
 namespace ChooseClassUiView
