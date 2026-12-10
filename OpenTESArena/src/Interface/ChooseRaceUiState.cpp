@@ -360,8 +360,7 @@ void ChooseRaceUI::onProvinceConfirmPopUpAcceptButtonSelected(MouseButtonType mo
 	provinceConfirmed1ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed1ImageSlicedInitInfo;
-	provinceConfirmed1ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
-	provinceConfirmed1ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed1ImageSlicedInitInfo.patternType = UiTexturePatternType::Parchment;
 	provinceConfirmed1ImageSlicedInitInfo.contentElementName = provinceConfirmed1TextBoxElementInitInfo.name;
 	provinceConfirmed1ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed1ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
@@ -436,8 +435,7 @@ void ChooseRaceUI::onProvinceConfirmed1PopUpBackButtonSelected(MouseButtonType m
 	provinceConfirmed2ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed2ImageSlicedInitInfo;
-	provinceConfirmed2ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
-	provinceConfirmed2ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed2ImageSlicedInitInfo.patternType = UiTexturePatternType::Parchment;
 	provinceConfirmed2ImageSlicedInitInfo.contentElementName = provinceConfirmed2TextBoxElementInitInfo.name;
 	provinceConfirmed2ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed2ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
@@ -495,8 +493,7 @@ void ChooseRaceUI::onProvinceConfirmed2PopUpBackButtonSelected(MouseButtonType m
 	provinceConfirmed3ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed3ImageSlicedInitInfo;
-	provinceConfirmed3ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
-	provinceConfirmed3ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed3ImageSlicedInitInfo.patternType = UiTexturePatternType::Parchment;
 	provinceConfirmed3ImageSlicedInitInfo.contentElementName = provinceConfirmed3TextBoxElementInitInfo.name;
 	provinceConfirmed3ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed3ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
@@ -554,8 +551,7 @@ void ChooseRaceUI::onProvinceConfirmed3PopUpBackButtonSelected(MouseButtonType m
 	provinceConfirmed4ImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo provinceConfirmed4ImageSlicedInitInfo;
-	provinceConfirmed4ImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
-	provinceConfirmed4ImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
+	provinceConfirmed4ImageSlicedInitInfo.patternType = UiTexturePatternType::Parchment;
 	provinceConfirmed4ImageSlicedInitInfo.contentElementName = provinceConfirmed4TextBoxElementInitInfo.name;
 	provinceConfirmed4ImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	provinceConfirmed4ImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;

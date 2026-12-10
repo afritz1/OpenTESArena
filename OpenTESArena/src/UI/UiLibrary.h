@@ -66,8 +66,7 @@ struct UiImageDefinition
 struct UiImageSlicedDefinition
 {
 	UiElementDefinition element;
-	TextureAsset texture; // Must be a sequence of 9 textures.
-	TextureAsset palette;
+	UiTexturePatternType patternType;
 	std::string contentElementName;
 	int minimumWidth;
 	int minimumHeight;

@@ -64,14 +64,13 @@ namespace
 	const std::string Keyword_ImagePalette = "Palette";
 	const std::string ValidImageKeys[] = { Keyword_ImageTexture, Keyword_ImagePalette };
 
-	const std::string Keyword_ImageSlicedTexture = Keyword_ImageTexture;
-	const std::string Keyword_ImageSlicedPalette = Keyword_ImagePalette;
+	const std::string Keyword_ImageSlicedPatternType = "PatternType";
 	const std::string Keyword_ImageSlicedContentElementName = "ContentElementName";
 	const std::string Keyword_ImageSlicedMinimumWidth = "MinimumWidth";
 	const std::string Keyword_ImageSlicedMinimumHeight = "MinimumHeight";
 	const std::string Keyword_ImageSlicedPaddingWidth = "PaddingWidth";
 	const std::string Keyword_ImageSlicedPaddingHeight = "PaddingHeight";
-	const std::string ValidImageSlicedKeys[] = { Keyword_ImageSlicedTexture, Keyword_ImageSlicedPalette, Keyword_ImageSlicedContentElementName, Keyword_ImageSlicedMinimumWidth, Keyword_ImageSlicedMinimumHeight, Keyword_ImageSlicedPaddingWidth, Keyword_ImageSlicedPaddingHeight };
+	const std::string ValidImageSlicedKeys[] = { Keyword_ImageSlicedPatternType, Keyword_ImageSlicedContentElementName, Keyword_ImageSlicedMinimumWidth, Keyword_ImageSlicedMinimumHeight, Keyword_ImageSlicedPaddingWidth, Keyword_ImageSlicedPaddingHeight };
 
 	const std::string Keyword_TextBoxWorstCaseText = "WorstCaseText";
 	const std::string Keyword_TextBoxText = "Text";
@@ -774,18 +773,16 @@ namespace
 			return false;
 		}
 
-		if (key == Keyword_ImageSlicedTexture)
+		if (key == Keyword_ImageSlicedPatternType)
 		{
-			outImageSlicedDef->texture = TextureAsset(value);
-
-			if (outImageSlicedDef->palette.filename.empty())
+			UiTexturePatternType patternType = static_cast<UiTexturePatternType>(-1);
+			if (!TryGetTexturePatternTypeMapping(value, &patternType))
 			{
-				outImageSlicedDef->palette = outImageSlicedDef->texture;
+				DebugLogErrorFormat("Couldn't parse pattern type value \"%s\".", value.c_str());
+				return false;
 			}
-		}
-		else if (key == Keyword_ImageSlicedPalette)
-		{
-			outImageSlicedDef->palette = TextureAsset(value);
+
+			outImageSlicedDef->patternType = patternType;
 		}
 		else if (key == Keyword_ImageSlicedContentElementName)
 		{
@@ -1453,6 +1450,7 @@ void UiImageDefinition::clear()
 
 UiImageSlicedDefinition::UiImageSlicedDefinition()
 {
+	this->patternType = static_cast<UiTexturePatternType>(-1);
 	this->minimumWidth = 0;
 	this->minimumHeight = 0;
 	this->paddingWidth = 0;
@@ -1462,8 +1460,7 @@ UiImageSlicedDefinition::UiImageSlicedDefinition()
 void UiImageSlicedDefinition::clear()
 {
 	this->element.clear();
-	this->texture = TextureAsset();
-	this->palette = TextureAsset();
+	this->patternType = static_cast<UiTexturePatternType>(-1);
 	this->contentElementName.clear();
 	this->minimumWidth = 0;
 	this->minimumHeight = 0;

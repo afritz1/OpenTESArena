@@ -691,9 +691,8 @@ void ProvinceMapUI::showTextPopUp(const char *str)
 	textPopUpImageSlicedElementInitInfo.drawOrder = 0;
 
 	UiImageSlicedInitInfo textPopUpImageSlicedInitInfo;
+	textPopUpImageSlicedInitInfo.patternType = UiTexturePatternType::Parchment;
 	textPopUpImageSlicedInitInfo.contentElementName = "ProvinceMapTextPopUpTextBox";
-	textPopUpImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
-	textPopUpImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
 	textPopUpImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
 	textPopUpImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
 	textPopUpImageSlicedInitInfo.paddingWidth = 10;
