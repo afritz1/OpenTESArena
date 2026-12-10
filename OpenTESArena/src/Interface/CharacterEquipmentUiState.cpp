@@ -456,13 +456,12 @@ void CharacterEquipmentUI::showDropItemMessageBox(const char *titleText, const s
 	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	//const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
+	
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	const char *messageBoxButtonTexts[] =
 	{
-		// @todo get from ExeData
-		"Yes",
-		"No"
+		exeData.travel.diseaseRiskOfDeathYes.c_str(),
+		exeData.travel.diseaseRiskOfDeathNo.c_str()
 	};
 
 	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("CharacterEquipmentDropItemModalMessageBox");
