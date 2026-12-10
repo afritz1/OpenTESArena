@@ -74,11 +74,11 @@ namespace ChooseAttributesUI
 	void onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType);
 	void onInitialPopUpBackInputAction(const InputActionCallbackValues &values);
 
-	void onSaveRerollSaveButtonSelected(MouseButtonType mouseButtonType);
-	void onSaveRerollSaveInputAction(const InputActionCallbackValues &values);
-	void onSaveRerollRerollButtonSelected(MouseButtonType mouseButtonType);
-	void onSaveRerollRerollInputAction(const InputActionCallbackValues &values);
-	void onSaveRerollBackInputAction(const InputActionCallbackValues &values);
+	void onSaveRerollPopUpSaveButtonSelected(MouseButtonType mouseButtonType);
+	void onSaveRerollPopUpSaveInputAction(const InputActionCallbackValues &values);
+	void onSaveRerollPopUpRerollButtonSelected(MouseButtonType mouseButtonType);
+	void onSaveRerollPopUpRerollInputAction(const InputActionCallbackValues &values);
+	void onSaveRerollPopUpBackInputAction(const InputActionCallbackValues &values);
 
 	void onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseButtonType);
 	void onRemainingPointsPopUpBackInputAction(const InputActionCallbackValues &values);
@@ -117,8 +117,8 @@ namespace ChooseAttributesUI
 		
 		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackButtonSelected),
 
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollSaveButtonSelected),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollRerollButtonSelected),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpSaveButtonSelected),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpRerollButtonSelected),
 
 		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackButtonSelected),
 
@@ -131,9 +131,9 @@ namespace ChooseAttributesUI
 		
 		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackInputAction),
 
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollSaveInputAction),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollRerollInputAction),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollBackInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpSaveInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpRerollInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpBackInputAction),
 		
 		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackInputAction),
 		

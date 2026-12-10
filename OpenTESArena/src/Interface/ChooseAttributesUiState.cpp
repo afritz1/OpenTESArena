@@ -235,164 +235,38 @@ void ChooseAttributesUI::create(Game &game)
 	ChooseAttributesUI::updateGold();
 	ChooseAttributesUI::updateBonusPoints();
 	
+	// Initial popup.
 	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
 	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
-
-	UiElementInitInfo initialPopUpTextBoxElementInitInfo;
-	initialPopUpTextBoxElementInitInfo.name = "ChooseAttributesInitialPopUpTextBox";
-	initialPopUpTextBoxElementInitInfo.position = ChooseAttributesUiView::InitialTextCenterPoint;
-	initialPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	initialPopUpTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo initialPopUpTextBoxInitInfo;
-	initialPopUpTextBoxInitInfo.text = ChooseAttributesUiModel::getInitialText(game);
-	initialPopUpTextBoxInitInfo.fontName = ChooseAttributesUiView::InitialTextFontName;
-	initialPopUpTextBoxInitInfo.defaultColor = ChooseAttributesUiView::InitialTextColor;
-	initialPopUpTextBoxInitInfo.alignment = ChooseAttributesUiView::InitialTextAlignment;
-	initialPopUpTextBoxInitInfo.lineSpacing = ChooseAttributesUiView::InitialTextLineSpacing;
-	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.createTextBox(initialPopUpTextBoxElementInitInfo, initialPopUpTextBoxInitInfo, state.initialPopUpContextInstID, renderer);
-	const Rect initialPopUpTextBoxRect = uiManager.getTransformGlobalRect(initialPopUpTextBoxElementInstID);
-
-	UiElementInitInfo initialPopUpImageElementInitInfo;
-	initialPopUpImageElementInitInfo.name = "ChooseAttributesInitialPopUpImage";
-	initialPopUpImageElementInitInfo.position = ChooseAttributesUiView::InitialTextureCenterPoint;
-	initialPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	initialPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int initialPopUpImageTextureWidth = initialPopUpTextBoxRect.width + 12;
-	const int initialPopUpImageTextureHeight = initialPopUpTextBoxRect.height + 12;
-	UiTextureID initialPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::InitialTextPatternType, initialPopUpImageTextureWidth, initialPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(initialPopUpImageElementInitInfo, initialPopUpImageTextureID, state.initialPopUpContextInstID, renderer);
-
-	UiElementInitInfo initialPopUpButtonElementInitInfo;
-	initialPopUpButtonElementInitInfo.name = "ChooseAttributesInitialPopUpButton";
-	initialPopUpButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	initialPopUpButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	initialPopUpButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo initialPopUpButtonInitInfo;
-	initialPopUpButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	initialPopUpButtonInitInfo.callback = ChooseAttributesUI::onInitialPopUpBackButtonSelected;
-	uiManager.createButton(initialPopUpButtonElementInitInfo, initialPopUpButtonInitInfo, state.initialPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onInitialPopUpBackInputAction, ContextName_InitialPopUp, inputManager);
+	
+	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesInitialPopUpTextBox");
+	uiManager.setTextBoxText(initialPopUpTextBoxElementInstID, ChooseAttributesUiModel::getInitialText(game).c_str());
+	uiManager.shrinkTextBoxToFit(initialPopUpTextBoxElementInstID, renderer);
 
 	// Save/Reroll popup.
 	const UiContextDefinition &saveRerollPopUpContextDef = uiLibrary.getDefinition(ContextName_SaveRerollPopUp);
 	state.saveRerollContextInstID = uiManager.createContext(saveRerollPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiElementInitInfo saveRerollMessageBoxElementInitInfo;
-	saveRerollMessageBoxElementInitInfo.name = "ChooseAttributesSaveRerollMessageBox";
-	saveRerollMessageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
-	saveRerollMessageBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	saveRerollMessageBoxElementInitInfo.drawOrder = 1;
-
-	UiMessageBoxInitInfo saveRerollMessageBoxInitInfo;
-	saveRerollMessageBoxInitInfo.titleText = ChooseAttributesUiModel::getMessageBoxTitleText(game);
-	saveRerollMessageBoxInitInfo.titleFontName = ChooseAttributesUiView::MessageBoxTitleFontName;
-	saveRerollMessageBoxInitInfo.titleTextColor = ChooseAttributesUiView::MessageBoxTitleColor;
-	saveRerollMessageBoxInitInfo.titleMinWidth = 0;
-	saveRerollMessageBoxInitInfo.titleMinHeight = 24;
-	saveRerollMessageBoxInitInfo.titleLineSpacing = 1;
-	saveRerollMessageBoxInitInfo.addButton(ChooseAttributesUiModel::getMessageBoxSaveText(game), ChooseAttributesUI::onSaveRerollSaveButtonSelected);
-	saveRerollMessageBoxInitInfo.addButton(ChooseAttributesUiModel::getMessageBoxRerollText(game), ChooseAttributesUI::onSaveRerollRerollButtonSelected);
-	saveRerollMessageBoxInitInfo.buttonFontName = ChooseAttributesUiView::MessageBoxItemFontName;
-	saveRerollMessageBoxInitInfo.buttonTextColor = ChooseAttributesUiView::MessageBoxItemTextColor;
-	saveRerollMessageBoxInitInfo.buttonMinHeight = 24;
-	saveRerollMessageBoxInitInfo.patternType = ChooseAttributesUiView::MessageBoxPatternType;
-	saveRerollMessageBoxInitInfo.paddingWidth = 6;
-	saveRerollMessageBoxInitInfo.paddingHeight = 0;
-	uiManager.createMessageBox(saveRerollMessageBoxElementInitInfo, saveRerollMessageBoxInitInfo, state.saveRerollContextInstID, textureManager, renderer);
-
-	uiManager.addInputActionListener(InputActionName::SaveAttributes, ChooseAttributesUI::onSaveRerollSaveInputAction, ContextName_SaveRerollPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::RerollAttributes, ChooseAttributesUI::onSaveRerollRerollInputAction, ContextName_SaveRerollPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onSaveRerollBackInputAction, ContextName_SaveRerollPopUp, inputManager);
+	const UiElementInstanceID saveRerollMessageBoxElementInstID = uiManager.getElementByName("ChooseAttributesSaveRerollPopUpMessageBox");
+	uiManager.setMessageBoxTitleText(saveRerollMessageBoxElementInstID, ChooseAttributesUiModel::getMessageBoxTitleText(game).c_str());
+	uiManager.setMessageBoxButtonText(saveRerollMessageBoxElementInstID, 0, ChooseAttributesUiModel::getMessageBoxSaveText(game).c_str());
+	uiManager.setMessageBoxButtonText(saveRerollMessageBoxElementInstID, 1, ChooseAttributesUiModel::getMessageBoxRerollText(game).c_str());
 
 	// Remaining points popup.
 	const UiContextDefinition &remainingPointsPopUpContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
 	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiElementInitInfo remainingPointsPopUpTextBoxElementInitInfo;
-	remainingPointsPopUpTextBoxElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpTextBox";
-	remainingPointsPopUpTextBoxElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	remainingPointsPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	remainingPointsPopUpTextBoxElementInitInfo.drawOrder = 1;
+	const UiElementInstanceID remainingPointsTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesRemainingPointsPopUpTextBox");
+	uiManager.setTextBoxText(remainingPointsTextBoxElementInstID, ChooseAttributesUiModel::getBonusPointsRemainingText(game).c_str());
+	uiManager.shrinkTextBoxToFit(remainingPointsTextBoxElementInstID, renderer);
 
-	UiTextBoxInitInfo remainingPointsPopUpTextBoxInitInfo;
-	remainingPointsPopUpTextBoxInitInfo.text = ChooseAttributesUiModel::getBonusPointsRemainingText(game);
-	remainingPointsPopUpTextBoxInitInfo.fontName = ChooseAttributesUiView::AppearanceTextFontName;
-	remainingPointsPopUpTextBoxInitInfo.defaultColor = ChooseAttributesUiView::AppearanceTextColor;
-	remainingPointsPopUpTextBoxInitInfo.alignment = ChooseAttributesUiView::AppearanceTextAlignment;
-	remainingPointsPopUpTextBoxInitInfo.lineSpacing = ChooseAttributesUiView::AppearanceTextLineSpacing;
-	const UiElementInstanceID remainingPointsPopUpTextBoxElementInstID = uiManager.createTextBox(remainingPointsPopUpTextBoxElementInitInfo, remainingPointsPopUpTextBoxInitInfo, state.remainingPointsPopUpContextInstID, renderer);
-	const Rect remainingPointsPopUpTextBoxRect = uiManager.getTransformGlobalRect(remainingPointsPopUpTextBoxElementInstID);
-
-	UiElementInitInfo remainingPointsPopUpImageElementInitInfo;
-	remainingPointsPopUpImageElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpImage";
-	remainingPointsPopUpImageElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	remainingPointsPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	remainingPointsPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int remainingPointsPopUpImageTextureWidth = remainingPointsPopUpTextBoxRect.width + 10;
-	const int remainingPointsPopUpImageTextureHeight = remainingPointsPopUpTextBoxRect.height + 12;
-	const UiTextureID remainingPointsPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::AppearanceTextPatternType, remainingPointsPopUpImageTextureWidth, remainingPointsPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(remainingPointsPopUpImageElementInitInfo, remainingPointsPopUpImageTextureID, state.remainingPointsPopUpContextInstID, renderer);
-
-	UiElementInitInfo remainingPointsPopUpBackButtonElementInitInfo;
-	remainingPointsPopUpBackButtonElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpBackButton";
-	remainingPointsPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	remainingPointsPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	remainingPointsPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo remainingPointsPopUpBackButtonInitInfo;
-	remainingPointsPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	remainingPointsPopUpBackButtonInitInfo.callback = ChooseAttributesUI::onRemainingPointsPopUpBackButtonSelected;
-	uiManager.createButton(remainingPointsPopUpBackButtonElementInitInfo, remainingPointsPopUpBackButtonInitInfo, state.remainingPointsPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onRemainingPointsPopUpBackInputAction, ContextName_RemainingPointsPopUp, inputManager);
-
-	// Attributes saved, portrait now available popup.
+	// Attributes saved popup.
 	const UiContextDefinition &portraitPopUpContextDef = uiLibrary.getDefinition(ContextName_PortraitPopUp);
 	state.portraitPopUpContextInstID = uiManager.createContext(portraitPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiElementInitInfo portraitPopUpTextBoxElementInitInfo;
-	portraitPopUpTextBoxElementInitInfo.name = "ChooseAttributesPortraitPopUpTextBox";
-	portraitPopUpTextBoxElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	portraitPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	portraitPopUpTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo portraitPopUpTextBoxInitInfo;
-	portraitPopUpTextBoxInitInfo.text = ChooseAttributesUiModel::getAppearanceText(game);
-	portraitPopUpTextBoxInitInfo.fontName = ChooseAttributesUiView::AppearanceTextFontName;
-	portraitPopUpTextBoxInitInfo.defaultColor = ChooseAttributesUiView::AppearanceTextColor;
-	portraitPopUpTextBoxInitInfo.alignment = ChooseAttributesUiView::AppearanceTextAlignment;
-	portraitPopUpTextBoxInitInfo.lineSpacing = ChooseAttributesUiView::AppearanceTextLineSpacing;
-	const UiElementInstanceID portraitPopUpTextBoxElementInstID = uiManager.createTextBox(portraitPopUpTextBoxElementInitInfo, portraitPopUpTextBoxInitInfo, state.portraitPopUpContextInstID, renderer);
-	const Rect portraitPopUpTextBoxRect = uiManager.getTransformGlobalRect(portraitPopUpTextBoxElementInstID);
-
-	UiElementInitInfo portraitPopUpImageElementInitInfo;
-	portraitPopUpImageElementInitInfo.name = "ChooseAttributesPortraitPopUpImage";
-	portraitPopUpImageElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	portraitPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	portraitPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int portraitPopUpImageTextureWidth = portraitPopUpTextBoxRect.width + 10;
-	const int portraitPopUpImageTextureHeight = portraitPopUpTextBoxRect.height + 12;
-	const UiTextureID portraitPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::AppearanceTextPatternType, portraitPopUpImageTextureWidth, portraitPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(portraitPopUpImageElementInitInfo, portraitPopUpImageTextureID, state.portraitPopUpContextInstID, renderer);
-
-	UiElementInitInfo portraitPopUpBackButtonElementInitInfo;
-	portraitPopUpBackButtonElementInitInfo.name = "ChooseAttributesPortraitPopUpBackButton";
-	portraitPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	portraitPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	portraitPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo portraitPopUpBackButtonInitInfo;
-	portraitPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	portraitPopUpBackButtonInitInfo.callback = ChooseAttributesUI::onPortraitPopUpBackButtonSelected;
-	uiManager.createButton(portraitPopUpBackButtonElementInitInfo, portraitPopUpBackButtonInitInfo, state.portraitPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onPortraitPopUpBackInputAction, ContextName_PortraitPopUp, inputManager);
+	const UiElementInstanceID portraitTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesPortraitPopUpTextBox");
+	uiManager.setTextBoxText(portraitTextBoxElementInstID, ChooseAttributesUiModel::getAppearanceText(game).c_str());
+	uiManager.shrinkTextBoxToFit(portraitTextBoxElementInstID, renderer);
 
 	// Only enable initial popup at start.
 	uiManager.setContextEnabled(state.saveRerollContextInstID, false);
@@ -879,7 +753,7 @@ void ChooseAttributesUI::onInitialPopUpBackInputAction(const InputActionCallback
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollSaveButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -905,15 +779,15 @@ void ChooseAttributesUI::onSaveRerollSaveButtonSelected(MouseButtonType mouseBut
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, false);
 }
 
-void ChooseAttributesUI::onSaveRerollSaveInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesUI::onSaveRerollPopUpSaveInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollSaveButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -932,19 +806,19 @@ void ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType mouseB
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, false);
 }
 
-void ChooseAttributesUI::onSaveRerollRerollInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesUI::onSaveRerollPopUpRerollInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollBackInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesUI::onSaveRerollPopUpBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType::Left);
 	}
 }
 
