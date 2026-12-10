@@ -818,7 +818,10 @@ void ChooseAttributesUI::onSaveRerollPopUpBackInputAction(const InputActionCallb
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUiState &state = ChooseAttributesUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
 	}
 }
 
