@@ -26,10 +26,11 @@ namespace
 	constexpr char ContextName_RemainingPointsPopUp[] = "ChooseAttributes_RemainingPointsPopUp";
 	constexpr char ContextName_PortraitPopUp[] = "ChooseAttributes_PortraitPopUp";
 
-	constexpr char PlayerHealthTextBoxElementName[] = "ChooseAttributesHealthTextBox";
-	constexpr char PlayerStaminaTextBoxElementName[] = "ChooseAttributesStaminaTextBox";
-	constexpr char PlayerSpellPointsTextBoxElementName[] = "ChooseAttributesSpellPointsTextBox";
-	constexpr char BonusPointsTextBoxElementName[] = "ChooseAttributesBonusPointsTextBox";
+	constexpr char ElementName_PlayerHeadImage[] = "ChooseAttributesPlayerHeadImage";
+	constexpr char ElementName_PlayerHealthTextBox[] = "ChooseAttributesHealthTextBox";
+	constexpr char ElementName_PlayerStaminaTextBox[] = "ChooseAttributesStaminaTextBox";
+	constexpr char ElementName_PlayerSpellPointsTextBox[] = "ChooseAttributesSpellPointsTextBox";
+	constexpr char ElementName_BonusPointsTextBox[] = "ChooseAttributesBonusPointsTextBox";
 
 	std::string GetPrimaryAttributeTextBoxElementName(const char *attributeName)
 	{
@@ -133,7 +134,7 @@ namespace
 		const std::string newAttributeValueText = std::to_string(attribute.maxValue);
 		uiManager.setTextBoxText(attributeTextBoxElementInstID, newAttributeValueText.c_str());
 
-		const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(BonusPointsTextBoxElementName);
+		const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_BonusPointsTextBox);
 		const std::string newBonusPointsValueText = std::to_string(charCreationState.bonusPoints);
 		uiManager.setTextBoxText(bonusPointsTextBoxElementInstID, newBonusPointsValueText.c_str());
 
@@ -179,6 +180,36 @@ void ChooseAttributesUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(ChooseAttributesUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
+	const TextureAsset bodyTextureAsset = ChooseAttributesUiView::getBodyTextureAsset(game);
+	const TextureAsset bodyPaletteTextureAsset = CharacterSheetUiView::getPaletteTextureAsset();
+	const UiTextureID playerBackgroundTextureID = uiManager.getOrAddTexture(bodyTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	const UiElementInstanceID playerBackgroundElementInstID = uiManager.getElementByName("ChooseAttributesPlayerBackground");
+	uiManager.setImageTexture(playerBackgroundElementInstID, playerBackgroundTextureID);
+
+	const Buffer<TextureAsset> headTextureAssets = ChooseAttributesUiView::getHeadTextureAssets(game);
+	state.headTextureIDs.init(headTextureAssets.getCount());
+	for (int i = 0; i < headTextureAssets.getCount(); i++)
+	{
+		const TextureAsset &headTextureAsset = headTextureAssets[i];
+		state.headTextureIDs[i] = uiManager.getOrAddTexture(headTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	}
+
+	const UiElementInstanceID headImageElementInstID = uiManager.getElementByName(ElementName_PlayerHeadImage);
+	uiManager.setTransformPosition(headImageElementInstID, ChooseAttributesUiView::getHeadOffset(game));
+	uiManager.setImageTexture(headImageElementInstID, state.headTextureIDs[0]);
+
+	const TextureAsset pantsTextureAsset = ChooseAttributesUiView::getPantsTextureAsset(game);
+	const UiTextureID pantsTextureID = uiManager.getOrAddTexture(pantsTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	const UiElementInstanceID pantsImageElementInstID = uiManager.getElementByName("ChooseAttributesPlayerPantsImage");
+	uiManager.setTransformPosition(pantsImageElementInstID, ChooseAttributesUiView::getPantsOffset(game));
+	uiManager.setImageTexture(pantsImageElementInstID, pantsTextureID);
+
+	const TextureAsset shirtTextureAsset = ChooseAttributesUiView::getShirtTextureAsset(game);
+	const UiTextureID shirtTextureID = uiManager.getOrAddTexture(shirtTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	const UiElementInstanceID shirtImageElementInstID = uiManager.getElementByName("ChooseAttributesPlayerShirtImage");
+	uiManager.setTransformPosition(shirtImageElementInstID, ChooseAttributesUiView::getShirtOffset(game));
+	uiManager.setImageTexture(shirtImageElementInstID, shirtTextureID);
+
 	const std::string playerNameText = CharacterCreationUiModel::getPlayerName(game);
 	const UiElementInstanceID playerNameTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesPlayerNameTextBox");
 	uiManager.setTextBoxText(playerNameTextBoxElementInstID, playerNameText.c_str());
@@ -203,49 +234,7 @@ void ChooseAttributesUI::create(Game &game)
 	ChooseAttributesUI::updateDerivedAttributes();
 	ChooseAttributesUI::updateGold();
 	ChooseAttributesUI::updateBonusPoints();
-
-	UiElementInitInfo playerBackgroundImageElementInitInfo;
-	playerBackgroundImageElementInitInfo.name = "ChooseAttributesPlayerBackground";
-	playerBackgroundImageElementInitInfo.drawOrder = 0;
-
-	const TextureAsset bodyTextureAsset = ChooseAttributesUiView::getBodyTextureAsset(game);
-	const TextureAsset bodyPaletteTextureAsset = CharacterSheetUiView::getPaletteTextureAsset();
-	const UiTextureID playerBackgroundTextureID = uiManager.getOrAddTexture(bodyTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(playerBackgroundImageElementInitInfo, playerBackgroundTextureID, state.contextInstID, renderer);
-
-	UiElementInitInfo playerHeadImageElementInitInfo;
-	playerHeadImageElementInitInfo.name = "ChooseAttributesPlayerHead";
-	playerHeadImageElementInitInfo.position = ChooseAttributesUiView::getHeadOffset(game);
-	playerHeadImageElementInitInfo.drawOrder = 1;
-
-	const Buffer<TextureAsset> headTextureAssets = ChooseAttributesUiView::getHeadTextureAssets(game);
-	state.headTextureIDs.init(headTextureAssets.getCount());
-	for (int i = 0; i < headTextureAssets.getCount(); i++)
-	{
-		const TextureAsset &headTextureAsset = headTextureAssets[i];
-		state.headTextureIDs[i] = uiManager.getOrAddTexture(headTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	}
-
-	uiManager.createImage(playerHeadImageElementInitInfo, state.headTextureIDs[0], state.contextInstID, renderer);
-
-	UiElementInitInfo playerPantsImageElementInitInfo;
-	playerPantsImageElementInitInfo.name = "ChooseAttributesPlayerPants";
-	playerPantsImageElementInitInfo.position = ChooseAttributesUiView::getPantsOffset(game);
-	playerPantsImageElementInitInfo.drawOrder = 2;
-
-	const TextureAsset pantsTextureAsset = ChooseAttributesUiView::getPantsTextureAsset(game);
-	const UiTextureID pantsTextureID = uiManager.getOrAddTexture(pantsTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(playerPantsImageElementInitInfo, pantsTextureID, state.contextInstID, renderer);
-
-	UiElementInitInfo playerShirtImageElementInitInfo;
-	playerShirtImageElementInitInfo.name = "ChooseAttributesPlayerShirt";
-	playerShirtImageElementInitInfo.position = ChooseAttributesUiView::getShirtOffset(game);
-	playerShirtImageElementInitInfo.drawOrder = 3;
-
-	const TextureAsset shirtTextureAsset = ChooseAttributesUiView::getShirtTextureAsset(game);
-	const UiTextureID shirtTextureID = uiManager.getOrAddTexture(shirtTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(playerShirtImageElementInitInfo, shirtTextureID, state.contextInstID, renderer);
-
+	
 	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
 	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
 
@@ -522,15 +511,15 @@ void ChooseAttributesUI::updateDerivedAttributes()
 		uiManager.setTextBoxText(derivedAttributeTextBoxElementInstID, derivedAttributeDisplayString.c_str());
 	}
 
-	const UiElementInstanceID healthTextBoxElementInstID = uiManager.getElementByName(PlayerHealthTextBoxElementName);
+	const UiElementInstanceID healthTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerHealthTextBox);
 	const std::string healthValueText = ChooseAttributesUiModel::getPlayerHealth(game);
 	uiManager.setTextBoxText(healthTextBoxElementInstID, healthValueText.c_str());
 
-	const UiElementInstanceID staminaTextBoxElementInstID = uiManager.getElementByName(PlayerStaminaTextBoxElementName);
+	const UiElementInstanceID staminaTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerStaminaTextBox);
 	const std::string staminaValueText = ChooseAttributesUiModel::getPlayerStamina(game);
 	uiManager.setTextBoxText(staminaTextBoxElementInstID, staminaValueText.c_str());
 
-	const UiElementInstanceID spellPointsTextBoxElementInstID = uiManager.getElementByName(PlayerSpellPointsTextBoxElementName);
+	const UiElementInstanceID spellPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerSpellPointsTextBox);
 	const std::string spellPointsValueText = ChooseAttributesUiModel::getPlayerSpellPoints(game);
 	uiManager.setTextBoxText(spellPointsTextBoxElementInstID, spellPointsValueText.c_str());
 }
@@ -554,7 +543,7 @@ void ChooseAttributesUI::updateBonusPoints()
 	UiManager &uiManager = game.uiManager;
 
 	const std::string bonusPointsText = std::to_string(charCreationState.bonusPoints);
-	const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(BonusPointsTextBoxElementName);
+	const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_BonusPointsTextBox);
 	uiManager.setTextBoxText(bonusPointsTextBoxElementInstID, bonusPointsText.c_str());
 }
 
@@ -699,7 +688,7 @@ void ChooseAttributesUI::onPortraitButtonSelected(MouseButtonType mouseButtonTyp
 
 	charCreationState.portraitIndex = newPortraitIndex;
 
-	const UiElementInstanceID headImageElementInstID = uiManager.getElementByName("ChooseAttributesPlayerHead");
+	const UiElementInstanceID headImageElementInstID = uiManager.getElementByName(ElementName_PlayerHeadImage);
 	const UiTextureID newHeadTextureID = state.headTextureIDs[newPortraitIndex];
 	uiManager.setTransformPosition(headImageElementInstID, ChooseAttributesUiView::getHeadOffset(game));
 	uiManager.setImageTexture(headImageElementInstID, newHeadTextureID);

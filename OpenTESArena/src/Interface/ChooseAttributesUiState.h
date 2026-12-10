@@ -50,7 +50,6 @@ namespace ChooseAttributesUI
 	void onEnduranceButtonSelected(MouseButtonType mouseButtonType);
 	void onPersonalityButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckButtonSelected(MouseButtonType mouseButtonType);
-
 	void onStrengthUpButtonSelected(MouseButtonType mouseButtonType);
 	void onStrengthDownButtonSelected(MouseButtonType mouseButtonType);
 	void onIntelligenceUpButtonSelected(MouseButtonType mouseButtonType);
@@ -67,7 +66,6 @@ namespace ChooseAttributesUI
 	void onPersonalityDownButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckUpButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckDownButtonSelected(MouseButtonType mouseButtonType);
-
 	void onPortraitButtonSelected(MouseButtonType mouseButtonType);
 	void onDoneButtonSelected(MouseButtonType mouseButtonType);
 
@@ -115,11 +113,30 @@ namespace ChooseAttributesUI
 		DECLARE_UI_FUNC(ChooseAttributesUI, onLuckUpButtonSelected),
 		DECLARE_UI_FUNC(ChooseAttributesUI, onLuckDownButtonSelected),
 		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitButtonSelected),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onDoneButtonSelected)
+		DECLARE_UI_FUNC(ChooseAttributesUI, onDoneButtonSelected),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollSaveButtonSelected),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollRerollButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitPopUpBackButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ChooseAttributesUI, onBackInputAction)
+		DECLARE_UI_FUNC(ChooseAttributesUI, onBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackInputAction),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollSaveInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollRerollInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitPopUpBackInputAction)
 	};
 }
