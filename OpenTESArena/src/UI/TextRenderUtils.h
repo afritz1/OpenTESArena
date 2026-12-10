@@ -17,15 +17,16 @@ enum class TextAlignment;
 
 struct Rect;
 
-// Data for generating a texture for rendering text into.
+// For generating a texture to render text into.
 struct TextRenderTextureGenInfo
 {
 	int width, height; // In pixels.
-	// @todo: any other cached info for performance
 
 	TextRenderTextureGenInfo();
 
 	void init(int width, int height);
+
+	bool isValid() const;
 };
 
 // Data for positioning a shadow within a text box.

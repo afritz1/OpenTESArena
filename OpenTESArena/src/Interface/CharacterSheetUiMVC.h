@@ -156,12 +156,6 @@ namespace CharacterSheetUiView
 
 namespace CharacterEquipmentUiView
 {
-	constexpr Int2 ItemDetailCenterPoint(84, 164);
-	constexpr UiPivotType ItemDetailPivotType = UiPivotType::Middle;
-	constexpr TextAlignment ItemDetailTextAlignment = TextAlignment::MiddleCenter;
-
-	const std::string ItemDetailFontName = ArenaFontName::Arena;
 	constexpr Color ItemDetailDefaultTextColor(199, 199, 199);
 	constexpr Color ItemDetailErrorTextColor(199, 32, 0);
-	constexpr int ItemDetailLineSpacing = 1;
 }
