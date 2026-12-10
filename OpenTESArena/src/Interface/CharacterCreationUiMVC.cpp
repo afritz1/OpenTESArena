@@ -634,49 +634,6 @@ UiTextureID CharacterCreationUiView::allocNightSkyTexture(TextureManager &textur
 	return textureID;
 }
 
-Rect ChooseClassUiView::getListRect(Game &game)
-{
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const auto &chooseClassListUI = exeData.ui.chooseClassList;
-	return Rect(
-		chooseClassListUI.area.x,
-		chooseClassListUI.area.y,
-		chooseClassListUI.area.w,
-		chooseClassListUI.area.h);
-}
-
-Rect ChooseClassUiView::getUpButtonRect(Game &game)
-{
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const auto &chooseClassListUI = exeData.ui.chooseClassList;
-	return Rect(
-		chooseClassListUI.buttonUp.x,
-		chooseClassListUI.buttonUp.y,
-		chooseClassListUI.buttonUp.w,
-		chooseClassListUI.buttonUp.h);
-}
-
-Rect ChooseClassUiView::getDownButtonRect(Game &game)
-{
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const auto &chooseClassListUI = exeData.ui.chooseClassList;
-	return Rect(
-		chooseClassListUI.buttonDown.x,
-		chooseClassListUI.buttonDown.y,
-		chooseClassListUI.buttonDown.w,
-		chooseClassListUI.buttonDown.h);
-}
-
-TextureAsset ChooseRaceUiView::getBackgroundTextureAsset()
-{
-	return TextureAsset(ArenaTextureName::RaceSelect);
-}
-
-TextureAsset ChooseRaceUiView::getNoExitTextureAsset()
-{
-	return TextureAsset(ArenaTextureName::NoExit);
-}
-
 Int2 ChooseAttributesUiView::getBodyOffset(Game &game)
 {
 	const TextureAsset textureAsset = ChooseAttributesUiView::getBodyTextureAsset(game);

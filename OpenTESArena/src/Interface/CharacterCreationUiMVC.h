@@ -122,92 +122,16 @@ namespace ChooseClassQuestionsUiView
 namespace ChooseClassUiView
 {
 	constexpr int MaxTooltipLineLength = 40;
-
-	constexpr int TitleX = 89;
-	constexpr int TitleY = 32;
-	const std::string TitleFontName = ArenaFontName::C;
-	const Color TitleColor(211, 211, 211);
-	constexpr TextAlignment TitleAlignment = TextAlignment::TopLeft;
-
-	constexpr int ListTextureX = 55;
-	constexpr int ListTextureY = 9;
-
-	Rect getListRect(Game &game);
-	Rect getUpButtonRect(Game &game);
-	Rect getDownButtonRect(Game &game);
 }
 
 namespace ChooseRaceUiView
 {
-	const Int2 InitialPopUpTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string InitialPopUpFontName = ArenaFontName::A;
-	const Color InitialPopUpColor(48, 12, 12);
-	constexpr TextAlignment InitialPopUpAlignment = TextAlignment::MiddleCenter;
-	constexpr int InitialPopUpLineSpacing = 1;
-	constexpr UiTexturePatternType InitialPopUpPatternType = UiTexturePatternType::Parchment;
-
-	constexpr int InitialPopUpTextureWidth = 240;
-	constexpr int InitialPopUpTextureHeight = 60;
-	const Int2 InitialPopUpTextureCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-
-	const Int2 ProvinceConfirmTitleCenterPoint = ArenaRenderUtils::SCREEN_CENTER - Int2(0, 22);
-	const std::string ProvinceConfirmTitleFontName = ArenaFontName::A;
-	const Color ProvinceConfirmTitleTextColor(52, 24, 8);
-	constexpr TextAlignment ProvinceConfirmTitleAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmTitleLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmTitleTexturePatternType = UiTexturePatternType::Parchment;
-
-	const std::string ProvinceConfirmItemFontName = ProvinceConfirmTitleFontName;
-	const Color ProvinceConfirmItemTextColor = ProvinceConfirmTitleTextColor;
-
-	const Int2 ProvinceConfirmedTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string ProvinceConfirmedTextFontName = ArenaFontName::Arena;
-	const Color ProvinceConfirmedTextColor(48, 12, 12);
-	constexpr TextAlignment ProvinceConfirmedTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int ProvinceConfirmedTextLineSpacing = 1;
-	constexpr UiTexturePatternType ProvinceConfirmedTextPatternType = UiTexturePatternType::Parchment;
-
-	TextureAsset getBackgroundTextureAsset();
-	TextureAsset getNoExitTextureAsset(); // Covers up the exit button since character creation doesn't use it.
+	
 }
 
 namespace ChooseAttributesUiView
 {
-	const Int2 InitialTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string InitialTextFontName = ArenaFontName::Arena;
-	const Color InitialTextColor(199, 199, 199);
-	constexpr TextAlignment InitialTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int InitialTextLineSpacing = 1;
-	constexpr UiTexturePatternType InitialTextPatternType = UiTexturePatternType::Dark;
-
-	const Int2 InitialTextureCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-
-	const Int2 MessageBoxTitleCenterPoint = ArenaRenderUtils::SCREEN_CENTER - Int2(0, 22);
-	const std::string MessageBoxTitleFontName = ArenaFontName::A;
-	const Color MessageBoxTitleColor(199, 199, 199);
-	constexpr UiTexturePatternType MessageBoxPatternType = UiTexturePatternType::Dark;
-
-	const std::string MessageBoxItemFontName = ArenaFontName::A;
-	const Color MessageBoxItemTextColor(190, 113, 0);
-
-	const Int2 AppearanceTextCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	const std::string AppearanceTextFontName = ArenaFontName::Arena;
-	const Color AppearanceTextColor(199, 199, 199);
-	constexpr TextAlignment AppearanceTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int AppearanceTextLineSpacing = 1;
-	constexpr UiTexturePatternType AppearanceTextPatternType = UiTexturePatternType::Dark;
-
-	const Int2 PortraitButtonCenterPoint(ArenaRenderUtils::SCREEN_WIDTH - 72, 25);
-	constexpr int PortraitButtonWidth = 60;
-	constexpr int PortraitButtonHeight = 42;
-
-	constexpr Rect AttributeButtonFirstRect(10, 52, 26, 8);
 	constexpr Int2 UpDownButtonFirstTopLeftPosition(38, 48);
-
-	constexpr Int2 BonusPointsTextureTopLeftPosition(45, 109);
-	constexpr Int2 BonusPointsTextBoxTopLeftPosition(92, 113);
-	const std::string BonusPointsFontName = ArenaFontName::Arena;
-	constexpr Color BonusPointsTextColor(199, 199, 199);
 
 	Int2 getBodyOffset(Game &game);
 	Int2 getHeadOffset(Game &game);

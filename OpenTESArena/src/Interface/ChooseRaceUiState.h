@@ -55,11 +55,28 @@ namespace ChooseRaceUI
 
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
-		{ "", UiButtonDefinitionCallback() }
+		DECLARE_UI_FUNC(ChooseRaceUI, onInitialPopUpBackButtonSelected),
+		
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmPopUpAcceptButtonSelected),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmPopUpCancelButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed1PopUpBackButtonSelected),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed2PopUpBackButtonSelected),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed3PopUpBackButtonSelected),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed4PopUpBackButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ChooseRaceUI, onBackInputAction)
+		DECLARE_UI_FUNC(ChooseRaceUI, onBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseRaceUI, onInitialPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed1PopUpBackInputAction),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed2PopUpBackInputAction),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed3PopUpBackInputAction),
+		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed4PopUpBackInputAction)
 	};
 }
