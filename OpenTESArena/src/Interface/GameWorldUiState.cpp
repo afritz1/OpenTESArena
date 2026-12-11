@@ -41,31 +41,33 @@ namespace
 	constexpr char ContextName_ConversationModalPopUp[] = "GameWorld_ConversationModalPopUp";
 	constexpr char ContextName_ShopkeeperBackgroundPopUp[] = "GameWorld_ShopkeeperBackgroundPopUp";
 
-	constexpr char InterfaceImageElementName[] = "GameWorldInterfaceImage";
-	constexpr char NoMagicImageElementName[] = "GameWorldNoMagicImage";
-	constexpr char StatusGradientImageElementName[] = "GameWorldStatusGradientImage";
-	constexpr char PlayerPortraitImageElementName[] = "GameWorldPlayerPortraitImage";
-	constexpr char StatusBarsImageElementName[] = "GameWorldPlayerStatusBarsImage";
+	constexpr char ElementName_InterfaceImage[] = "GameWorldInterfaceImage";
+	constexpr char ElementName_NoMagicImage[] = "GameWorldNoMagicImage";
+	constexpr char ElementName_StatusGradientImage[] = "GameWorldStatusGradientImage";
+	constexpr char ElementName_PlayerPortraitImage[] = "GameWorldPlayerPortraitImage";
+	constexpr char ElementName_StatusBarsImage[] = "GameWorldPlayerStatusBarsImage";
 
-	constexpr char PlayerNameTextBoxElementName[] = "GameWorldPlayerNameTextBox";
+	constexpr char ElementName_PlayerNameTextBox[] = "GameWorldPlayerNameTextBox";
 
-	constexpr char CompassSliderImageElementName[] = "GameWorldCompassSlider";
-	constexpr char CompassFrameImageElementName[] = "GameWorldCompassFrame";
-	
-	constexpr char BoatImageElementName[] = "GameWorldBoatImage";
+	constexpr char ElementName_CompassSliderImage[] = "GameWorldCompassSlider";
+	constexpr char ElementName_CompassFrameImage[] = "GameWorldCompassFrame";
 
-	constexpr char WeaponImageElementName[] = "GameWorldWeaponImage";
-	constexpr char SpellCastImageElementName[] = "GameWorldSpellCastImage";
-	constexpr char PlayerHurtImageElementName[] = "GameWorldPlayerHurtImage";
-	constexpr char ModernModeReticleImageElementName[] = "GameWorldModernModeReticleImage";
+	constexpr char ElementName_BoatImage[] = "GameWorldBoatImage";
 
-	constexpr char TriggerTextBoxElementName[] = "GameWorldTriggerTextBox";
-	constexpr char ActionTextBoxElementName[] = "GameWorldActionTextBox";
-	constexpr char EffectTextBoxElementName[] = "GameWorldEffectTextBox";
-	constexpr char CampingHoursTextBoxElementName[] = "GameWorldCampingHoursTextBox";
+	constexpr char ElementName_WeaponImage[] = "GameWorldWeaponImage";
+	constexpr char ElementName_SpellCastImage[] = "GameWorldSpellCastImage";
+	constexpr char ElementName_PlayerHurtImage[] = "GameWorldPlayerHurtImage";
+	constexpr char ElementName_ModernModeReticleImage[] = "GameWorldModernModeReticleImage";
 
-	constexpr char ConversationModalListBoxElementName[] = "GameWorldConversationModalListBox";
-	constexpr char PlayerGoldTextBoxElementName[] = "GameWorldConversationModalPlayerGoldTextBox";
+	constexpr char ElementName_TriggerTextBox[] = "GameWorldTriggerTextBox";
+	constexpr char ElementName_ActionTextBox[] = "GameWorldActionTextBox";
+	constexpr char ElementName_EffectTextBox[] = "GameWorldEffectTextBox";
+	constexpr char ElementName_CampingHoursTextBox[] = "GameWorldCampingHoursTextBox";
+
+	constexpr char ElementName_ConversationModalListBox[] = "GameWorldConversationModalListBox";
+	constexpr char ElementName_PlayerGoldTextBox[] = "GameWorldConversationModalPlayerGoldTextBox";
+
+	constexpr char ElementName_CampManualHoursModalInputTextBox[] = "GameWorldCampManualHoursModalInputTextBox";
 
 	constexpr const char *ButtonElementNames[] =
 	{
@@ -422,6 +424,7 @@ void GameWorldUI::create(Game &game)
 
 	const UiContextDefinition &campManualHoursModalPopUpContextDef = uiLibrary.getDefinition(ContextName_CampManualHoursModalPopUp);
 	state.campManualHoursModalContextInstID = uiManager.createContext(campManualHoursModalPopUpContextDef, inputManager, textureManager, renderer);
+	uiManager.addTextInputListener(GameWorldUI::onCampManualHoursModalTextInput, ContextName_CampManualHoursModalPopUp, inputManager);
 	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, false);
 
 	const UiContextDefinition &conversationModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationModalPopUp);
@@ -435,13 +438,13 @@ void GameWorldUI::create(Game &game)
 	const bool isModernInterface = options.getGraphics_ModernInterface();
 	const TextureAsset paletteTextureAsset = GameWorldUiView::getPaletteTextureAsset();
 
-	const UiElementInstanceID weaponAnimImageElementInstID = uiManager.getElementByName(WeaponImageElementName);
+	const UiElementInstanceID weaponAnimImageElementInstID = uiManager.getElementByName(ElementName_WeaponImage);
 	const UiTransformSizeType weaponAnimImageSizeType = isModernInterface ? UiTransformSizeType::Manual : UiTransformSizeType::Content;
 	const UiRenderSpace weaponAnimImageRenderSpace = isModernInterface ? UiRenderSpace::Native : UiRenderSpace::Classic;
 	uiManager.setTransformSizeType(weaponAnimImageElementInstID, weaponAnimImageSizeType);
 	uiManager.setElementRenderSpace(weaponAnimImageElementInstID, weaponAnimImageRenderSpace);
 
-	const UiElementInstanceID spellCastAnimImageElementInstID = uiManager.getElementByName(SpellCastImageElementName);
+	const UiElementInstanceID spellCastAnimImageElementInstID = uiManager.getElementByName(ElementName_SpellCastImage);
 	const UiTransformSizeType spellAnimImageSizeType = weaponAnimImageSizeType;
 	const UiRenderSpace spellAnimImageRenderSpace = weaponAnimImageRenderSpace;
 	uiManager.setTransformSizeType(spellCastAnimImageElementInstID, spellAnimImageSizeType);
@@ -461,7 +464,7 @@ void GameWorldUI::create(Game &game)
 	GameWorldUI::updateDoorKeys();
 
 	UiElementInitInfo statusBarsImageElementInitInfo;
-	statusBarsImageElementInitInfo.name = StatusBarsImageElementName;
+	statusBarsImageElementInitInfo.name = ElementName_StatusBarsImage;
 	statusBarsImageElementInitInfo.position = GameWorldUiView::HealthBarRect.getBottomLeft();
 
 	if (isModernInterface)
@@ -474,14 +477,14 @@ void GameWorldUI::create(Game &game)
 	uiManager.createImage(statusBarsImageElementInitInfo, state.statusBarsTextureID, state.contextInstID, renderer);
 
 	UiElementInitInfo modernModeReticleImageElementInitInfo;
-	modernModeReticleImageElementInitInfo.name = ModernModeReticleImageElementName;
+	modernModeReticleImageElementInitInfo.name = ElementName_ModernModeReticleImage;
 	modernModeReticleImageElementInitInfo.position = GameWorldUiView::getInterfaceCenter(game);
 	modernModeReticleImageElementInitInfo.pivotType = UiPivotType::Middle;
 	modernModeReticleImageElementInitInfo.drawOrder = 2;
 	const UiElementInstanceID modernModeReticleImageElementInstID = uiManager.createImage(modernModeReticleImageElementInitInfo, state.modernModeReticleTextureID, state.contextInstID, renderer);
 
 	UiElementInitInfo playerHurtImageElementInitInfo;
-	playerHurtImageElementInitInfo.name = PlayerHurtImageElementName;
+	playerHurtImageElementInitInfo.name = ElementName_PlayerHurtImage;
 	playerHurtImageElementInitInfo.sizeType = UiTransformSizeType::Manual;
 	playerHurtImageElementInitInfo.size = game.window.getSceneViewDimensions();
 	playerHurtImageElementInitInfo.renderSpace = UiRenderSpace::Native;
@@ -492,36 +495,36 @@ void GameWorldUI::create(Game &game)
 	const Player &player = game.player;
 	const TextureAsset playerPortraitTextureAsset = GameWorldUiView::getPlayerPortraitTextureAsset(player.male, player.raceDefID, player.portraitID);
 	const UiTextureID playerPortraitTextureID = uiManager.getOrAddTexture(playerPortraitTextureAsset, paletteTextureAsset, textureManager, renderer);
-	const UiElementInstanceID playerPortraitImageElementInstID = uiManager.getElementByName(PlayerPortraitImageElementName);
+	const UiElementInstanceID playerPortraitImageElementInstID = uiManager.getElementByName(ElementName_PlayerPortraitImage);
 	uiManager.setImageTexture(playerPortraitImageElementInstID, playerPortraitTextureID);
 
-	const UiElementInstanceID playerNameTextBoxElementInstID = uiManager.getElementByName(PlayerNameTextBoxElementName);
+	const UiElementInstanceID playerNameTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerNameTextBox);
 	const std::string playerNameText = GameWorldUiModel::getPlayerNameText(game);
 	uiManager.setTextBoxText(playerNameTextBoxElementInstID, playerNameText.c_str());
 
-	const UiElementInstanceID triggerTextBoxElementInstID = uiManager.getElementByName(TriggerTextBoxElementName);
+	const UiElementInstanceID triggerTextBoxElementInstID = uiManager.getElementByName(ElementName_TriggerTextBox);
 	const Int2 triggerTextBoxPosition = GameWorldUiView::getTriggerTextPosition(game, ArenaRenderUtils::SCENE_UI_HEIGHT);
 	uiManager.setTransformPosition(triggerTextBoxElementInstID, triggerTextBoxPosition);
 
-	const UiElementInstanceID actionTextBoxElementInstID = uiManager.getElementByName(ActionTextBoxElementName);
+	const UiElementInstanceID actionTextBoxElementInstID = uiManager.getElementByName(ElementName_ActionTextBox);
 	const Int2 actionTextBoxPosition = GameWorldUiView::getActionTextPosition();
 	uiManager.setTransformPosition(actionTextBoxElementInstID, actionTextBoxPosition);
 
-	const UiElementInstanceID effectTextBoxElementInstID = uiManager.getElementByName(EffectTextBoxElementName);
+	const UiElementInstanceID effectTextBoxElementInstID = uiManager.getElementByName(ElementName_EffectTextBox);
 	const Int2 effectTextBoxPosition = GameWorldUiView::getEffectTextPosition(game, ArenaRenderUtils::SCENE_UI_HEIGHT);
 	uiManager.setTransformPosition(effectTextBoxElementInstID, effectTextBoxPosition);
 
 	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
 	const bool isNoMagicIconVisible = !isModernInterface && !charClassDef.castsMagic;
-	const UiElementInstanceID noMagicImageElementInstID = uiManager.getElementByName(NoMagicImageElementName);
+	const UiElementInstanceID noMagicImageElementInstID = uiManager.getElementByName(ElementName_NoMagicImage);
 	uiManager.setElementActive(noMagicImageElementInstID, isNoMagicIconVisible);
 
 	if (isModernInterface)
 	{
-		const UiElementInstanceID interfaceImageElementInstID = uiManager.getElementByName(InterfaceImageElementName);
+		const UiElementInstanceID interfaceImageElementInstID = uiManager.getElementByName(ElementName_InterfaceImage);
 		uiManager.setElementActive(interfaceImageElementInstID, false);
 
-		const UiElementInstanceID statusGradientImageElementInstID = uiManager.getElementByName(StatusGradientImageElementName);
+		const UiElementInstanceID statusGradientImageElementInstID = uiManager.getElementByName(ElementName_StatusGradientImage);
 		uiManager.setElementActive(statusGradientImageElementInstID, false);
 
 		uiManager.setElementActive(playerPortraitImageElementInstID, false);
@@ -547,7 +550,7 @@ void GameWorldUI::create(Game &game)
 	const bool isCompassVisible = options.getMisc_ShowCompass() && !gameState.isCamping();
 	GameWorldUI::setCompassVisible(isCompassVisible);
 
-	const UiElementInstanceID boatImageElementInstID = uiManager.getElementByName(BoatImageElementName);
+	const UiElementInstanceID boatImageElementInstID = uiManager.getElementByName(ElementName_BoatImage);
 	uiManager.setElementActive(boatImageElementInstID, player.vehicleState.isInVehicle());
 
 	uiManager.addMouseButtonChangedListener(GameWorldUI::onMouseButtonChanged, GameWorldUI::ContextName, inputManager);
@@ -660,8 +663,8 @@ void GameWorldUI::update(double dt)
 	const Player &player = game.player;
 	const Double2 playerDirection = player.getGroundDirectionXZ();
 	const Int2 compassSliderPosition = GameWorldUiView::getCompassSliderPosition(game, playerDirection);
-	const UiElementInstanceID compassSliderImageElementInstID = uiManager.getElementByName(CompassSliderImageElementName);
-	const UiElementInstanceID compassFrameImageElementInstID = uiManager.getElementByName(CompassFrameImageElementName);
+	const UiElementInstanceID compassSliderImageElementInstID = uiManager.getElementByName(ElementName_CompassSliderImage);
+	const UiElementInstanceID compassFrameImageElementInstID = uiManager.getElementByName(ElementName_CompassFrameImage);
 	uiManager.setTransformPosition(compassSliderImageElementInstID, compassSliderPosition);
 
 	const bool isCompassVisible = options.getMisc_ShowCompass() && !gameState.isCamping();
@@ -672,7 +675,7 @@ void GameWorldUI::update(double dt)
 	const Double2 windowDimsReal(static_cast<double>(windowDims.x), static_cast<double>(windowDims.y));
 
 	// Weapon
-	const UiElementInstanceID weaponImageElementInstID = uiManager.getElementByName(WeaponImageElementName);
+	const UiElementInstanceID weaponImageElementInstID = uiManager.getElementByName(ElementName_WeaponImage);
 	const bool isWeaponVisible = IsPlayerWeaponVisible(player);
 	uiManager.setElementActive(weaponImageElementInstID, isWeaponVisible);
 	if (isWeaponVisible)
@@ -718,7 +721,7 @@ void GameWorldUI::update(double dt)
 	}
 
 	// Spell cast
-	const UiElementInstanceID spellCastImageElementInstID = uiManager.getElementByName(SpellCastImageElementName);
+	const UiElementInstanceID spellCastImageElementInstID = uiManager.getElementByName(ElementName_SpellCastImage);
 	const bool isSpellCastVisible = player.spellAnimInst.isValid();
 	uiManager.setElementActive(spellCastImageElementInstID, isSpellCastVisible);
 	if (isSpellCastVisible)
@@ -760,7 +763,7 @@ void GameWorldUI::update(double dt)
 	}
 
 	// Boat
-	const UiElementInstanceID boatImageElementInstID = uiManager.getElementByName(BoatImageElementName);
+	const UiElementInstanceID boatImageElementInstID = uiManager.getElementByName(ElementName_BoatImage);
 	uiManager.setElementActive(boatImageElementInstID, player.vehicleState.isInVehicle());
 
 	if (isModernInterface)
@@ -775,7 +778,7 @@ void GameWorldUI::update(double dt)
 	// Status bars
 	if (isModernInterface)
 	{
-		const UiElementInstanceID statusBarsImageElementInstID = uiManager.getElementByName(StatusBarsImageElementName);
+		const UiElementInstanceID statusBarsImageElementInstID = uiManager.getElementByName(ElementName_StatusBarsImage);
 		const Int2 statusBarsModernModePosition = GetStatusBarsModernModePosition(game.window);
 		uiManager.setTransformPosition(statusBarsImageElementInstID, statusBarsModernModePosition);
 	}
@@ -804,19 +807,19 @@ void GameWorldUI::update(double dt)
 
 	// Trigger/action/effect text
 	const bool isTriggerTextVisible = GameWorldUI::isTriggerTextVisible();
-	const UiElementInstanceID triggerTextBoxElementInstID = uiManager.getElementByName(TriggerTextBoxElementName);
+	const UiElementInstanceID triggerTextBoxElementInstID = uiManager.getElementByName(ElementName_TriggerTextBox);
 	uiManager.setElementActive(triggerTextBoxElementInstID, isTriggerTextVisible);
 
 	const bool isActionTextVisible = GameWorldUI::isActionTextVisible();
-	const UiElementInstanceID actionTextBoxElementInstID = uiManager.getElementByName(ActionTextBoxElementName);
+	const UiElementInstanceID actionTextBoxElementInstID = uiManager.getElementByName(ElementName_ActionTextBox);
 	uiManager.setElementActive(actionTextBoxElementInstID, isActionTextVisible);
 
 	const bool isEffectTextVisible = GameWorldUI::isEffectTextVisible();
-	const UiElementInstanceID effectTextBoxElementInstID = uiManager.getElementByName(EffectTextBoxElementName);
+	const UiElementInstanceID effectTextBoxElementInstID = uiManager.getElementByName(ElementName_EffectTextBox);
 	uiManager.setElementActive(effectTextBoxElementInstID, isEffectTextVisible);
 
 	const bool isCampingHoursTextVisible = GameWorldUI::isCampingHoursTextVisible();
-	const UiElementInstanceID campingHoursTextBoxElementInstID = uiManager.getElementByName(CampingHoursTextBoxElementName);
+	const UiElementInstanceID campingHoursTextBoxElementInstID = uiManager.getElementByName(ElementName_CampingHoursTextBox);
 	uiManager.setElementActive(campingHoursTextBoxElementInstID, isCampingHoursTextVisible);
 
 	if (!isModernInterface)
@@ -824,7 +827,7 @@ void GameWorldUI::update(double dt)
 		const PlayerStatusGradientType statusGradientType = GameWorldUiModel::getCurrentPlayerStatusGradientType(player);
 		const TextureAsset statusGradientTextureAsset = GameWorldUiView::getStatusGradientTextureAsset(statusGradientType);
 		const UiTextureID statusGradientTextureID = uiManager.getOrAddTexture(statusGradientTextureAsset, paletteTextureAsset, textureManager, renderer);
-		const UiElementInstanceID statusGradientElementInstID = uiManager.getElementByName(StatusGradientImageElementName);
+		const UiElementInstanceID statusGradientElementInstID = uiManager.getElementByName(ElementName_StatusGradientImage);
 		uiManager.setImageTexture(statusGradientElementInstID, statusGradientTextureID);
 
 		const InputManager &inputManager = game.inputManager;
@@ -857,7 +860,7 @@ void GameWorldUI::update(double dt)
 
 	// Player hurt.
 	const bool isPlayerHurtVisible = state.playerHurtRemainingSeconds > 0.0;
-	const UiElementInstanceID playerHurtImageElementInstID = uiManager.getElementByName(PlayerHurtImageElementName);
+	const UiElementInstanceID playerHurtImageElementInstID = uiManager.getElementByName(ElementName_PlayerHurtImage);
 	uiManager.setElementActive(playerHurtImageElementInstID, isPlayerHurtVisible);
 
 	if (isPlayerHurtVisible)
@@ -916,8 +919,8 @@ void GameWorldUI::setCompassVisible(bool visible)
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID compassSliderImageElementInstID = uiManager.getElementByName(CompassSliderImageElementName);
-	const UiElementInstanceID compassFrameImageElementInstID = uiManager.getElementByName(CompassFrameImageElementName);
+	const UiElementInstanceID compassSliderImageElementInstID = uiManager.getElementByName(ElementName_CompassSliderImage);
+	const UiElementInstanceID compassFrameImageElementInstID = uiManager.getElementByName(ElementName_CompassFrameImage);
 	uiManager.setElementActive(compassSliderImageElementInstID, visible);
 	uiManager.setElementActive(compassFrameImageElementInstID, visible);
 }
@@ -963,11 +966,11 @@ void GameWorldUI::onPauseChanged(bool paused)
 	game.shouldSimulateScene = !paused;
 
 	const bool isWeaponVisible = !paused && IsPlayerWeaponVisible(player);
-	const UiElementInstanceID weaponImageElementInstID = uiManager.getElementByName(WeaponImageElementName);
+	const UiElementInstanceID weaponImageElementInstID = uiManager.getElementByName(ElementName_WeaponImage);
 	uiManager.setElementActive(weaponImageElementInstID, isWeaponVisible);
 
 	const bool isSpellCastVisible = !paused && player.spellAnimInst.isValid();
-	const UiElementInstanceID spellCastImageElementInstID = uiManager.getElementByName(SpellCastImageElementName);
+	const UiElementInstanceID spellCastImageElementInstID = uiManager.getElementByName(ElementName_SpellCastImage);
 	uiManager.setElementActive(spellCastImageElementInstID, isSpellCastVisible);
 
 	const bool isCompassVisible = !paused && options.getMisc_ShowCompass() && !gameState.isCamping();
@@ -976,18 +979,18 @@ void GameWorldUI::onPauseChanged(bool paused)
 	GameWorldUI::updateDoorKeys();
 
 	const bool isModernModeReticleVisible = !paused && isModernInterface;
-	const UiElementInstanceID modernModeReticleImageElementInstID = uiManager.getElementByName(ModernModeReticleImageElementName);
+	const UiElementInstanceID modernModeReticleImageElementInstID = uiManager.getElementByName(ElementName_ModernModeReticleImage);
 	uiManager.setElementActive(modernModeReticleImageElementInstID, isModernModeReticleVisible);
 
 	if (paused)
 	{
-		const UiElementInstanceID triggerTextBoxElementInstID = uiManager.getElementByName(TriggerTextBoxElementName);
+		const UiElementInstanceID triggerTextBoxElementInstID = uiManager.getElementByName(ElementName_TriggerTextBox);
 		uiManager.setElementActive(triggerTextBoxElementInstID, false);
 
-		const UiElementInstanceID actionTextBoxElementInstID = uiManager.getElementByName(ActionTextBoxElementName);
+		const UiElementInstanceID actionTextBoxElementInstID = uiManager.getElementByName(ElementName_ActionTextBox);
 		uiManager.setElementActive(actionTextBoxElementInstID, false);
 
-		const UiElementInstanceID effectTextBoxElementInstID = uiManager.getElementByName(EffectTextBoxElementName);
+		const UiElementInstanceID effectTextBoxElementInstID = uiManager.getElementByName(ElementName_EffectTextBox);
 		uiManager.setElementActive(effectTextBoxElementInstID, false);
 
 		game.setCursorOverride(std::nullopt);
@@ -1283,7 +1286,7 @@ void GameWorldUI::showCampModal()
 	campModalMessageBoxInitInfo.titleMinWidth = 156;
 	campModalMessageBoxInitInfo.titleMinHeight = 24;
 	campModalMessageBoxInitInfo.titleLineSpacing = 1;
-	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalManualHoursText(exeData), campModalManualHoursButtonCallback);	
+	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalManualHoursText(exeData), campModalManualHoursButtonCallback);
 	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalUntilHealedText(exeData), campModalUntilHealedButtonCallback);
 	campModalMessageBoxInitInfo.buttonFontName = ArenaFontName::A;
 	campModalMessageBoxInitInfo.buttonTextColor = campModalTextColor;
@@ -1351,156 +1354,26 @@ void GameWorldUI::showCampManualHoursModal()
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
+	InputManager &inputManager = game.inputManager;
 	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.campManualHoursModalContextInstID, inputManager, renderer);
-	state.campManualHoursInputText.clear();
-
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
-	constexpr int imageTextureWidth = 231;
-	constexpr int imageTextureHeight = 30;
-	const UiTextureID imageTextureID = uiManager.getOrAddTexture(UiTexturePatternType::Dark, imageTextureWidth, imageTextureHeight, textureManager, renderer);
+	state.campManualHoursInputText.clear();
 
-	const int imageY = game.options.getGraphics_ModernInterface() ? ArenaRenderUtils::SCREEN_CENTER.y : ArenaRenderUtils::SCENE_VIEW_CENTER.y;
+	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldCampManualHoursModalImage");
+	const Int2 imagePosition = GameWorldUiView::getInterfaceCenter(game);
+	uiManager.setTransformPosition(imageElementInstID, imagePosition);
 
-	UiElementInitInfo imageElementInitInfo;
-	imageElementInitInfo.name = "GameWorldCampManualHoursModalImage";
-	imageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, imageY);
-	imageElementInitInfo.pivotType = UiPivotType::Middle;
-	const UiElementInstanceID imageElementInstID = uiManager.createImage(imageElementInitInfo, imageTextureID, state.campManualHoursModalContextInstID, renderer);
-	const Rect imageGlobalRect = uiManager.getTransformGlobalRect(imageElementInstID);
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldCampManualHoursModalTextBox");
+	const Int2 textBoxPosition = imagePosition;
+	uiManager.setTransformPosition(textBoxElementInstID, textBoxPosition);
+	uiManager.setTextBoxText(textBoxElementInstID, GameWorldUiModel::getCampManualHoursModalText(exeData).c_str());
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
 
-	UiElementInitInfo textBoxElementInitInfo;
-	textBoxElementInitInfo.name = "GameWorldCampManualHoursModalTextBox";
-	textBoxElementInitInfo.position = imageGlobalRect.getTopLeft() + Int2(13, 11);
-	textBoxElementInitInfo.pivotType = UiPivotType::TopLeft;
-	textBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo textBoxInitInfo;
-	textBoxInitInfo.text = GameWorldUiModel::getCampManualHoursModalText(exeData);
-	textBoxInitInfo.fontName = ArenaFontName::Arena;
-	textBoxInitInfo.defaultColor = Color(231, 215, 0);
-	const UiElementInstanceID textBoxElementInstID = uiManager.createTextBox(textBoxElementInitInfo, textBoxInitInfo, state.campManualHoursModalContextInstID, renderer);
-	const Rect textBoxGlobalRect = uiManager.getTransformGlobalRect(textBoxElementInstID);
-
-	UiElementInitInfo inputTextBoxElementInitInfo;
-	inputTextBoxElementInitInfo.name = "GameWorldCampManualHoursModalInputTextBox";
-	inputTextBoxElementInitInfo.position = textBoxGlobalRect.getTopRight();
-	inputTextBoxElementInitInfo.pivotType = UiPivotType::TopLeft;
-	inputTextBoxElementInitInfo.drawOrder = 2;
-
-	UiTextBoxInitInfo inputTextBoxInitInfo;
-	inputTextBoxInitInfo.worstCaseText = TextRenderUtils::makeWorstCaseText(3);
-	inputTextBoxInitInfo.fontName = ArenaFontName::Arena;
-	inputTextBoxInitInfo.defaultColor = textBoxInitInfo.defaultColor;
-	const UiElementInstanceID inputTextBoxElementInstID = uiManager.createTextBox(inputTextBoxElementInitInfo, inputTextBoxInitInfo, state.campManualHoursModalContextInstID, renderer);
-
-	UiElementInitInfo backButtonElementInitInfo;
-	backButtonElementInitInfo.name = "GameWorldCampManualHoursModalBackButton";
-	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-
-	auto backButtonCallback = [&state](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		game.uiManager.disableTopMostContext();
-		game.inputManager.setTextInputMode(false);
-		GameWorldUI::onPauseChanged(false);
-	};
-
-	UiButtonInitInfo backButtonInitInfo;
-	backButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
-	backButtonInitInfo.callback = backButtonCallback;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.campManualHoursModalContextInstID);
-
-	auto backInputActionCallback = [backButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			backButtonCallback(MouseButtonType::Right);
-		}
-	};
-
-	auto acceptInputActionCallback = [backButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			backButtonCallback(MouseButtonType::Right);
-
-			GameWorldUiState &state = GameWorldUI::state;
-			Game &game = *state.game;
-			const std::string &inputText = state.campManualHoursInputText;
-			if (inputText.empty())
-			{
-				return;
-			}
-
-			int hoursCount = 0;
-			try
-			{
-				size_t index = 0;
-				hoursCount = std::stoi(inputText, &index);
-				if (index != inputText.size())
-				{
-					return;
-				}
-			}
-			catch (std::exception)
-			{
-				return;
-			}
-
-			if (hoursCount > 0)
-			{
-				GameState &gameState = game.gameState;
-				gameState.setCampingManualHours(hoursCount);
-			}
-		}
-	};
-
-	auto textInputCallback = [inputTextBoxElementInstID](const std::string_view text)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-
-		std::string &inputText = state.campManualHoursInputText;
-		auto isCharAllowed = [](char c)
-		{
-			return (c >= '0') && (c <= '9'); // Numbers only
-		};
-
-		constexpr int maxCampHourDigits = 3;
-		if (TextEntry::append(inputText, text, isCharAllowed, maxCampHourDigits))
-		{
-			uiManager.setTextBoxText(inputTextBoxElementInstID, inputText.c_str());
-		}
-	};
-
-	auto textBackspaceCallback = [inputTextBoxElementInstID](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			GameWorldUiState &state = GameWorldUI::state;
-			Game &game = *state.game;
-			UiManager &uiManager = game.uiManager;
-
-			std::string &inputText = state.campManualHoursInputText;
-			if (TextEntry::backspace(inputText))
-			{
-				uiManager.setTextBoxText(inputTextBoxElementInstID, inputText.c_str());
-			}
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_CampManualHoursModalPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Accept, acceptInputActionCallback, ContextName_CampManualHoursModalPopUp, inputManager);
-	uiManager.addTextInputListener(textInputCallback, ContextName_CampManualHoursModalPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Backspace, textBackspaceCallback, ContextName_CampManualHoursModalPopUp, inputManager);
+	const UiElementInstanceID inputTextBoxElementInstID = uiManager.getElementByName(ElementName_CampManualHoursModalInputTextBox);
+	uiManager.setTransformPosition(inputTextBoxElementInstID, textBoxPosition + Int2(95, 0));
+	uiManager.setTextBoxText(inputTextBoxElementInstID, "");
 
 	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, true);
 
@@ -1575,7 +1448,7 @@ void GameWorldUI::addConversationMessageBoxInputActionListeners(const char *mapN
 		{
 			uiManager.addInputActionListener(InputActionName::MagesGuildSpellmaker, GameWorldUI::onMagesGuildSpellmakerInputAction, contextName, inputManager);
 		}
-		
+
 		uiManager.addInputActionListener(InputActionName::MagesGuildSteal, GameWorldUI::onMagesGuildStealInputAction, contextName, inputManager);
 		uiManager.addInputActionListener(InputActionName::MagesGuildExit, GameWorldUI::onMagesGuildExitInputAction, contextName, inputManager);
 	}
@@ -1615,7 +1488,7 @@ void GameWorldUI::addConversationMessageBoxInputActionListeners(const char *mapN
 			uiManager.addInputActionListener(InputActionName::TavernGetRoom, GameWorldUI::onTavernGetRoomInputAction, contextName, inputManager);
 			uiManager.addInputActionListener(InputActionName::TavernSneakIntoRoom, GameWorldUI::onTavernSneakIntoRoomInputAction, contextName, inputManager);
 		}
-		
+
 		uiManager.addInputActionListener(InputActionName::TavernRumors, GameWorldUI::onTavernRumorsInputAction, contextName, inputManager);
 		uiManager.addInputActionListener(InputActionName::TavernExit, GameWorldUI::onTavernExitInputAction, contextName, inputManager);
 	}
@@ -1653,7 +1526,7 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 	if (!isPaused)
 	{
 		state.dialogueStartPlayerEffectsState = player.effectsState;
-	}	
+	}
 
 	std::string messageBoxTitleText;
 	int messageBoxButtonCount = 0;
@@ -1764,7 +1637,7 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 			messageBoxButtonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
 			messageBoxButtonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
 		}
-		
+
 		inputActionMapName = InputActionMapName::MagesGuildBuy;
 		break;
 	case ConversationMessageBoxType::MagesGuildSteal:
@@ -1854,7 +1727,7 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 	{
 		messageBoxInitInfo.addButton(messageBoxButtonTexts[i], messageBoxButtonCallbacks[i]);
 	}
-	
+
 	messageBoxInitInfo.buttonFontName = ArenaFontName::A;
 	messageBoxInitInfo.buttonTextColor = Colors::Magenta; // Tab color should be present.
 	messageBoxInitInfo.buttonMinHeight = 24;
@@ -2321,7 +2194,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 	const Rect listBoxImageGlobalRect = uiManager.getTransformGlobalRect(listBoxImageElementInstID);
 
 	UiElementInitInfo listBoxElementInitInfo;
-	listBoxElementInitInfo.name = ConversationModalListBoxElementName;
+	listBoxElementInitInfo.name = ElementName_ConversationModalListBox;
 	listBoxElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxPositionOffset;
 	listBoxElementInitInfo.pivotType = UiPivotType::TopLeft;
 	listBoxElementInitInfo.drawOrder = 1;
@@ -2514,11 +2387,11 @@ void GameWorldUI::setShopkeeperPlayerGoldVisible(bool visible)
 	UiManager &uiManager = game.uiManager;
 	Renderer &renderer = game.renderer;
 
-	UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(PlayerGoldTextBoxElementName);
+	UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_PlayerGoldTextBox);
 	if (textBoxElementInstID < 0)
 	{
 		UiElementInitInfo textBoxElementInitInfo;
-		textBoxElementInitInfo.name = PlayerGoldTextBoxElementName;
+		textBoxElementInitInfo.name = ElementName_PlayerGoldTextBox;
 		textBoxElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, 160);
 		textBoxElementInitInfo.pivotType = UiPivotType::Middle;
 		textBoxElementInitInfo.drawOrder = 1;
@@ -2815,7 +2688,7 @@ UiButtonCallback GameWorldUI::makeTavernRoomPurchaseCallback(int roomType, int g
 		{
 			text = String::format("%s is too expensive.", roomTypeName.c_str());
 		}
-		
+
 		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
 	};
 }
@@ -2919,7 +2792,7 @@ void GameWorldUI::setTriggerText(const char *str)
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(TriggerTextBoxElementName);
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_TriggerTextBox);
 	uiManager.setTextBoxText(textBoxElementInstID, str);
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
@@ -2931,7 +2804,7 @@ void GameWorldUI::setActionText(const char *str)
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ActionTextBoxElementName);
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_ActionTextBox);
 	uiManager.setTextBoxText(textBoxElementInstID, str);
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
@@ -2943,7 +2816,7 @@ void GameWorldUI::setEffectText(const char *str)
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(EffectTextBoxElementName);
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_EffectTextBox);
 	uiManager.setTextBoxText(textBoxElementInstID, str);
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
@@ -2955,7 +2828,7 @@ void GameWorldUI::setCampingHoursText(const char *str)
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(CampingHoursTextBoxElementName);
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_CampingHoursTextBox);
 	uiManager.setTextBoxText(textBoxElementInstID, str);
 }
 
@@ -3088,8 +2961,8 @@ void GameWorldUI::onWindowResized(int width, int height)
 	UiManager &uiManager = game.uiManager;
 	const Window &window = game.window;
 	state.playerHurtTextureID = GameWorldUiView::allocPlayerHurtTexture(window.getSceneViewAspectRatio(), window.fullGameWindow, renderer);
-	
-	const UiElementInstanceID playerHurtImageElementInstID = uiManager.getElementByName(PlayerHurtImageElementName);
+
+	const UiElementInstanceID playerHurtImageElementInstID = uiManager.getElementByName(ElementName_PlayerHurtImage);
 	uiManager.setTransformSize(playerHurtImageElementInstID, window.getSceneViewDimensions());
 	uiManager.setImageTexture(playerHurtImageElementInstID, state.playerHurtTextureID);
 }
@@ -3382,7 +3255,7 @@ void GameWorldUI::onCloseConversationButtonSelected(MouseButtonType mouseButtonT
 	UiManager &uiManager = game.uiManager;
 	DialogueManager &dialogueManager = game.dialogueManager;
 	state.dialogueWhereIsDetailEntries.clear();
-	
+
 	// Have to check here since the real-time effects check doesn't handle coming out of UI.
 	const Player &player = game.player;
 	const bool isBecomingDrunk = player.effectsState.isDrunk() && !state.dialogueStartPlayerEffectsState.isDrunk();
@@ -3817,7 +3690,7 @@ void GameWorldUI::onNpcTavernSneakIntoARoomButtonSelected(MouseButtonType mouseB
 	const Player &player = game.player;
 	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
 	const bool isSneakingSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
-	
+
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
 	std::string text;
@@ -4425,5 +4298,96 @@ void GameWorldUI::onTempleExitInputAction(const InputActionCallbackValues &value
 	if (values.performed)
 	{
 		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	game.uiManager.disableTopMostContext();
+	game.inputManager.setTextInputMode(false);
+	GameWorldUI::onPauseChanged(false);
+}
+
+void GameWorldUI::onCampManualHoursModalAcceptInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType::Right);
+
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		const std::string &inputText = state.campManualHoursInputText;
+		if (inputText.empty())
+		{
+			return;
+		}
+
+		int hoursCount = 0;
+		try
+		{
+			size_t index = 0;
+			hoursCount = std::stoi(inputText, &index);
+			if (index != inputText.size())
+			{
+				return;
+			}
+		}
+		catch (std::exception)
+		{
+			return;
+		}
+
+		if (hoursCount > 0)
+		{
+			GameState &gameState = game.gameState;
+			gameState.setCampingManualHours(hoursCount);
+		}
+	}
+}
+
+void GameWorldUI::onCampManualHoursModalBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType::Right);
+	}
+}
+
+void GameWorldUI::onCampManualHoursModalBackspaceInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+
+		std::string &inputText = state.campManualHoursInputText;
+		if (TextEntry::backspace(inputText))
+		{
+			const UiElementInstanceID inputTextBoxElementInstID = uiManager.getElementByName(ElementName_CampManualHoursModalInputTextBox);
+			uiManager.setTextBoxText(inputTextBoxElementInstID, inputText.c_str());
+		}
+	}
+}
+
+void GameWorldUI::onCampManualHoursModalTextInput(const std::string_view text)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+
+	std::string &inputText = state.campManualHoursInputText;
+	auto isCharAllowed = [](char c)
+	{
+		return (c >= '0') && (c <= '9'); // Numbers only
+	};
+
+	constexpr int maxCampHourDigits = 3;
+	if (TextEntry::append(inputText, text, isCharAllowed, maxCampHourDigits))
+	{
+		const UiElementInstanceID inputTextBoxElementInstID = uiManager.getElementByName(ElementName_CampManualHoursModalInputTextBox);
+		uiManager.setTextBoxText(inputTextBoxElementInstID, inputText.c_str());
 	}
 }

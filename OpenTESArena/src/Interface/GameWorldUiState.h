@@ -268,6 +268,12 @@ namespace GameWorldUI
 	void onTempleHealInputAction(const InputActionCallbackValues &values);
 	void onTempleExitInputAction(const InputActionCallbackValues &values);
 
+	void onCampManualHoursModalBackButtonSelected(MouseButtonType mouseButtonType);
+	void onCampManualHoursModalAcceptInputAction(const InputActionCallbackValues &values);
+	void onCampManualHoursModalBackInputAction(const InputActionCallbackValues &values);
+	void onCampManualHoursModalBackspaceInputAction(const InputActionCallbackValues &values);
+	void onCampManualHoursModalTextInput(const std::string_view text);
+
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
 		DECLARE_UI_FUNC(GameWorldUI, onCharacterSheetButtonSelected),
@@ -311,7 +317,9 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernRumorsWorkButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleBlessButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleCureButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected)
+		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
@@ -365,6 +373,10 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onTempleBlessInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleCureInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleHealInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction)
+		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalAcceptInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackspaceInputAction)
 	};
 }
