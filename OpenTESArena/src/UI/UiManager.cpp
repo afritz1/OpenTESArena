@@ -1592,6 +1592,19 @@ void UiManager::clearInputActionListeners(const char *contextName, InputManager 
 	context.inputActionListenerIDs.clear();
 }
 
+void UiManager::clearMouseScrollChangedListeners(const char *contextName, InputManager &inputManager)
+{
+	const UiContextInstanceID contextInstID = this->getContextByName(contextName);
+	UiContext &context = this->contexts.get(contextInstID);
+
+	for (const InputListenerID id : context.mouseScrollChangedListenerIDs)
+	{
+		inputManager.removeListener(id);
+	}
+
+	context.mouseScrollChangedListenerIDs.clear();
+}
+
 UiContextInstanceID UiManager::createContext(const UiContextInitInfo &initInfo)
 {
 	if (initInfo.name.empty())

@@ -183,6 +183,7 @@ public:
 	void addTextInputListener(const TextInputCallback &callback, const char *contextName, InputManager &inputManager);
 
 	void clearInputActionListeners(const char *contextName, InputManager &inputManager);
+	void clearMouseScrollChangedListeners(const char *contextName, InputManager &inputManager);
 
 	UiContextInstanceID createContext(const UiContextInitInfo &initInfo);
 	UiContextInstanceID createContext(const UiContextDefinition &contextDef, InputManager &inputManager, TextureManager &textureManager, Renderer &renderer);

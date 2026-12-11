@@ -105,6 +105,8 @@ struct GameWorldUiState
 
 	double playerHurtRemainingSeconds;
 
+	std::function<void()> lootPopUpCloseCallback;
+
 	std::string campManualHoursInputText; // Number of hours to manually rest.
 
 	std::vector<DialogueDirectionsDetailEntry> dialogueWhereIsDetailEntries; // After asking for all inns/temples/stores in "Where Is..." menu.
@@ -271,6 +273,12 @@ namespace GameWorldUI
 	void onTempleHealInputAction(const InputActionCallbackValues &values);
 	void onTempleExitInputAction(const InputActionCallbackValues &values);
 
+	void onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType);
+	void onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButtonType);
+	void onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType);
+	void onLootPopUpBackInputAction(const InputActionCallbackValues &values);
+	void onLootPopUpMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
+
 	void onCampModalManualHoursButtonSelected(MouseButtonType mouseButtonType);
 	void onCampModalUntilHealedButtonSelected(MouseButtonType mouseButtonType);
 	void onCampModalBackButtonSelected(MouseButtonType mouseButtonType);
@@ -328,6 +336,10 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleBlessButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleCureButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxUpButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxDownButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackButtonSelected),
 		
 		DECLARE_UI_FUNC(GameWorldUI, onCampModalManualHoursButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onCampModalUntilHealedButtonSelected),
@@ -388,6 +400,8 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onTempleCureInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleHealInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackInputAction),
 
 		DECLARE_UI_FUNC(GameWorldUI, onCampModalBackInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onCampModalManualHoursInputAction),

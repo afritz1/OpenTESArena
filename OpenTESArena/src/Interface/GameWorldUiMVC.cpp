@@ -795,49 +795,6 @@ double GameWorldUiView::getEffectTextSeconds(const std::string_view text)
 	return std::max(2.50, static_cast<double>(text.size()) * 0.050);
 }
 
-UiListBoxInitInfo GameWorldUiView::getLootListBoxProperties()
-{
-	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-
-	constexpr const char *fontName = ArenaFontName::Teeny;
-	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(fontName);
-	if (fontDefID < 0)
-	{
-		DebugCrashFormat("Couldn't get loot list box font \"%s\".", fontName);
-	}
-
-	constexpr int maxDisplayedItemCount = 7;
-	std::string dummyText;
-	for (int i = 0; i < maxDisplayedItemCount; i++)
-	{
-		if (i > 0)
-		{
-			dummyText += '\n';
-		}
-
-		std::string dummyLine(24, TextRenderUtils::LARGEST_CHAR); // Arbitrary worst-case line size.
-		dummyText += dummyLine;
-	}
-
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
-	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(dummyText, fontDef);
-
-	UiListBoxInitInfo listBoxInitInfo;
-	listBoxInitInfo.textureWidth = textureGenInfo.width;
-	listBoxInitInfo.textureHeight = textureGenInfo.height;
-	listBoxInitInfo.fontName = fontName;
-	listBoxInitInfo.defaultTextColor = InventoryUiView::ItemDefaultColor;
-	listBoxInitInfo.highlightedTextColor = InventoryUiView::ItemEquippedColor;
-	return listBoxInitInfo;
-}
-
-PaletteID GameWorldUiView::getCampModalTextBoxPaletteID(TextureManager &textureManager)
-{	
-	const PaletteID paletteID = textureManager.getPaletteID(ArenaPaletteName::Default.c_str());
-	DebugAssert(paletteID >= 0);
-	return paletteID;
-}
-
 Int2 GameWorldUiView::getTooltipPosition(Game &game)
 {
 	DebugAssert(!game.options.getGraphics_ModernInterface());

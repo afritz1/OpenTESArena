@@ -65,6 +65,8 @@ namespace
 	constexpr char ElementName_EffectTextBox[] = "GameWorldEffectTextBox";
 	constexpr char ElementName_CampingHoursTextBox[] = "GameWorldCampingHoursTextBox";
 
+	constexpr char ElementName_LootPopUpListBox[] = "GameWorldLootPopUpListBox";
+
 	constexpr char ElementName_ConversationListModalListBox[] = "GameWorldConversationListModalListBox";
 	constexpr char ElementName_PlayerGoldTextBox[] = "GameWorldConversationModalPlayerGoldTextBox";
 
@@ -339,6 +341,7 @@ void GameWorldUiState::init(Game &game)
 	this->currentSpellPoints = player.currentSpellPoints;
 	this->maxSpellPoints = player.maxSpellPoints;
 	this->interactionType = GameWorldInteractionType::Default;
+	this->lootPopUpCloseCallback = []() { };
 	this->dialogueStartPlayerEffectsState.clear();
 }
 
@@ -639,6 +642,7 @@ void GameWorldUI::destroy()
 	state.currentSpellPoints = 0.0;
 	state.maxSpellPoints = 0.0;
 	state.playerHurtRemainingSeconds = 0.0;
+	state.lootPopUpCloseCallback = []() { };
 	state.dialogueWhereIsDetailEntries.clear();
 
 	dialogueManager.endDialogue();
@@ -1106,86 +1110,14 @@ void GameWorldUI::showLootPopUp(ItemInventory &itemInventory, const GameWorldPop
 	Game &game = *state.game;
 	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.lootPopUpContextInstID, inputManager, renderer);
 
-	UiElementInitInfo lootPopUpImageElementInitInfo;
-	lootPopUpImageElementInitInfo.name = "GameWorldLootPopUpImage";
-	lootPopUpImageElementInitInfo.position = Int2(56, 10);
+	state.lootPopUpCloseCallback = callback;
 
-	const TextureAsset lootPopUpTextureAsset = GameWorldUiView::getContainerInventoryTextureAsset();
-	const TextureAsset lootPopUpPaletteTextureAsset = GameWorldUiView::getPaletteTextureAsset();
-	const UiTextureID lootPopUpTextureID = uiManager.getOrAddTexture(lootPopUpTextureAsset, lootPopUpPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(lootPopUpImageElementInitInfo, lootPopUpTextureID, state.lootPopUpContextInstID, renderer);
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+	uiManager.clearListBox(listBoxElementInstID);
 
-	UiElementInitInfo lootPopUpListBoxElementInitInfo;
-	lootPopUpListBoxElementInitInfo.name = "GameWorldLootPopUpListBox";
-	lootPopUpListBoxElementInitInfo.position = Int2(85, 34);
-	lootPopUpListBoxElementInitInfo.drawOrder = 1;
-
-	const UiListBoxInitInfo lootPopUpListBoxInitInfo = GameWorldUiView::getLootListBoxProperties();
-	const UiElementInstanceID listBoxElementInstID = uiManager.createListBox(lootPopUpListBoxElementInitInfo, lootPopUpListBoxInitInfo, state.lootPopUpContextInstID, renderer);
-
-	UiElementInitInfo lootPopUpListBoxUpButtonElementInitInfo;
-	lootPopUpListBoxUpButtonElementInitInfo.name = "GameWorldLootPopUpListBoxUpButton";
-	lootPopUpListBoxUpButtonElementInitInfo.position = Int2(65, 19);
-	lootPopUpListBoxUpButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	lootPopUpListBoxUpButtonElementInitInfo.size = Int2(9, 9);
-
-	UiButtonInitInfo lootPopUpListBoxUpButtonInitInfo;
-	lootPopUpListBoxUpButtonInitInfo.callback = [&uiManager, listBoxElementInstID](MouseButtonType) { uiManager.scrollListBoxUp(listBoxElementInstID); };
-	uiManager.createButton(lootPopUpListBoxUpButtonElementInitInfo, lootPopUpListBoxUpButtonInitInfo, state.lootPopUpContextInstID);
-
-	UiElementInitInfo lootPopUpListBoxDownButtonElementInitInfo;
-	lootPopUpListBoxDownButtonElementInitInfo.name = "GameWorldLootPopUpListBoxDownButton";
-	lootPopUpListBoxDownButtonElementInitInfo.position = Int2(65, 92);
-	lootPopUpListBoxDownButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	lootPopUpListBoxDownButtonElementInitInfo.size = Int2(9, 9);
-
-	UiButtonInitInfo lootPopUpListBoxDownButtonInitInfo;
-	lootPopUpListBoxDownButtonInitInfo.callback = [&uiManager, listBoxElementInstID](MouseButtonType) { uiManager.scrollListBoxDown(listBoxElementInstID); };
-	uiManager.createButton(lootPopUpListBoxDownButtonElementInitInfo, lootPopUpListBoxDownButtonInitInfo, state.lootPopUpContextInstID);
-
-	UiElementInitInfo lootPopUpBackButtonElementInitInfo;
-	lootPopUpBackButtonElementInitInfo.name = "GameWorldLootPopUpBackButton";
-	lootPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	lootPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-
-	auto lootPopUpBackButtonCallback = [&state, callback](MouseButtonType)
-	{
-		callback();
-		GameWorldUI::onPauseChanged(false);
-	};
-
-	UiButtonInitInfo lootPopUpBackButtonInitInfo;
-	lootPopUpBackButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
-	lootPopUpBackButtonInitInfo.callback = lootPopUpBackButtonCallback;
-	uiManager.createButton(lootPopUpBackButtonElementInitInfo, lootPopUpBackButtonInitInfo, state.lootPopUpContextInstID);
-
-	auto lootPopUpBackInputActionCallback = [lootPopUpBackButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			lootPopUpBackButtonCallback(MouseButtonType::Right);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, lootPopUpBackInputActionCallback, ContextName_LootPopUp, inputManager);
-
-	auto lootPopUpMouseWheelScrollChangedCallback = [&uiManager, listBoxElementInstID](Game &game, MouseWheelScrollType type, Int2 position)
-	{
-		if (type == MouseWheelScrollType::Down)
-		{
-			uiManager.scrollListBoxDown(listBoxElementInstID);
-		}
-		else if (type == MouseWheelScrollType::Up)
-		{
-			uiManager.scrollListBoxUp(listBoxElementInstID);
-		}
-	};
-
-	uiManager.addMouseScrollChangedListener(lootPopUpMouseWheelScrollChangedCallback, ContextName_LootPopUp, inputManager);
+	uiManager.clearMouseScrollChangedListeners(ContextName_LootPopUp, inputManager);
+	uiManager.addMouseScrollChangedListener(GameWorldUI::onLootPopUpMouseWheelScrollChanged, ContextName_LootPopUp, inputManager);
 
 	for (int i = 0; i < itemInventory.getTotalSlotCount(); i++)
 	{
@@ -1200,7 +1132,7 @@ void GameWorldUI::showLootPopUp(ItemInventory &itemInventory, const GameWorldPop
 		std::string itemDisplayName = GetLootItemDisplayNameWithQty(itemDef, itemInst.stackAmount);
 		const int lootInventorySlotIndex = i;
 
-		auto listBoxItemCallback = [&game, &itemInventory, &uiManager, &itemLibrary, listBoxElementInstID, lootPopUpBackButtonCallback, lootInventorySlotIndex](MouseButtonType)
+		auto listBoxItemCallback = [&game, &itemInventory, &uiManager, &itemLibrary, listBoxElementInstID, lootInventorySlotIndex](MouseButtonType)
 		{
 			ItemInstance &selectedItemInst = itemInventory.getSlot(lootInventorySlotIndex);
 			const ItemDefinitionID selectedItemDefID = selectedItemInst.defID;
@@ -1222,7 +1154,7 @@ void GameWorldUI::showLootPopUp(ItemInventory &itemInventory, const GameWorldPop
 
 			if (itemInventory.getOccupiedSlotCount() == 0)
 			{
-				lootPopUpBackButtonCallback(MouseButtonType::Right);
+				GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType::Right);
 			}
 
 			// The list box item index is the # of remaining filled slots in the loot inventory up to this slot index.
@@ -1632,7 +1564,7 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 		uiManager.setMessageBoxButtonText(messageBoxElementInstID, i, messageBoxButtonTexts[i].c_str());
 		uiManager.setMessageBoxButtonCallback(messageBoxElementInstID, i, messageBoxButtonCallbacks[i]);
 	}
-	 
+
 	uiManager.addInputActionListener(InputActionName::Back, GameWorldUI::onCloseConversationInputAction, ContextName_ConversationTopicsModalPopUp, inputManager);
 
 	GameWorldUI::setShopkeeperPlayerGoldVisible(false);
@@ -4188,6 +4120,55 @@ void GameWorldUI::onTempleExitInputAction(const InputActionCallbackValues &value
 	if (values.performed)
 	{
 		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldUI::onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+	uiManager.scrollListBoxUp(listBoxElementInstID);
+}
+
+void GameWorldUI::onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+	uiManager.scrollListBoxDown(listBoxElementInstID);
+}
+
+void GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	state.lootPopUpCloseCallback();
+	state.lootPopUpCloseCallback = []() { };
+	GameWorldUI::onPauseChanged(false);
+}
+
+void GameWorldUI::onLootPopUpBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType::Right);
+	}
+}
+
+void GameWorldUI::onLootPopUpMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
+{
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+
+	if (type == MouseWheelScrollType::Down)
+	{
+		uiManager.scrollListBoxDown(listBoxElementInstID);
+	}
+	else if (type == MouseWheelScrollType::Up)
+	{
+		uiManager.scrollListBoxUp(listBoxElementInstID);
 	}
 }
 
