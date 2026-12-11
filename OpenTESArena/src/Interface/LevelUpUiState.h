@@ -40,7 +40,6 @@ namespace LevelUpUI
 	void onEnduranceButtonSelected(MouseButtonType mouseButtonType);
 	void onPersonalityButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckButtonSelected(MouseButtonType mouseButtonType);
-
 	void onStrengthUpButtonSelected(MouseButtonType mouseButtonType);
 	void onStrengthDownButtonSelected(MouseButtonType mouseButtonType);
 	void onIntelligenceUpButtonSelected(MouseButtonType mouseButtonType);
@@ -57,7 +56,6 @@ namespace LevelUpUI
 	void onPersonalityDownButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckUpButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckDownButtonSelected(MouseButtonType mouseButtonType);
-
 	void onDoneButtonSelected(MouseButtonType mouseButtonType);
 
 	void onBackInputAction(const InputActionCallbackValues &values);
@@ -92,12 +90,16 @@ namespace LevelUpUI
 		DECLARE_UI_FUNC(LevelUpUI, onPersonalityDownButtonSelected),
 		DECLARE_UI_FUNC(LevelUpUI, onLuckUpButtonSelected),
 		DECLARE_UI_FUNC(LevelUpUI, onLuckDownButtonSelected),
-		DECLARE_UI_FUNC(LevelUpUI, onDoneButtonSelected)
+		DECLARE_UI_FUNC(LevelUpUI, onDoneButtonSelected),
+		
+		DECLARE_UI_FUNC(LevelUpUI, onRemainingPointsPopUpBackButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
 		DECLARE_UI_FUNC(LevelUpUI, onBackInputAction),
-		DECLARE_UI_FUNC(LevelUpUI, onCharacterSheetInputAction)
+		DECLARE_UI_FUNC(LevelUpUI, onCharacterSheetInputAction),
+		
+		DECLARE_UI_FUNC(LevelUpUI, onRemainingPointsPopUpBackInputAction)
 	};
 }

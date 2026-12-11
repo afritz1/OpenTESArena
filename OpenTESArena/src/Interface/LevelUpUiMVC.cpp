@@ -29,13 +29,3 @@ std::string LevelUpUiModel::getBonusPointsRemainingText(Game &game)
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	return exeData.charCreation.chooseAttributesBonusPointsRemaining;
 }
-
-int LevelUpUiView::getRemainingPointsTextBoxTextureWidth(int textWidth)
-{
-	return textWidth + 12;
-}
-
-int LevelUpUiView::getRemainingPointsTextBoxTextureHeight(int textHeight)
-{
-	return textHeight + 12;
-}
