@@ -129,6 +129,7 @@ public:
 	UiElementInstanceID createTextBox(const UiElementInitInfo &initInfo, const UiTextBoxInitInfo &textBoxInitInfo, UiContextInstanceID contextInstID, Renderer &renderer);
 	std::string getTextBoxText(UiElementInstanceID elementInstID) const;
 	void setTextBoxText(UiElementInstanceID elementInstID, const char *str);
+	void setTextBoxFont(UiElementInstanceID elementInstID, const char *fontName);
 	void setTextBoxColor(UiElementInstanceID elementInstID, Color color);
 	Int2 getTextBoxMinimumDimensions(UiElementInstanceID elementInstID) const;
 	void resizeTextBox(UiElementInstanceID elementInstID, int newWidth, int newHeight, Renderer &renderer);

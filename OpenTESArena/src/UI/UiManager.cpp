@@ -806,6 +806,16 @@ void UiManager::setTextBoxText(UiElementInstanceID elementInstID, const char *st
 	textBox.dirty = true;
 }
 
+void UiManager::setTextBoxFont(UiElementInstanceID elementInstID, const char *fontName)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::TextBox);
+	UiTextBox &textBox = this->textBoxes.get(element.textBoxInstID);
+	textBox.fontDefID = FontLibrary::getInstance().getDefinitionID(fontName);
+	textBox.dirty = true;
+}
+
 void UiManager::setTextBoxColor(UiElementInstanceID elementInstID, Color color)
 {
 	UiElement &element = this->elements.get(elementInstID);

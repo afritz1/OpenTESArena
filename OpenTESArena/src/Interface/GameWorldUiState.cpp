@@ -2103,53 +2103,20 @@ void GameWorldUI::showShopkeeperBackground(const char *titleText)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
 	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.shopkeeperBgContextInstID, inputManager, renderer);
 
 	const bool shouldUseSmallerFont = std::strlen(titleText) >= 32;
-	std::string fontName = ArenaFontName::C;
+	const char *fontName = ArenaFontName::C;
 	if (shouldUseSmallerFont)
 	{
 		fontName = ArenaFontName::Arena;
 	}
 
-	UiElementInitInfo titleTextBoxElementInitInfo;
-	titleTextBoxElementInitInfo.name = "GameWorldShopkeeperBackgroundTitleTextBox";
-	titleTextBoxElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, 10);
-	titleTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	titleTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo titleTextBoxInitInfo;
-	titleTextBoxInitInfo.text = titleText;
-	titleTextBoxInitInfo.fontName = fontName;
-	titleTextBoxInitInfo.defaultColor = Color(12, 12, 24);
-	titleTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	const UiElementInstanceID titleTextBoxElementInstID = uiManager.createTextBox(titleTextBoxElementInitInfo, titleTextBoxInitInfo, state.shopkeeperBgContextInstID, renderer);
-	const Rect titleTextBoxGlobalRect = uiManager.getTransformGlobalRect(titleTextBoxElementInstID);
-
-	const int titleImageTextureWidth = titleTextBoxGlobalRect.width + 24;
-	constexpr int titleImageTextureHeight = 20;
-	const UiTextureID titleImageTextureID = uiManager.getOrAddTexture(UiTexturePatternType::ShopkeeperTitle, titleImageTextureWidth, titleImageTextureHeight, textureManager, renderer);
-
-	UiElementInitInfo titleImageElementInitInfo;
-	titleImageElementInitInfo.name = "GameWorldShopkeeperBackgroundTitleImage";
-	titleImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, 0);
-	titleImageElementInitInfo.pivotType = UiPivotType::Top;
-	titleImageElementInitInfo.drawOrder = 0;
-	uiManager.createImage(titleImageElementInitInfo, titleImageTextureID, state.shopkeeperBgContextInstID, renderer);
-
-	const TextureAsset barterBgTextureAsset(ArenaTextureName::BarterBackground);
-	const TextureAsset barterBgPaletteTextureAsset = GameWorldUiView::getPaletteTextureAsset();
-	const UiTextureID barterBgImageTextureID = uiManager.getOrAddTexture(barterBgTextureAsset, barterBgPaletteTextureAsset, textureManager, renderer);
-
-	UiElementInitInfo barterBgImageElementInitInfo;
-	barterBgImageElementInitInfo.name = "GameWorldShopkeeperBackgroundBarterImage";
-	barterBgImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, ArenaRenderUtils::SCREEN_HEIGHT);
-	barterBgImageElementInitInfo.pivotType = UiPivotType::Bottom;
-	uiManager.createImage(barterBgImageElementInitInfo, barterBgImageTextureID, state.shopkeeperBgContextInstID, renderer);
+	const UiElementInstanceID titleTextBoxElementInstID = uiManager.getElementByName("GameWorldShopkeeperBackgroundTitleTextBox");
+	uiManager.setTextBoxText(titleTextBoxElementInstID, titleText);
+	uiManager.setTextBoxFont(titleTextBoxElementInstID, fontName);
+	uiManager.shrinkTextBoxToFit(titleTextBoxElementInstID, renderer);
 
 	uiManager.setContextEnabled(state.shopkeeperBgContextInstID, true);
 }
