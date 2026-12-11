@@ -1422,7 +1422,9 @@ UiElementDefinition::UiElementDefinition()
 void UiElementDefinition::clear()
 {
 	this->name.clear();
+	this->position = Int2::Zero;
 	this->sizeType = UiTransformSizeType::Content;
+	this->size = Int2::Zero;
 	this->pivotType = UiPivotType::TopLeft;
 	this->clipRect = Rect();
 	this->drawOrder = 0;
