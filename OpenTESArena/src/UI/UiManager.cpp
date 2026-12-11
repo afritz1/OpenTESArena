@@ -826,6 +826,16 @@ void UiManager::setTextBoxColor(UiElementInstanceID elementInstID, Color color)
 	textBox.dirty = true;
 }
 
+void UiManager::setTextBoxAlignment(UiElementInstanceID elementInstID, TextAlignment alignment)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::TextBox);
+	UiTextBox &textBox = this->textBoxes.get(element.textBoxInstID);
+	textBox.alignment = alignment;
+	textBox.dirty = true;
+}
+
 Int2 UiManager::getTextBoxMinimumDimensions(UiElementInstanceID elementInstID) const
 {
 	const UiElement &element = this->elements.get(elementInstID);

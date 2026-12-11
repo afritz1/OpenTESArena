@@ -105,7 +105,8 @@ struct GameWorldUiState
 
 	double playerHurtRemainingSeconds;
 
-	std::function<void()> lootPopUpCloseCallback;
+	GameWorldPopUpClosedCallback textPopUpClosedCallback;
+	std::function<void()> lootPopUpClosedCallback;
 
 	std::string campManualHoursInputText; // Number of hours to manually rest.
 
@@ -273,6 +274,9 @@ namespace GameWorldUI
 	void onTempleHealInputAction(const InputActionCallbackValues &values);
 	void onTempleExitInputAction(const InputActionCallbackValues &values);
 
+	void onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType);
+	void onTextPopUpBackInputAction(const InputActionCallbackValues &values);
+
 	void onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType);
 	void onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButtonType);
 	void onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType);
@@ -337,6 +341,8 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleCureButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected),
 		
+		DECLARE_UI_FUNC(GameWorldUI, onTextPopUpBackButtonSelected),
+		
 		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxUpButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxDownButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackButtonSelected),
@@ -400,6 +406,8 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onTempleCureInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleHealInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onTextPopUpBackInputAction),
 		
 		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackInputAction),
 

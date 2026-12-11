@@ -341,7 +341,8 @@ void GameWorldUiState::init(Game &game)
 	this->currentSpellPoints = player.currentSpellPoints;
 	this->maxSpellPoints = player.maxSpellPoints;
 	this->interactionType = GameWorldInteractionType::Default;
-	this->lootPopUpCloseCallback = []() { };
+	this->textPopUpClosedCallback = []() { };
+	this->lootPopUpClosedCallback = []() { };
 	this->dialogueStartPlayerEffectsState.clear();
 }
 
@@ -642,7 +643,8 @@ void GameWorldUI::destroy()
 	state.currentSpellPoints = 0.0;
 	state.maxSpellPoints = 0.0;
 	state.playerHurtRemainingSeconds = 0.0;
-	state.lootPopUpCloseCallback = []() { };
+	state.textPopUpClosedCallback = []() { };
+	state.lootPopUpClosedCallback = []() { };
 	state.dialogueWhereIsDetailEntries.clear();
 
 	dialogueManager.endDialogue();
@@ -1022,71 +1024,28 @@ void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, Te
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
+	UiManager &uiManager = game.uiManager;	
 	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.textPopUpContextInstID, inputManager, renderer);
+
+	state.textPopUpClosedCallback = callback;
 
 	Int2 center = GameWorldUiView::getStatusPopUpTextCenterPoint(game);
-
 	const bool isInDialogue = game.dialogueManager.entityInstID >= 0;
 	if (isInDialogue)
 	{
 		center = ArenaRenderUtils::SCREEN_CENTER;
 	}
 
-	UiElementInitInfo textPopUpTextBoxElementInitInfo;
-	textPopUpTextBoxElementInitInfo.name = "GameWorldTextPopUpTextBox";
-	textPopUpTextBoxElementInitInfo.position = center;
-	textPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	textPopUpTextBoxElementInitInfo.drawOrder = 1;
+	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldTextPopUpImage");
+	uiManager.setTransformPosition(imageElementInstID, center);
+	
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldTextPopUpTextBox");
+	uiManager.setTransformPosition(textBoxElementInstID, center);
+	uiManager.setTextBoxText(textBoxElementInstID, str);
+	uiManager.setTextBoxFont(textBoxElementInstID, fontName.c_str());
+	uiManager.setTextBoxAlignment(textBoxElementInstID, alignment);
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
 
-	UiTextBoxInitInfo textPopUpTextBoxInitInfo;
-	textPopUpTextBoxInitInfo.text = str;
-	textPopUpTextBoxInitInfo.fontName = fontName;
-	textPopUpTextBoxInitInfo.defaultColor = GameWorldUiView::StatusPopUpTextColor;
-	textPopUpTextBoxInitInfo.alignment = alignment;
-	textPopUpTextBoxInitInfo.lineSpacing = GameWorldUiView::StatusPopUpTextLineSpacing;
-	const UiElementInstanceID textPopUpTextBoxElementInstID = uiManager.createTextBox(textPopUpTextBoxElementInitInfo, textPopUpTextBoxInitInfo, state.textPopUpContextInstID, renderer);
-	const Rect textPopUpTextBoxRect = uiManager.getTransformGlobalRect(textPopUpTextBoxElementInstID);
-
-	UiElementInitInfo textPopUpImageElementInitInfo;
-	textPopUpImageElementInitInfo.name = "GameWorldTextPopUpImage";
-	textPopUpImageElementInitInfo.position = center;
-	textPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	textPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int textPopUpImageTextureWidth = GameWorldUiView::getStatusPopUpTextureWidth(textPopUpTextBoxRect.width);
-	const int textPopUpImageTextureHeight = GameWorldUiView::getStatusPopUpTextureHeight(textPopUpTextBoxRect.height);
-	const UiTextureID textPopUpImageTextureID = uiManager.getOrAddTexture(GameWorldUiView::StatusPopUpTexturePatternType, textPopUpImageTextureWidth, textPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(textPopUpImageElementInitInfo, textPopUpImageTextureID, state.textPopUpContextInstID, renderer);
-
-	UiElementInitInfo textPopUpBackButtonElementInitInfo;
-	textPopUpBackButtonElementInitInfo.name = "GameWorldTextPopUpBackButton";
-	textPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	textPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	textPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	auto popUpButtonCallback = [callback](MouseButtonType)
-	{
-		callback();
-	};
-
-	UiButtonInitInfo textPopUpBackButtonInitInfo;
-	textPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	textPopUpBackButtonInitInfo.callback = popUpButtonCallback;
-	uiManager.createButton(textPopUpBackButtonElementInitInfo, textPopUpBackButtonInitInfo, state.textPopUpContextInstID);
-
-	auto inputActionCallback = [popUpButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			popUpButtonCallback(MouseButtonType::Left);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, inputActionCallback, ContextName_TextPopUp, inputManager);
 	uiManager.setContextEnabled(state.textPopUpContextInstID, true);
 
 	GameWorldUI::onPauseChanged(true);
@@ -1111,7 +1070,7 @@ void GameWorldUI::showLootPopUp(ItemInventory &itemInventory, const GameWorldPop
 	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
 
-	state.lootPopUpCloseCallback = callback;
+	state.lootPopUpClosedCallback = callback;
 
 	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
 	uiManager.clearListBox(listBoxElementInstID);
@@ -4090,6 +4049,21 @@ void GameWorldUI::onTempleExitInputAction(const InputActionCallbackValues &value
 	}
 }
 
+void GameWorldUI::onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	state.textPopUpClosedCallback();
+	state.textPopUpClosedCallback = []() { };
+}
+
+void GameWorldUI::onTextPopUpBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onTextPopUpBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
 void GameWorldUI::onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
@@ -4111,8 +4085,8 @@ void GameWorldUI::onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButt
 void GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
-	state.lootPopUpCloseCallback();
-	state.lootPopUpCloseCallback = []() { };
+	state.lootPopUpClosedCallback();
+	state.lootPopUpClosedCallback = []() { };
 	GameWorldUI::onPauseChanged(false);
 }
 

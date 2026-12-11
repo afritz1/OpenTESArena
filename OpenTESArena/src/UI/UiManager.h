@@ -131,6 +131,7 @@ public:
 	void setTextBoxText(UiElementInstanceID elementInstID, const char *str);
 	void setTextBoxFont(UiElementInstanceID elementInstID, const char *fontName);
 	void setTextBoxColor(UiElementInstanceID elementInstID, Color color);
+	void setTextBoxAlignment(UiElementInstanceID elementInstID, TextAlignment alignment);
 	Int2 getTextBoxMinimumDimensions(UiElementInstanceID elementInstID) const;
 	void resizeTextBox(UiElementInstanceID elementInstID, int newWidth, int newHeight, Renderer &renderer);
 	void shrinkTextBoxToFit(UiElementInstanceID elementInstID, Renderer &renderer);
