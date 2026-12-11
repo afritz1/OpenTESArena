@@ -242,10 +242,6 @@ namespace GameWorldUiView
 	double getActionTextSeconds(const std::string_view text);
 	double getEffectTextSeconds(const std::string_view text);
 
-	UiListBoxInitInfo getLootListBoxProperties();
-
-	PaletteID getCampModalTextBoxPaletteID(TextureManager &textureManager);
-
 	Int2 getTooltipPosition(Game &game);
 
 	Rect getCompassClipRect();

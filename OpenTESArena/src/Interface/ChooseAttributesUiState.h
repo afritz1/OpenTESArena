@@ -50,7 +50,6 @@ namespace ChooseAttributesUI
 	void onEnduranceButtonSelected(MouseButtonType mouseButtonType);
 	void onPersonalityButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckButtonSelected(MouseButtonType mouseButtonType);
-
 	void onStrengthUpButtonSelected(MouseButtonType mouseButtonType);
 	void onStrengthDownButtonSelected(MouseButtonType mouseButtonType);
 	void onIntelligenceUpButtonSelected(MouseButtonType mouseButtonType);
@@ -67,7 +66,6 @@ namespace ChooseAttributesUI
 	void onPersonalityDownButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckUpButtonSelected(MouseButtonType mouseButtonType);
 	void onLuckDownButtonSelected(MouseButtonType mouseButtonType);
-
 	void onPortraitButtonSelected(MouseButtonType mouseButtonType);
 	void onDoneButtonSelected(MouseButtonType mouseButtonType);
 
@@ -76,11 +74,11 @@ namespace ChooseAttributesUI
 	void onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType);
 	void onInitialPopUpBackInputAction(const InputActionCallbackValues &values);
 
-	void onSaveRerollSaveButtonSelected(MouseButtonType mouseButtonType);
-	void onSaveRerollSaveInputAction(const InputActionCallbackValues &values);
-	void onSaveRerollRerollButtonSelected(MouseButtonType mouseButtonType);
-	void onSaveRerollRerollInputAction(const InputActionCallbackValues &values);
-	void onSaveRerollBackInputAction(const InputActionCallbackValues &values);
+	void onSaveRerollPopUpSaveButtonSelected(MouseButtonType mouseButtonType);
+	void onSaveRerollPopUpSaveInputAction(const InputActionCallbackValues &values);
+	void onSaveRerollPopUpRerollButtonSelected(MouseButtonType mouseButtonType);
+	void onSaveRerollPopUpRerollInputAction(const InputActionCallbackValues &values);
+	void onSaveRerollPopUpBackInputAction(const InputActionCallbackValues &values);
 
 	void onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseButtonType);
 	void onRemainingPointsPopUpBackInputAction(const InputActionCallbackValues &values);
@@ -115,11 +113,30 @@ namespace ChooseAttributesUI
 		DECLARE_UI_FUNC(ChooseAttributesUI, onLuckUpButtonSelected),
 		DECLARE_UI_FUNC(ChooseAttributesUI, onLuckDownButtonSelected),
 		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitButtonSelected),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onDoneButtonSelected)
+		DECLARE_UI_FUNC(ChooseAttributesUI, onDoneButtonSelected),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpSaveButtonSelected),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpRerollButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackButtonSelected),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitPopUpBackButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ChooseAttributesUI, onBackInputAction)
+		DECLARE_UI_FUNC(ChooseAttributesUI, onBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackInputAction),
+
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpSaveInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpRerollInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitPopUpBackInputAction)
 	};
 }

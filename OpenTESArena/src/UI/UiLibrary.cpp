@@ -40,6 +40,7 @@ namespace
 {
 	const std::string ContextSectionName = "Context";
 	const std::string Keyword_ContextName = "ContextName";
+	const std::string Keyword_ContextDrawOrder = "DrawOrder";
 
 	const std::string Keyword_EntryType = "Type";
 	const std::string Keyword_EntryType_Image = "Image";
@@ -63,14 +64,13 @@ namespace
 	const std::string Keyword_ImagePalette = "Palette";
 	const std::string ValidImageKeys[] = { Keyword_ImageTexture, Keyword_ImagePalette };
 
-	const std::string Keyword_ImageSlicedTexture = Keyword_ImageTexture;
-	const std::string Keyword_ImageSlicedPalette = Keyword_ImagePalette;
+	const std::string Keyword_ImageSlicedPatternType = "PatternType";
 	const std::string Keyword_ImageSlicedContentElementName = "ContentElementName";
 	const std::string Keyword_ImageSlicedMinimumWidth = "MinimumWidth";
 	const std::string Keyword_ImageSlicedMinimumHeight = "MinimumHeight";
 	const std::string Keyword_ImageSlicedPaddingWidth = "PaddingWidth";
 	const std::string Keyword_ImageSlicedPaddingHeight = "PaddingHeight";
-	const std::string ValidImageSlicedKeys[] = { Keyword_ImageSlicedTexture, Keyword_ImageSlicedPalette, Keyword_ImageSlicedContentElementName, Keyword_ImageSlicedMinimumWidth, Keyword_ImageSlicedMinimumHeight, Keyword_ImageSlicedPaddingWidth, Keyword_ImageSlicedPaddingHeight };
+	const std::string ValidImageSlicedKeys[] = { Keyword_ImageSlicedPatternType, Keyword_ImageSlicedContentElementName, Keyword_ImageSlicedMinimumWidth, Keyword_ImageSlicedMinimumHeight, Keyword_ImageSlicedPaddingWidth, Keyword_ImageSlicedPaddingHeight };
 
 	const std::string Keyword_TextBoxWorstCaseText = "WorstCaseText";
 	const std::string Keyword_TextBoxText = "Text";
@@ -533,6 +533,32 @@ namespace
 		return resultText;
 	}
 
+	bool TryParseContextLine(const std::string &key, const std::string &value, UiContextDefinition *outContextDef)
+	{
+		if (key == Keyword_ContextName)
+		{
+			outContextDef->name = value;
+		}
+		else if (key == Keyword_ContextDrawOrder)
+		{
+			int drawOrder;
+			if (!TryParseInteger(value, &drawOrder))
+			{
+				DebugLogErrorFormat("Couldn't parse draw order value \"%s\".", value.c_str());
+				return false;
+			}
+
+			outContextDef->drawOrder = drawOrder;
+		}
+		else
+		{
+			DebugLogErrorFormat("Unrecognized context key \"%s\".", key.c_str());
+			return false;
+		}
+
+		return true;
+	}
+
 	bool TryParseElementLine(const std::string &key, const std::string &value, UiElementDefinition *outElementDef)
 	{
 		if (!IsKeyValidForElementEntry(key))
@@ -747,18 +773,16 @@ namespace
 			return false;
 		}
 
-		if (key == Keyword_ImageSlicedTexture)
+		if (key == Keyword_ImageSlicedPatternType)
 		{
-			outImageSlicedDef->texture = TextureAsset(value);
-
-			if (outImageSlicedDef->palette.filename.empty())
+			UiTexturePatternType patternType = static_cast<UiTexturePatternType>(-1);
+			if (!TryGetTexturePatternTypeMapping(value, &patternType))
 			{
-				outImageSlicedDef->palette = outImageSlicedDef->texture;
+				DebugLogErrorFormat("Couldn't parse pattern type value \"%s\".", value.c_str());
+				return false;
 			}
-		}
-		else if (key == Keyword_ImageSlicedPalette)
-		{
-			outImageSlicedDef->palette = TextureAsset(value);
+
+			outImageSlicedDef->patternType = patternType;
 		}
 		else if (key == Keyword_ImageSlicedContentElementName)
 		{
@@ -1398,7 +1422,9 @@ UiElementDefinition::UiElementDefinition()
 void UiElementDefinition::clear()
 {
 	this->name.clear();
+	this->position = Int2::Zero;
 	this->sizeType = UiTransformSizeType::Content;
+	this->size = Int2::Zero;
 	this->pivotType = UiPivotType::TopLeft;
 	this->clipRect = Rect();
 	this->drawOrder = 0;
@@ -1426,6 +1452,7 @@ void UiImageDefinition::clear()
 
 UiImageSlicedDefinition::UiImageSlicedDefinition()
 {
+	this->patternType = static_cast<UiTexturePatternType>(-1);
 	this->minimumWidth = 0;
 	this->minimumHeight = 0;
 	this->paddingWidth = 0;
@@ -1435,8 +1462,7 @@ UiImageSlicedDefinition::UiImageSlicedDefinition()
 void UiImageSlicedDefinition::clear()
 {
 	this->element.clear();
-	this->texture = TextureAsset();
-	this->palette = TextureAsset();
+	this->patternType = static_cast<UiTexturePatternType>(-1);
 	this->contentElementName.clear();
 	this->minimumWidth = 0;
 	this->minimumHeight = 0;
@@ -1555,6 +1581,7 @@ UiContextDefinition::UiContextDefinition()
 void UiContextDefinition::clear()
 {
 	this->name.clear();
+	this->drawOrder = 0;
 	this->imageDefs.clear();
 	this->imageSlicedDefs.clear();
 	this->textBoxDefs.clear();
@@ -1600,7 +1627,7 @@ bool UiLibrary::init(const char *folderPath)
 		for (int sectionIndex = 0; sectionIndex < keyValueFile.getSectionCount(); sectionIndex++)
 		{
 			const KeyValueFileSection &section = keyValueFile.getSection(sectionIndex);
-			const std::string &entryName = section.getName();
+			const std::string &sectionName = section.getName();
 
 			parseState.clear();
 
@@ -1610,24 +1637,21 @@ bool UiLibrary::init(const char *folderPath)
 				const std::string &key = pair.first;
 				const std::string &value = pair.second;
 
-				if (key == Keyword_ContextName)
+				if (sectionName == ContextSectionName)
 				{
-					if (entryName != ContextSectionName)
+					if (!TryParseContextLine(key, value, &contextDef))
 					{
-						DebugLogErrorFormat("Context names must only be under the \"%s\" entry.", ContextSectionName.c_str());
-						continue;
+						DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for context \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 					}
-
-					if (value.empty())
-					{
-						DebugLogErrorFormat("Couldn't get context name from entry \"%s\".", entryName.c_str());
-						continue;
-					}
-
-					contextDef.name = value;
 				}
 				else if (key == Keyword_EntryType)
 				{
+					if (parseState.entryType != UiParseEntryType::None)
+					{
+						DebugLogErrorFormat("Can't change parse entry type while parsing an element (key \"%s\" and value \"%s\" for entry \"%s\").", key.c_str(), value.c_str(), sectionName.c_str());
+						continue;
+					}
+
 					if (value == Keyword_EntryType_Image)
 					{
 						parseState.entryType = UiParseEntryType::Image;
@@ -1658,7 +1682,7 @@ bool UiLibrary::init(const char *folderPath)
 					}
 					else
 					{
-						DebugLogWarningFormat("Unrecognized type \"%s\" for entry \"%s\".", value.c_str(), entryName.c_str());
+						DebugLogWarningFormat("Unrecognized type \"%s\" for entry \"%s\".", value.c_str(), sectionName.c_str());
 					}
 				}
 				else
@@ -1666,48 +1690,48 @@ bool UiLibrary::init(const char *folderPath)
 					switch (parseState.entryType)
 					{
 					case UiParseEntryType::None:
-						DebugLogErrorFormat("No active parse entry type yet for entry \"%s\".", entryName.c_str());
+						DebugLogErrorFormat("No active parse entry type yet for entry \"%s\".", sectionName.c_str());
 						break;
 					case UiParseEntryType::Image:
 						if (!TryParseImageLine(key, value, &parseState.imageDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for image entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for image entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					case UiParseEntryType::ImageSliced:
 						if (!TryParseImageSlicedLine(key, value, &parseState.imageSlicedDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for image sliced entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for image sliced entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					case UiParseEntryType::TextBox:
 						if (!TryParseTextBoxLine(key, value, &parseState.textBoxDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for text box entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for text box entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					case UiParseEntryType::ListBox:
 						if (!TryParseListBoxLine(key, value, &parseState.listBoxDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for list box entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for list box entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					case UiParseEntryType::MessageBox:
 						if (!TryParseMessageBoxLine(key, value, &parseState.messageBoxDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for message box entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for message box entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					case UiParseEntryType::Button:
 						if (!TryParseButtonLine(key, value, &parseState.buttonDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for button entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for button entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					case UiParseEntryType::InputListener:
 						if (!TryParseInputListenerLine(key, value, &parseState.inputListenerDef))
 						{
-							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for input listener entry \"%s\".", key.c_str(), value.c_str(), entryName.c_str());
+							DebugLogErrorFormat("Couldn't parse \"%s\" and \"%s\" for input listener entry \"%s\".", key.c_str(), value.c_str(), sectionName.c_str());
 						}
 						break;
 					default:
@@ -1722,31 +1746,31 @@ bool UiLibrary::init(const char *folderPath)
 			case UiParseEntryType::None:
 				break;
 			case UiParseEntryType::Image:
-				parseState.imageDef.element.name = entryName;
+				parseState.imageDef.element.name = sectionName;
 				contextDef.imageDefs.emplace_back(parseState.imageDef);
 				break;
 			case UiParseEntryType::ImageSliced:
-				parseState.imageSlicedDef.element.name = entryName;
+				parseState.imageSlicedDef.element.name = sectionName;
 				contextDef.imageSlicedDefs.emplace_back(parseState.imageSlicedDef);
 				break;
 			case UiParseEntryType::TextBox:
-				parseState.textBoxDef.element.name = entryName;
+				parseState.textBoxDef.element.name = sectionName;
 				contextDef.textBoxDefs.emplace_back(parseState.textBoxDef);
 				break;
 			case UiParseEntryType::ListBox:
-				parseState.listBoxDef.element.name = entryName;
+				parseState.listBoxDef.element.name = sectionName;
 				contextDef.listBoxDefs.emplace_back(parseState.listBoxDef);
 				break;
 			case UiParseEntryType::MessageBox:
-				parseState.messageBoxDef.element.name = entryName;
+				parseState.messageBoxDef.element.name = sectionName;
 				contextDef.messageBoxDefs.emplace_back(parseState.messageBoxDef);
 				break;
 			case UiParseEntryType::Button:
-				parseState.buttonDef.element.name = entryName;
+				parseState.buttonDef.element.name = sectionName;
 				contextDef.buttonDefs.emplace_back(parseState.buttonDef);
 				break;
 			case UiParseEntryType::InputListener:
-				parseState.inputListenerDef.name = entryName;
+				parseState.inputListenerDef.name = sectionName;
 				contextDef.inputListenerDefs.emplace_back(parseState.inputListenerDef);
 				break;
 			default:

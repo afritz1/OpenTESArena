@@ -17,10 +17,10 @@
 
 namespace
 {
-	constexpr char ContextName_ItemDetail[] = "CharacterEquipmentItemDetail";
-	constexpr char ContextName_DropItemModal[] = "CharacterEquipmentDropItemModal";
+	constexpr char ContextName_ItemDetailPopUp[] = "CharacterEquipment_ItemDetailPopUp";
+	constexpr char ContextName_DropItemModalPopUp[] = "CharacterEquipment_DropItemModalPopUp";
 
-	constexpr char ElementName_InventoryListBox[] = "CharacterEquipmentInventoryListBox";	
+	constexpr char ElementName_InventoryListBox[] = "CharacterEquipmentInventoryListBox";
 	constexpr char ElementName_InventoryListBoxHighlight[] = "CharacterEquipmentInventoryListBoxHighlight";
 
 	UiListBoxItemCallback MakeInventoryListBoxItemCallback(Game &game, UiElementInstanceID listBoxElementInstID, int inventorySlotIndex)
@@ -176,7 +176,7 @@ namespace
 						{
 							return false;
 						}
-					});					
+					});
 					break;
 				default:
 					DebugNotImplementedMsg(std::to_string(static_cast<int>(itemType)));
@@ -220,7 +220,7 @@ namespace
 						const std::string accessoryArmorValueString = String::format(exeData.equipment.itemDetailArmorNoWeight.c_str(), accessoryArmorValue);
 						itemDetailText = String::format("%s\n%s", itemDisplayName.c_str(), accessoryArmorValueString.c_str());
 					}
-					
+
 					break;
 				}
 				case ItemType::Armor:
@@ -228,8 +228,8 @@ namespace
 					const ArmorItemDefinition &armorItemDef = itemDef.armor;
 					const double armorWeightKgs = armorItemDef.weight;
 					const int armorRating = armorItemDef.armorClass;
-					
-					std::string armorRatingAndWeightString;					
+
+					std::string armorRatingAndWeightString;
 					if (armorWeightKgs > 0.0)
 					{
 						const std::string armorRatingString = String::format(exeData.equipment.itemDetailArmor.c_str(), armorRating);
@@ -324,16 +324,12 @@ void CharacterEquipmentUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(CharacterEquipmentUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo itemDetailContextInitInfo;
-	itemDetailContextInitInfo.name = ContextName_ItemDetail;
-	itemDetailContextInitInfo.drawOrder = 1;
-	state.itemDetailContextInstID = uiManager.createContext(itemDetailContextInitInfo);
+	const UiContextDefinition &itemDetailContextDef = uiLibrary.getDefinition(ContextName_ItemDetailPopUp);
+	state.itemDetailContextInstID = uiManager.createContext(itemDetailContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.itemDetailContextInstID, false);
 
-	UiContextInitInfo dropItemModalContextInitInfo;
-	dropItemModalContextInitInfo.name = ContextName_DropItemModal;
-	dropItemModalContextInitInfo.drawOrder = 2;
-	state.dropItemModalContextInstID = uiManager.createContext(dropItemModalContextInitInfo);
+	const UiContextDefinition &dropItemModalContextDef = uiLibrary.getDefinition(ContextName_DropItemModalPopUp);
+	state.dropItemModalContextInstID = uiManager.createContext(dropItemModalContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, false);
 
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(CharacterEquipmentUI::ContextName, state.contextInstID, game);
@@ -408,6 +404,8 @@ void CharacterEquipmentUI::destroy()
 		state.dropItemModalContextInstID = -1;
 	}
 
+	state.dropItemCallback = std::function<void()>();
+
 	Player &player = game.player;
 	player.inventory.compact(); // Avoid keeping invalid slots around so newly-inserted items go at the back.
 
@@ -426,7 +424,7 @@ void CharacterEquipmentUI::update(double dt)
 
 	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_InventoryListBox);
 	const Rect listBoxRect = uiManager.getTransformGlobalRect(listBoxElementInstID);
-	const int listBoxHighlightedItemIndex = uiManager.getListBoxHighlightedItemIndex(listBoxElementInstID);	
+	const int listBoxHighlightedItemIndex = uiManager.getListBoxHighlightedItemIndex(listBoxElementInstID);
 	const Rect listBoxHighlightedItemGlobalRect = uiManager.getListBoxItemGlobalRect(listBoxElementInstID, listBoxHighlightedItemIndex);
 	isListBoxHighlightVisible &= (listBoxHighlightedItemGlobalRect.getTop() >= listBoxRect.getTop()) && (listBoxHighlightedItemGlobalRect.getBottom() <= listBoxRect.getBottom());
 
@@ -443,55 +441,13 @@ void CharacterEquipmentUI::showItemDetail(const char *text, Color textColor)
 {
 	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.itemDetailContextInstID, inputManager, renderer);
 
-	UiElementInitInfo textBoxElementInitInfo;
-	textBoxElementInitInfo.name = "CharacterEquipmentItemDetailTextBox";
-	textBoxElementInitInfo.position = CharacterEquipmentUiView::ItemDetailCenterPoint;
-	textBoxElementInitInfo.pivotType = CharacterEquipmentUiView::ItemDetailPivotType;
-	textBoxElementInitInfo.drawOrder = 0;
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("CharacterEquipmentItemDetailTextBox");
+	uiManager.setTextBoxText(textBoxElementInstID, text);
+	uiManager.setTextBoxColor(textBoxElementInstID, textColor);
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
-	UiTextBoxInitInfo textBoxInitInfo;
-	textBoxInitInfo.text = text;
-	textBoxInitInfo.fontName = CharacterEquipmentUiView::ItemDetailFontName;
-	textBoxInitInfo.defaultColor = textColor;
-	textBoxInitInfo.alignment = CharacterEquipmentUiView::ItemDetailTextAlignment;
-	textBoxInitInfo.lineSpacing = CharacterEquipmentUiView::ItemDetailLineSpacing;
-	const UiElementInstanceID textBoxElementInstID = uiManager.createTextBox(textBoxElementInitInfo, textBoxInitInfo, state.itemDetailContextInstID, renderer);
-	const Rect textBoxRect = uiManager.getTransformGlobalRect(textBoxElementInstID);
-
-	UiElementInitInfo backButtonElementInitInfo;
-	backButtonElementInitInfo.name = "CharacterEquipmentItemDetailBackButton";
-	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	backButtonElementInitInfo.drawOrder = 1;
-
-	auto backButtonCallback = [](MouseButtonType)
-	{
-		CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-	};
-
-	UiButtonInitInfo backButtonInitInfo;
-	backButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	backButtonInitInfo.callback = backButtonCallback;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.itemDetailContextInstID);
-
-	auto inputActionCallback = [backButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			backButtonCallback(MouseButtonType::Left);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, inputActionCallback, ContextName_ItemDetail, inputManager);
 	uiManager.setContextEnabled(state.itemDetailContextInstID, true);
 }
 
@@ -500,121 +456,20 @@ void CharacterEquipmentUI::showDropItemMessageBox(const char *titleText, const s
 	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	InputManager &inputManager = game.inputManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.dropItemModalContextInstID, inputManager, renderer);
-
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	const char *messageBoxButtonTexts[] =
 	{
-		// @todo get from ExeData
-		"Yes",
-		"No"
+		exeData.travel.diseaseRiskOfDeathYes.c_str(),
+		exeData.travel.diseaseRiskOfDeathNo.c_str()
 	};
 
-	const UiButtonCallback messageBoxYesButtonCallback = [&uiManager, confirmCallback](MouseButtonType)
-	{
-		uiManager.disableTopMostContext();
-		confirmCallback();
-	};
+	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("CharacterEquipmentDropItemModalMessageBox");
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, titleText);
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 0, messageBoxButtonTexts[0]);
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 1, messageBoxButtonTexts[1]);
 
-	const UiButtonCallback messageBoxNoButtonCallback = [&uiManager](MouseButtonType)
-	{
-		uiManager.disableTopMostContext();
-	};
-
-	const UiButtonCallback messageBoxButtonCallbacks[] = { messageBoxYesButtonCallback, messageBoxNoButtonCallback };
-	constexpr int messageBoxButtonCount = static_cast<int>(std::size(messageBoxButtonTexts));
-
-	const int titleImageTextureHeight = 30;
-	const int totalMessageBoxHeight = titleImageTextureHeight * (messageBoxButtonCount + 1);
-	const int titleTextBoxPositionY = ArenaRenderUtils::SCREEN_CENTER.y - (totalMessageBoxHeight / 2) + (titleImageTextureHeight / 2);
-
-	UiElementInitInfo titleTextBoxElementInitInfo;
-	titleTextBoxElementInitInfo.name = "CharacterEquipmentDropItemModalTitleTextBox";
-	titleTextBoxElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, titleTextBoxPositionY);
-	titleTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	titleTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo titleTextBoxInitInfo;
-	titleTextBoxInitInfo.text = titleText;
-	titleTextBoxInitInfo.fontName = ArenaFontName::Arena;
-	titleTextBoxInitInfo.defaultColor = CharacterEquipmentUiView::ItemDetailDefaultTextColor;
-	titleTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	const UiElementInstanceID titleTextBoxElementInstID = uiManager.createTextBox(titleTextBoxElementInitInfo, titleTextBoxInitInfo, state.dropItemModalContextInstID, renderer);
-	const Rect titleTextBoxGlobalRect = uiManager.getTransformGlobalRect(titleTextBoxElementInstID);
-
-	int widestButtonTextBoxWidth = titleTextBoxGlobalRect.width;
-	for (int i = 0; i < messageBoxButtonCount; i++)
-	{
-		UiElementInitInfo messageBoxButtonTextBoxElementInitInfo;
-		messageBoxButtonTextBoxElementInitInfo.name = String::format("CharacterEquipmentDropItemModalButton%dTextBox", i);
-		messageBoxButtonTextBoxElementInitInfo.position = titleTextBoxElementInitInfo.position + Int2(0, titleImageTextureHeight * (i + 1));
-		messageBoxButtonTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-		messageBoxButtonTextBoxElementInitInfo.drawOrder = 1;
-
-		UiTextBoxInitInfo messageBoxButtonTextBoxInitInfo;
-		messageBoxButtonTextBoxInitInfo.text = messageBoxButtonTexts[i];
-		messageBoxButtonTextBoxInitInfo.fontName = titleTextBoxInitInfo.fontName;
-		messageBoxButtonTextBoxInitInfo.defaultColor = titleTextBoxInitInfo.defaultColor;
-		messageBoxButtonTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-		const UiElementInstanceID messageBoxButtonTextBoxElementInstID = uiManager.createTextBox(messageBoxButtonTextBoxElementInitInfo, messageBoxButtonTextBoxInitInfo, state.dropItemModalContextInstID, renderer);
-		const Rect messageBoxButtonTextBoxGlobalRect = uiManager.getTransformGlobalRect(messageBoxButtonTextBoxElementInstID);
-		widestButtonTextBoxWidth = std::max(widestButtonTextBoxWidth, messageBoxButtonTextBoxGlobalRect.width);
-	}
-
-	UiElementInitInfo titleImageElementInitInfo;
-	titleImageElementInitInfo.name = "CharacterEquipmentDropItemModalTitleImage";
-	titleImageElementInitInfo.position = titleTextBoxElementInitInfo.position;
-	titleImageElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	titleImageElementInitInfo.size = Int2(widestButtonTextBoxWidth + 14, titleImageTextureHeight);
-	titleImageElementInitInfo.pivotType = UiPivotType::Middle;
-
-	const UiTextureID titleImageTextureID = uiManager.getOrAddTexture(UiTexturePatternType::Dark, titleImageElementInitInfo.size.x, titleImageElementInitInfo.size.y, textureManager, renderer);
-	uiManager.createImage(titleImageElementInitInfo, titleImageTextureID, state.dropItemModalContextInstID, renderer);
-
-	for (int i = 0; i < messageBoxButtonCount; i++)
-	{
-		UiElementInitInfo messageBoxButtonImageElementInitInfo;
-		messageBoxButtonImageElementInitInfo.name = "CharacterEquipmentDropItemModalButton" + std::to_string(i) + "Image";
-		messageBoxButtonImageElementInitInfo.position = titleTextBoxElementInitInfo.position + Int2(0, titleImageTextureHeight * (i + 1));
-		messageBoxButtonImageElementInitInfo.sizeType = UiTransformSizeType::Manual;
-		messageBoxButtonImageElementInitInfo.size = titleImageElementInitInfo.size;
-		messageBoxButtonImageElementInitInfo.pivotType = UiPivotType::Middle;
-		uiManager.createImage(messageBoxButtonImageElementInitInfo, titleImageTextureID, state.dropItemModalContextInstID, renderer);
-
-		UiElementInitInfo messageBoxButtonElementInitInfo;
-		messageBoxButtonElementInitInfo.name = "CharacterEquipmentDropItemModalButton" + std::to_string(i);
-		messageBoxButtonElementInitInfo.position = messageBoxButtonImageElementInitInfo.position;
-		messageBoxButtonElementInitInfo.pivotType = UiPivotType::Middle;
-
-		UiButtonInitInfo messageBoxButtonInitInfo;
-		messageBoxButtonInitInfo.callback = messageBoxButtonCallbacks[i];
-		messageBoxButtonInitInfo.contentElementName = messageBoxButtonImageElementInitInfo.name;
-		uiManager.createButton(messageBoxButtonElementInitInfo, messageBoxButtonInitInfo, state.dropItemModalContextInstID);
-	}
-
-	UiElementInitInfo backButtonElementInitInfo;
-	backButtonElementInitInfo.name = "CharacterEquipmentDropItemModalBackButton";
-	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-
-	UiButtonInitInfo backButtonInitInfo;
-	backButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
-	backButtonInitInfo.callback = messageBoxNoButtonCallback;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.dropItemModalContextInstID);
-
-	auto backInputActionCallback = [messageBoxNoButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			messageBoxNoButtonCallback(MouseButtonType::Right);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_DropItemModal, inputManager);
+	state.dropItemCallback = confirmCallback;
 
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, true);
 }
@@ -704,7 +559,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 	const ItemType highlightedItemType = highlightedItemDef.type;
 
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	
+
 	const bool canItemTypeBeDropped = highlightedItemType != ItemType::Misc;
 	if (!canItemTypeBeDropped)
 	{
@@ -754,7 +609,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 	const VoxelInt3 playerVoxel = playerVoxelCoord.voxel;
 	const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
 	const VoxelChunk &playerVoxelChunk = voxelChunkManager.getChunkAtPosition(playerVoxelCoord.chunk);
-	
+
 	bool isVoxelTypeValidForItemDrop = playerVoxelChunk.isValidVoxel(playerVoxel.x, playerVoxel.y, playerVoxel.z) && (playerVoxel.y == 1);
 	if (isVoxelTypeValidForItemDrop)
 	{
@@ -791,7 +646,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 			isOccupyingEntityValidContainer &= !lockState.isLocked;
 		}
 	}
-	
+
 	if (occupyingEntityInstID >= 0 && !isOccupyingEntityValidContainer)
 	{
 		CharacterEquipmentUI::showItemDetail(exeData.equipment.dropItemNoRoom.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
@@ -852,5 +707,48 @@ void CharacterEquipmentUI::onBackInputAction(const InputActionCallbackValues &va
 	if (values.performed)
 	{
 		CharacterEquipmentUI::onExitButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void CharacterEquipmentUI::onItemDetailBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+}
+
+void CharacterEquipmentUI::onItemDetailBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		CharacterEquipmentUI::onItemDetailBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void CharacterEquipmentUI::onDropItemModalYesButtonSelected(MouseButtonType mouseButtonType)
+{
+	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	state.dropItemCallback();
+	state.dropItemCallback = std::function<void()>();
+}
+
+void CharacterEquipmentUI::onDropItemModalNoButtonSelected(MouseButtonType mouseButtonType)
+{
+	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+}
+
+void CharacterEquipmentUI::onDropItemModalBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		CharacterEquipmentUI::onDropItemModalNoButtonSelected(MouseButtonType::Left);
 	}
 }

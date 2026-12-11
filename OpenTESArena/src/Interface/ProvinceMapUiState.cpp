@@ -17,10 +17,10 @@
 
 namespace
 {
-	constexpr char ContextName_TextPopUp[] = "ProvinceMapTextPopUp";
-	constexpr char ContextName_SearchInputPopUp[] = "ProvinceMapSearchInputPopUp";
-	constexpr char ContextName_SearchResultsPopUp[] = "ProvinceMapSearchResultsPopUp";
-	constexpr char ContextName_DiseaseWarningPopUp[] = "ProvinceMapDiseaseWarningPopUp";
+	constexpr char ContextName_TextPopUp[] = "ProvinceMap_TextPopUp";
+	constexpr char ContextName_SearchInputPopUp[] = "ProvinceMap_SearchInputPopUp";
+	constexpr char ContextName_SearchResultsPopUp[] = "ProvinceMap_SearchResultsPopUp";
+	constexpr char ContextName_DiseaseWarningPopUp[] = "ProvinceMap_DiseaseWarningPopUp";
 
 	constexpr char ElementName_LocationTextBox[] = "ProvinceMapLocationTextBox";
 
@@ -82,7 +82,6 @@ ProvinceMapUiState::ProvinceMapUiState()
 	this->searchResultsPopUpContextInstID = -1;
 	this->diseaseWarningPopUpContextInstID = -1;
 	this->backgroundTextureID = -1;
-	this->searchInputImageTextureID = -1;
 	this->provinceDefID = -1;
 	this->hoveredLocationID = -1;
 }
@@ -97,7 +96,6 @@ void ProvinceMapUiState::init(Game &game)
 	Renderer &renderer = game.renderer;
 
 	this->backgroundTextureID = ProvinceMapUiView::allocBackgroundTexture(this->provinceDefID, binaryAssetLibrary, textureManager, renderer);
-	this->searchInputImageTextureID = ProvinceSearchUiView::allocParchmentTexture(textureManager, renderer);
 
 	this->blinkState.init(ProvinceMapUiView::BlinkPeriodSeconds, true);
 	this->hoveredLocationID = -1;
@@ -109,12 +107,6 @@ void ProvinceMapUiState::freeTextures(Renderer &renderer)
 	{
 		renderer.freeUiTexture(this->backgroundTextureID);
 		this->backgroundTextureID = -1;
-	}
-
-	if (this->searchInputImageTextureID >= 0)
-	{
-		renderer.freeUiTexture(this->searchInputImageTextureID);
-		this->searchInputImageTextureID = -1;
 	}
 
 	this->cityStateTextures.free(renderer);
@@ -144,102 +136,22 @@ void ProvinceMapUI::create(Game &game)
 
 	uiManager.addMouseMotionListener(ProvinceMapUI::onMouseMotion, ProvinceMapUI::ContextName, inputManager);
 
-	UiContextInitInfo textPopUpContextInitInfo;
-	textPopUpContextInitInfo.name = ContextName_TextPopUp;
-	textPopUpContextInitInfo.drawOrder = 1;
-	state.textPopUpContextInstID = uiManager.createContext(textPopUpContextInitInfo);
+	const UiContextDefinition &textContextDef = uiLibrary.getDefinition(ContextName_TextPopUp);
+	state.textPopUpContextInstID = uiManager.createContext(textContextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo searchInputPopUpContextInitInfo;
-	searchInputPopUpContextInitInfo.name = ContextName_SearchInputPopUp;
-	searchInputPopUpContextInitInfo.drawOrder = 1;
-	state.searchInputPopUpContextInstID = uiManager.createContext(searchInputPopUpContextInitInfo);
-
-	UiContextInitInfo diseaseWarningPopUpContextInitInfo;
-	diseaseWarningPopUpContextInitInfo.name = ContextName_DiseaseWarningPopUp;
-	diseaseWarningPopUpContextInitInfo.drawOrder = 1;
-	state.diseaseWarningPopUpContextInstID = uiManager.createContext(diseaseWarningPopUpContextInitInfo);
-
-	UiElementInitInfo searchInputImageElementInitInfo;
-	searchInputImageElementInitInfo.name = "ProvinceMapSearchInputImage";
-	searchInputImageElementInitInfo.position = ProvinceSearchUiView::TextureCenter;
-	searchInputImageElementInitInfo.pivotType = UiPivotType::Middle;
-	uiManager.createImage(searchInputImageElementInitInfo, state.searchInputImageTextureID, state.searchInputPopUpContextInstID, renderer);
-
-	UiElementInitInfo searchInputTitleTextBoxElementInitInfo;
-	searchInputTitleTextBoxElementInitInfo.name = "ProvinceMapSearchInputTitleTextBox";
-	searchInputTitleTextBoxElementInitInfo.position = Int2(ProvinceSearchUiView::TitleTextBoxX, ProvinceSearchUiView::TitleTextBoxY);
-	searchInputTitleTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo searchInputTitleTextBoxInitInfo;
-	searchInputTitleTextBoxInitInfo.text = ProvinceSearchUiModel::getTitleText(game);
-	searchInputTitleTextBoxInitInfo.fontName = ProvinceSearchUiView::TitleFontName;
-	searchInputTitleTextBoxInitInfo.defaultColor = ProvinceSearchUiView::TitleColor;
-	uiManager.createTextBox(searchInputTitleTextBoxElementInitInfo, searchInputTitleTextBoxInitInfo, state.searchInputPopUpContextInstID, renderer);
-
-	UiElementInitInfo searchInputTextEntryTextBoxElementInitInfo;
-	searchInputTextEntryTextBoxElementInitInfo.name = ElementName_SearchInputTextEntryTextBox;
-	searchInputTextEntryTextBoxElementInitInfo.position = ProvinceSearchUiView::DefaultTextCursorPosition;
-	searchInputTextEntryTextBoxElementInitInfo.drawOrder = 2;
-
-	UiTextBoxInitInfo searchInputTextEntryTextBoxInitInfo;
-	searchInputTextEntryTextBoxInitInfo.worstCaseText = TextRenderUtils::makeWorstCaseText(ProvinceSearchUiModel::MaxNameLength);
-	searchInputTextEntryTextBoxInitInfo.fontName = ProvinceSearchUiView::TextEntryFontName;
-	searchInputTextEntryTextBoxInitInfo.defaultColor = ProvinceSearchUiView::TextEntryColor;
-	searchInputTextEntryTextBoxInitInfo.hasCursor = true;
-	uiManager.createTextBox(searchInputTextEntryTextBoxElementInitInfo, searchInputTextEntryTextBoxInitInfo, state.searchInputPopUpContextInstID, renderer);
-
+	const UiContextDefinition &searchInputContextDef = uiLibrary.getDefinition(ContextName_SearchInputPopUp);
+	state.searchInputPopUpContextInstID = uiManager.createContext(searchInputContextDef, inputManager, textureManager, renderer);
 	uiManager.addTextInputListener(ProvinceMapUI::onSearchInputTextInput, ContextName_SearchInputPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Accept, ProvinceMapUI::onSearchInputAcceptInputAction, ContextName_SearchInputPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Back, ProvinceMapUI::onSearchInputBackInputAction, ContextName_SearchInputPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Backspace, ProvinceMapUI::onSearchInputBackspaceInputAction, ContextName_SearchInputPopUp, inputManager);
 
-	UiContextInitInfo searchResultsPopUpContextInitInfo;
-	searchResultsPopUpContextInitInfo.name = ContextName_SearchResultsPopUp;
-	searchResultsPopUpContextInitInfo.drawOrder = 1;
-	state.searchResultsPopUpContextInstID = uiManager.createContext(searchResultsPopUpContextInitInfo);
-
-	UiElementInitInfo searchResultsImageElementInitInfo;
-	searchResultsImageElementInitInfo.name = "ProvinceMapSearchResultsImage";
-	searchResultsImageElementInitInfo.position = Int2(ProvinceSearchUiView::ListTextureX, ProvinceSearchUiView::ListTextureY);
-
-	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
-	const TextureAsset searchResultsImageTextureAsset = ProvinceSearchUiView::getListTextureAsset();
-	const TextureAsset searchResultsImagePaletteTextureAsset = ProvinceSearchUiView::getListPaletteTextureAsset(binaryAssetLibrary, state.provinceDefID);
-	const UiTextureID searchResultsImageTextureID = uiManager.getOrAddTexture(searchResultsImageTextureAsset, searchResultsImagePaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(searchResultsImageElementInitInfo, searchResultsImageTextureID, state.searchResultsPopUpContextInstID, renderer);
-
-	UiElementInitInfo searchResultsListBoxElementInitInfo;
-	searchResultsListBoxElementInitInfo.name = "ProvinceMapSearchResultsListBox";
-	searchResultsListBoxElementInitInfo.position = ProvinceSearchUiView::ListBoxRect.getTopLeft();
-	searchResultsListBoxElementInitInfo.drawOrder = 1;
-
-	const UiListBoxInitInfo searchResultsListBoxInitInfo = ProvinceSearchUiView::makeListBoxProperties();
-	uiManager.createListBox(searchResultsListBoxElementInitInfo, searchResultsListBoxInitInfo, state.searchResultsPopUpContextInstID, renderer);
-
-	UiElementInitInfo searchResultsListBoxUpButtonElementInitInfo;
-	searchResultsListBoxUpButtonElementInitInfo.name = "ProvinceMapSearchResultsListBoxUpButton";
-	searchResultsListBoxUpButtonElementInitInfo.position = ProvinceSearchUiView::ListUpButtonCenterPoint;
-	searchResultsListBoxUpButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	searchResultsListBoxUpButtonElementInitInfo.size = Int2(ProvinceSearchUiView::ListUpButtonWidth, ProvinceSearchUiView::ListUpButtonHeight);
-	searchResultsListBoxUpButtonElementInitInfo.pivotType = UiPivotType::Middle;
-
-	UiButtonInitInfo searchResultsListBoxUpButtonInitInfo;
-	searchResultsListBoxUpButtonInitInfo.callback = ProvinceMapUI::onSearchResultsListUpButtonSelected;
-	uiManager.createButton(searchResultsListBoxUpButtonElementInitInfo, searchResultsListBoxUpButtonInitInfo, state.searchResultsPopUpContextInstID);
-
-	UiElementInitInfo searchResultsListBoxDownButtonElementInitInfo;
-	searchResultsListBoxDownButtonElementInitInfo.name = "ProvinceMapSearchResultsListBoxDownButton";
-	searchResultsListBoxDownButtonElementInitInfo.position = ProvinceSearchUiView::ListDownButtonCenterPoint;
-	searchResultsListBoxDownButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	searchResultsListBoxDownButtonElementInitInfo.size = Int2(ProvinceSearchUiView::ListDownButtonWidth, ProvinceSearchUiView::ListDownButtonHeight);
-	searchResultsListBoxDownButtonElementInitInfo.pivotType = UiPivotType::Middle;
-
-	UiButtonInitInfo searchResultsListBoxDownButtonInitInfo;
-	searchResultsListBoxUpButtonInitInfo.callback = ProvinceMapUI::onSearchResultsListDownButtonSelected;
-	uiManager.createButton(searchResultsListBoxDownButtonElementInitInfo, searchResultsListBoxUpButtonInitInfo, state.searchResultsPopUpContextInstID);
-
+	const UiContextDefinition &searchResultsContextDef = uiLibrary.getDefinition(ContextName_SearchResultsPopUp);
+	state.searchResultsPopUpContextInstID = uiManager.createContext(searchResultsContextDef, inputManager, textureManager, renderer);
 	uiManager.addMouseScrollChangedListener(ProvinceMapUI::onSearchResultsMouseScrollChanged, ContextName_SearchResultsPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::Back, ProvinceMapUI::onSearchResultsBackInputAction, ContextName_SearchResultsPopUp, inputManager);
+
+	const UiContextDefinition &diseaseWarningContextDef = uiLibrary.getDefinition(ContextName_DiseaseWarningPopUp);
+	state.diseaseWarningPopUpContextInstID = uiManager.createContext(diseaseWarningContextDef, inputManager, textureManager, renderer);
+
+	const UiElementInstanceID searchInputTitleTextBoxElementInstID = uiManager.getElementByName("ProvinceMapSearchInputTitleTextBox");
+	uiManager.setTextBoxText(searchInputTitleTextBoxElementInstID, ProvinceSearchUiModel::getTitleText(game).c_str());
 
 	uiManager.setContextEnabled(state.textPopUpContextInstID, false);
 	uiManager.setContextEnabled(state.searchInputPopUpContextInstID, false);
@@ -671,74 +583,13 @@ void ProvinceMapUI::showTextPopUp(const char *str)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
 	Renderer &renderer = game.renderer;
 
-	uiManager.clearContextElements(state.textPopUpContextInstID, inputManager, renderer);
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ProvinceMapTextPopUpTextBox");
+	uiManager.setTextBoxText(textBoxElementInstID, str);
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
 
-	UiElementInitInfo textPopUpTextBoxElementInitInfo;
-	textPopUpTextBoxElementInitInfo.name = "ProvinceMapTextPopUpTextBox";
-	textPopUpTextBoxElementInitInfo.position = ProvinceMapUiView::TextPopUpCenterPoint;
-	textPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	textPopUpTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo textPopUpTextBoxInitInfo;
-	textPopUpTextBoxInitInfo.text = str;
-	textPopUpTextBoxInitInfo.fontName = ProvinceMapUiView::TextPopUpFontName;
-	textPopUpTextBoxInitInfo.defaultColor = ProvinceMapUiView::TextPopUpTextColor;
-	textPopUpTextBoxInitInfo.alignment = ProvinceMapUiView::TextPopUpTextAlignment;
-	textPopUpTextBoxInitInfo.lineSpacing = ProvinceMapUiView::TextPopUpLineSpacing;
-	uiManager.createTextBox(textPopUpTextBoxElementInitInfo, textPopUpTextBoxInitInfo, state.textPopUpContextInstID, renderer);
-
-	UiElementInitInfo textPopUpImageSlicedElementInitInfo;
-	textPopUpImageSlicedElementInitInfo.name = "ProvinceMapTextPopUpImage";
-	textPopUpImageSlicedElementInitInfo.position = ProvinceMapUiView::TextPopUpTextureCenterPoint;
-	textPopUpImageSlicedElementInitInfo.pivotType = UiPivotType::Middle;
-	textPopUpImageSlicedElementInitInfo.drawOrder = 0;
-
-	UiImageSlicedInitInfo textPopUpImageSlicedInitInfo;
-	textPopUpImageSlicedInitInfo.contentElementName = "ProvinceMapTextPopUpTextBox";
-	textPopUpImageSlicedInitInfo.textureAsset = TextureAsset(ArenaTextureName::Parchment);
-	textPopUpImageSlicedInitInfo.paletteAsset = TextureAsset(ArenaTextureName::CharacterCreation);
-	textPopUpImageSlicedInitInfo.minimumWidth = TextureUtils::PARCHMENT_MIN_WIDTH;
-	textPopUpImageSlicedInitInfo.minimumHeight = TextureUtils::PARCHMENT_MIN_HEIGHT;
-	textPopUpImageSlicedInitInfo.paddingWidth = 10;
-	textPopUpImageSlicedInitInfo.paddingHeight = 8;
-	uiManager.createImageSliced(textPopUpImageSlicedElementInitInfo, textPopUpImageSlicedInitInfo, state.textPopUpContextInstID, textureManager, renderer);
-
-	UiElementInitInfo textPopUpBackButtonElementInitInfo;
-	textPopUpBackButtonElementInitInfo.name = "ProvinceMapTextPopUpBackButton";
-	textPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	textPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	textPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	auto popUpButtonCallback = [](MouseButtonType)
-	{
-		ProvinceMapUiState &state = ProvinceMapUI::state;
-		Game &game = *state.game;
-		InputManager &inputManager = game.inputManager;
-		UiManager &uiManager = game.uiManager;
-		uiManager.setContextEnabled(state.textPopUpContextInstID, false);
-
-		ProvinceMapUI::onPauseChanged(false);
-	};
-
-	UiButtonInitInfo textPopUpBackButtonInitInfo;
-	textPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	textPopUpBackButtonInitInfo.callback = popUpButtonCallback;
-	uiManager.createButton(textPopUpBackButtonElementInitInfo, textPopUpBackButtonInitInfo, state.textPopUpContextInstID);
-
-	auto inputActionCallback = [popUpButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			popUpButtonCallback(MouseButtonType::Left);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, inputActionCallback, ContextName_TextPopUp, inputManager);
 	uiManager.setContextEnabled(state.textPopUpContextInstID, true);
 
 	ProvinceMapUI::onPauseChanged(true);
@@ -748,138 +599,17 @@ void ProvinceMapUI::showDiseaseWarningPopUp()
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-
-	uiManager.clearContextElements(state.diseaseWarningPopUpContextInstID, inputManager, renderer);
-
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	UiElementInitInfo descriptionTextBoxElementInitInfo;
-	descriptionTextBoxElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpDescriptionTextBox";
-	descriptionTextBoxElementInitInfo.position = ProvinceMapUiView::DiseaseWarningPopUpCenterPoint;
-	descriptionTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	descriptionTextBoxElementInitInfo.drawOrder = 1;
 
 	std::string descriptionStr = String::replace(exeData.travel.diseaseRiskOfDeath, '\r', '\n');
 	descriptionStr.pop_back(); // Remove newline
+	
+	const UiElementInstanceID descriptionTextBoxElementInstID = uiManager.getElementByName("ProvinceMapDiseaseWarningPopUpMessageBox");
+	uiManager.setMessageBoxTitleText(descriptionTextBoxElementInstID, descriptionStr.c_str());
+	uiManager.setMessageBoxButtonText(descriptionTextBoxElementInstID, 0, exeData.travel.diseaseRiskOfDeathYes.c_str());
+	uiManager.setMessageBoxButtonText(descriptionTextBoxElementInstID, 1, exeData.travel.diseaseRiskOfDeathNo.c_str());
 
-	UiTextBoxInitInfo descriptionTextBoxInitInfo;
-	descriptionTextBoxInitInfo.text = descriptionStr;
-	descriptionTextBoxInitInfo.fontName = ProvinceMapUiView::TextPopUpFontName;
-	descriptionTextBoxInitInfo.defaultColor = ProvinceMapUiView::TextPopUpTextColor;
-	descriptionTextBoxInitInfo.alignment = ProvinceMapUiView::TextPopUpTextAlignment;
-	descriptionTextBoxInitInfo.lineSpacing = ProvinceMapUiView::TextPopUpLineSpacing;
-	const UiElementInstanceID descriptionTextBoxElementInstID = uiManager.createTextBox(descriptionTextBoxElementInitInfo, descriptionTextBoxInitInfo, state.diseaseWarningPopUpContextInstID, renderer);
-	const Rect descriptionTextBoxRect = uiManager.getTransformGlobalRect(descriptionTextBoxElementInstID);
-
-	UiElementInitInfo descriptionImageElementInitInfo;
-	descriptionImageElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpDescriptionImage";
-	descriptionImageElementInitInfo.position = descriptionTextBoxRect.getCenter();
-	descriptionImageElementInitInfo.pivotType = UiPivotType::Middle;
-	descriptionImageElementInitInfo.drawOrder = 0;
-
-	const int descriptionImageTextureWidth = ProvinceMapUiView::getTextPopUpTextureWidth(descriptionTextBoxRect.width);
-	const int descriptionImageTextureHeight = ProvinceMapUiView::getTextPopUpTextureHeight(descriptionTextBoxRect.height);
-	const UiTextureID descriptionImageTextureID = uiManager.getOrAddTexture(ProvinceMapUiView::TextPopUpTexturePatternType, descriptionImageTextureWidth, descriptionImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(descriptionImageElementInitInfo, descriptionImageTextureID, state.diseaseWarningPopUpContextInstID, renderer);
-
-	UiElementInitInfo yesTextBoxElementInitInfo;
-	yesTextBoxElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpYesTextBox";
-	yesTextBoxElementInitInfo.position = descriptionTextBoxRect.getCenter() + Int2(0, descriptionImageTextureHeight);
-	yesTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	yesTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo yesTextBoxInitInfo;
-	yesTextBoxInitInfo.text = exeData.travel.diseaseRiskOfDeathYes;
-	yesTextBoxInitInfo.fontName = ProvinceMapUiView::TextPopUpFontName;
-	yesTextBoxInitInfo.defaultColor = ProvinceMapUiView::TextPopUpTextColor;
-	yesTextBoxInitInfo.alignment = ProvinceMapUiView::TextPopUpTextAlignment;
-	yesTextBoxInitInfo.lineSpacing = ProvinceMapUiView::TextPopUpLineSpacing;
-	const UiElementInstanceID yesTextBoxElementInstID = uiManager.createTextBox(yesTextBoxElementInitInfo, yesTextBoxInitInfo, state.diseaseWarningPopUpContextInstID, renderer);
-	const Rect yesTextBoxRect = uiManager.getTransformGlobalRect(yesTextBoxElementInstID);
-
-	UiElementInitInfo yesImageElementInitInfo;
-	yesImageElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpYesImage";
-	yesImageElementInitInfo.position = yesTextBoxRect.getCenter();
-	yesImageElementInitInfo.pivotType = UiPivotType::Middle;
-	yesImageElementInitInfo.drawOrder = 0;
-	uiManager.createImage(yesImageElementInitInfo, descriptionImageTextureID, state.diseaseWarningPopUpContextInstID, renderer);
-
-	UiElementInitInfo yesButtonElementInitInfo;
-	yesButtonElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpYesButton";
-	yesButtonElementInitInfo.position = yesTextBoxRect.getCenter();
-	yesButtonElementInitInfo.pivotType = UiPivotType::Middle;
-	yesButtonElementInitInfo.drawOrder = 2;
-
-	auto yesButtonCallback = [](MouseButtonType)
-	{
-		ProvinceMapUiState &state = ProvinceMapUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-		ProvinceMapUI::onPauseChanged(false);
-		ProvinceMapUI::beginFastTravel();
-	};
-
-	UiButtonInitInfo yesButtonInitInfo;
-	yesButtonInitInfo.callback = yesButtonCallback;
-	yesButtonInitInfo.contentElementName = yesImageElementInitInfo.name;
-	uiManager.createButton(yesButtonElementInitInfo, yesButtonInitInfo, state.diseaseWarningPopUpContextInstID);
-
-	UiElementInitInfo noTextBoxElementInitInfo;
-	noTextBoxElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpNoTextBox";
-	noTextBoxElementInitInfo.position = yesTextBoxRect.getCenter() + Int2(0, descriptionImageTextureHeight);
-	noTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	noTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo noTextBoxInitInfo;
-	noTextBoxInitInfo.text = exeData.travel.diseaseRiskOfDeathNo;
-	noTextBoxInitInfo.fontName = ProvinceMapUiView::TextPopUpFontName;
-	noTextBoxInitInfo.defaultColor = ProvinceMapUiView::TextPopUpTextColor;
-	noTextBoxInitInfo.alignment = ProvinceMapUiView::TextPopUpTextAlignment;
-	noTextBoxInitInfo.lineSpacing = ProvinceMapUiView::TextPopUpLineSpacing;
-	const UiElementInstanceID noTextBoxElementInstID = uiManager.createTextBox(noTextBoxElementInitInfo, noTextBoxInitInfo, state.diseaseWarningPopUpContextInstID, renderer);
-	const Rect noTextBoxRect = uiManager.getTransformGlobalRect(noTextBoxElementInstID);
-
-	UiElementInitInfo noImageElementInitInfo;
-	noImageElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpNoImage";
-	noImageElementInitInfo.position = noTextBoxRect.getCenter();
-	noImageElementInitInfo.pivotType = UiPivotType::Middle;
-	noImageElementInitInfo.drawOrder = 0;
-	uiManager.createImage(noImageElementInitInfo, descriptionImageTextureID, state.diseaseWarningPopUpContextInstID, renderer);
-
-	UiElementInitInfo noButtonElementInitInfo;
-	noButtonElementInitInfo.name = "ProvinceMapDiseaseWarningPopUpNoButton";
-	noButtonElementInitInfo.position = noTextBoxRect.getCenter();
-	noButtonElementInitInfo.pivotType = UiPivotType::Middle;
-	noButtonElementInitInfo.drawOrder = 2;
-
-	auto noButtonCallback = [](MouseButtonType)
-	{
-		ProvinceMapUiState &state = ProvinceMapUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-		ProvinceMapUI::onPauseChanged(false);
-	};
-
-	UiButtonInitInfo noButtonInitInfo;
-	noButtonInitInfo.callback = noButtonCallback;
-	noButtonInitInfo.contentElementName = noImageElementInitInfo.name;
-	uiManager.createButton(noButtonElementInitInfo, noButtonInitInfo, state.diseaseWarningPopUpContextInstID);
-
-	auto inputActionCallback = [noButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			noButtonCallback(MouseButtonType::Left);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, inputActionCallback, ContextName_DiseaseWarningPopUp, inputManager);
 	uiManager.setContextEnabled(state.diseaseWarningPopUpContextInstID, true);
 
 	ProvinceMapUI::onPauseChanged(true);
@@ -913,24 +643,6 @@ void ProvinceMapUI::onSearchResultsListLocationSelected(int locationID)
 	UiManager &uiManager = game.uiManager;
 	uiManager.setContextEnabled(state.searchResultsPopUpContextInstID, false);
 	ProvinceMapUI::trySelectLocation(locationID);
-}
-
-void ProvinceMapUI::onSearchResultsListUpButtonSelected(MouseButtonType mouseButtonType)
-{
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_SearchResultsListBox);
-	uiManager.scrollListBoxUp(listBoxElementInstID);
-}
-
-void ProvinceMapUI::onSearchResultsListDownButtonSelected(MouseButtonType mouseButtonType)
-{
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_SearchResultsListBox);
-	uiManager.scrollListBoxDown(listBoxElementInstID);
 }
 
 void ProvinceMapUI::onMouseMotion(Game &game, int dx, int dy)
@@ -1016,6 +728,34 @@ void ProvinceMapUI::onBackInputAction(const InputActionCallbackValues &values)
 	}
 }
 
+void ProvinceMapUI::onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	ProvinceMapUI::onPauseChanged(false);
+}
+
+void ProvinceMapUI::onTextPopUpBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		ProvinceMapUI::onTextPopUpBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void ProvinceMapUI::onSearchInputBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	InputManager &inputManager = game.inputManager;
+	UiManager &uiManager = game.uiManager;
+	uiManager.setContextEnabled(state.searchInputPopUpContextInstID, false);
+	inputManager.setTextInputMode(false);
+	ProvinceMapUI::onPauseChanged(false);
+}
+
 void ProvinceMapUI::onSearchInputTextInput(const std::string_view text)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
@@ -1032,7 +772,7 @@ void ProvinceMapUI::onSearchInputTextInput(const std::string_view text)
 }
 
 void ProvinceMapUI::onSearchInputAcceptInputAction(const InputActionCallbackValues &values)
-{	
+{
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
 	InputManager &inputManager = game.inputManager;
@@ -1085,13 +825,10 @@ void ProvinceMapUI::onSearchInputAcceptInputAction(const InputActionCallbackValu
 
 void ProvinceMapUI::onSearchInputBackInputAction(const InputActionCallbackValues &values)
 {
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-	UiManager &uiManager = game.uiManager;
-	uiManager.setContextEnabled(state.searchInputPopUpContextInstID, false);
-	inputManager.setTextInputMode(false);
-	ProvinceMapUI::onPauseChanged(false);
+	if (values.performed)
+	{
+		ProvinceMapUI::onSearchInputBackButtonSelected(MouseButtonType::Left);
+	}
 }
 
 void ProvinceMapUI::onSearchInputBackspaceInputAction(const InputActionCallbackValues &values)
@@ -1113,6 +850,33 @@ void ProvinceMapUI::onSearchInputBackspaceInputAction(const InputActionCallbackV
 	}
 }
 
+void ProvinceMapUI::onSearchResultsListBoxUpButtonSelected(MouseButtonType mouseButtonType)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_SearchResultsListBox);
+	uiManager.scrollListBoxUp(listBoxElementInstID);
+}
+
+void ProvinceMapUI::onSearchResultsListBoxDownButtonSelected(MouseButtonType mouseButtonType)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_SearchResultsListBox);
+	uiManager.scrollListBoxDown(listBoxElementInstID);
+}
+
+void ProvinceMapUI::onSearchResultsBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	ProvinceMapUI::onPauseChanged(false);
+}
+
 void ProvinceMapUI::onSearchResultsMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
 {
 	UiManager &uiManager = game.uiManager;
@@ -1124,21 +888,46 @@ void ProvinceMapUI::onSearchResultsMouseScrollChanged(Game &game, MouseWheelScro
 	{
 		if (type == MouseWheelScrollType::Up)
 		{
-			ProvinceMapUI::onSearchResultsListUpButtonSelected(MouseButtonType::Left);
+			ProvinceMapUI::onSearchResultsListBoxUpButtonSelected(MouseButtonType::Left);
 		}
 		else if (type == MouseWheelScrollType::Down)
 		{
-			ProvinceMapUI::onSearchResultsListDownButtonSelected(MouseButtonType::Left);
+			ProvinceMapUI::onSearchResultsListBoxDownButtonSelected(MouseButtonType::Left);
 		}
 	}
 }
 
 void ProvinceMapUI::onSearchResultsBackInputAction(const InputActionCallbackValues &values)
 {
+	if (values.performed)
+	{
+		ProvinceMapUI::onSearchResultsBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void ProvinceMapUI::onDiseaseWarningYesButtonSelected(MouseButtonType mouseButtonType)
+{
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	uiManager.setContextEnabled(state.searchResultsPopUpContextInstID, false);
+	uiManager.disableTopMostContext();
 	ProvinceMapUI::onPauseChanged(false);
+	ProvinceMapUI::beginFastTravel();
+}
+
+void ProvinceMapUI::onDiseaseWarningNoButtonSelected(MouseButtonType mouseButtonType)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	ProvinceMapUI::onPauseChanged(false);
+}
+
+void ProvinceMapUI::onDiseaseWarningBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		ProvinceMapUI::onDiseaseWarningNoButtonSelected(MouseButtonType::Left);
+	}
 }

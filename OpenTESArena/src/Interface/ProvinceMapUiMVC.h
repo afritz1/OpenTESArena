@@ -84,16 +84,6 @@ namespace ProvinceMapUiView
 	constexpr int LocationTextShadowOffsetY = 0;
 	Int2 getLocationTextClampedCenter(const Rect &unclampedRect);
 
-	const Int2 TextPopUpCenterPoint(ArenaRenderUtils::SCREEN_CENTER.x, 98);
-	const std::string TextPopUpFontName = ArenaFontName::Arena;
-	const Color TextPopUpTextColor(52, 24, 8);
-	constexpr TextAlignment TextPopUpTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int TextPopUpLineSpacing = 1;
-
-	const Int2 TextPopUpTextureCenterPoint = ArenaRenderUtils::SCREEN_CENTER;
-	int getTextPopUpTextureWidth(int textWidth); // @todo: these should be merged into a plain old allocPopUpTexture()
-	int getTextPopUpTextureHeight(int textHeight);
-
 	const Int2 DiseaseWarningPopUpCenterPoint(ArenaRenderUtils::SCREEN_CENTER.x, 80);
 
 	constexpr UiTexturePatternType TextPopUpTexturePatternType = UiTexturePatternType::Parchment;
@@ -134,43 +124,9 @@ namespace ProvinceMapUiView
 		TextureManager &textureManager, Renderer &renderer);
 	UiTextureID allocStaffDungeonIconTexture(ProvinceDefinitionID provinceDefID, ProvinceMapUiHighlightType highlightType, const TextureAsset &paletteTextureAsset,
 		TextureManager &textureManager, Renderer &renderer);
-
-	UiTextureID allocTextPopUpTexture(int textWidth, int textHeight, TextureManager &textureManager, Renderer &renderer);
 }
 
 namespace ProvinceSearchUiView
 {
-	const Int2 DefaultTextCursorPosition(85, 100);
-
-	const int TitleTextBoxX = 30;
-	const int TitleTextBoxY = 89;
-	const std::string TitleFontName = ArenaFontName::Arena;
-	const Color TitleColor(52, 24, 8);
-
-	const std::string TextEntryFontName = ArenaFontName::Arena;
-	const Color TextEntryColor(52, 24, 8);
-
-	constexpr Int2 TextureCenter = ArenaRenderUtils::SCREEN_CENTER;
-	constexpr int TextureWidth = 280;
-	constexpr int TextureHeight = 40;
-	constexpr UiTexturePatternType TexturePattern = UiTexturePatternType::Parchment;
-
-	const Int2 ListUpButtonCenterPoint(70, 24);
-	constexpr int ListUpButtonWidth = 8;
-	constexpr int ListUpButtonHeight = 8;
-
-	const Int2 ListDownButtonCenterPoint(70, 97);
-	constexpr int ListDownButtonWidth = 8;
-	constexpr int ListDownButtonHeight = 8;
-
-	constexpr int ListTextureX = 57;
-	constexpr int ListTextureY = 11;
-
-	constexpr Rect ListBoxRect(85, 34, 147, 54);
-	UiListBoxInitInfo makeListBoxProperties();
-
-	TextureAsset getListTextureAsset();
 	TextureAsset getListPaletteTextureAsset(const BinaryAssetLibrary &binaryAssetLibrary, ProvinceDefinitionID provinceDefID);
-
-	UiTextureID allocParchmentTexture(TextureManager &textureManager, Renderer &renderer);
 }

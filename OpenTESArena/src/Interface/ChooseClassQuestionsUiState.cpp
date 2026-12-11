@@ -19,8 +19,8 @@
 
 namespace
 {
-	static constexpr const char ContextName_InitialPopUp[] = "ChooseClassQuestionsInitialPopUp";
-	static constexpr const char ContextName_SuggestedClassPopUp[] = "ChooseClassQuestionsSuggestedClassPopUp";
+	static constexpr const char ContextName_InitialPopUp[] = "ChooseClassQuestions_InitialPopUp";
+	static constexpr const char ContextName_SuggestedClassPopUp[] = "ChooseClassQuestions_SuggestedClassPopUp";
 
 	static constexpr const char ElementName_QuestionsScrollImage[] = "ChooseClassQuestionsScrollImage";
 	static constexpr const char ElementName_QuestionsTextBox[] = "ChooseClassQuestionsTextBox";
@@ -85,16 +85,16 @@ void ChooseClassQuestionsUI::create(Game &game)
 	const UiElementInstanceID bgImageElementInstID = uiManager.getElementByName("ChooseClassQuestionsBackground");
 	uiManager.setImageTexture(bgImageElementInstID, state.bgImageTextureID);
 
-	UiContextInitInfo initialPopUpContextInitInfo;
-	initialPopUpContextInitInfo.name = ContextName_InitialPopUp;
-	initialPopUpContextInitInfo.drawOrder = 1;
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextInitInfo);
+	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
+	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
+
+	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.getElementByName("ChooseClassQuestionsInitialPopUpTextBox");
+	uiManager.setTextBoxText(initialPopUpTextBoxElementInstID, ChooseClassQuestionsUiModel::getInitialPopUpText(game).c_str());
+	uiManager.shrinkTextBoxToFit(initialPopUpTextBoxElementInstID, renderer);
 	uiManager.setContextEnabled(state.initialPopUpContextInstID, false);
 
-	UiContextInitInfo suggestedClassPopUpContextInitInfo;
-	suggestedClassPopUpContextInitInfo.name = ContextName_SuggestedClassPopUp;
-	suggestedClassPopUpContextInitInfo.drawOrder = 1;
-	state.suggestedClassPopUpContextInstID = uiManager.createContext(suggestedClassPopUpContextInitInfo);
+	const UiContextDefinition &suggestedClassPopUpContextDef = uiLibrary.getDefinition(ContextName_SuggestedClassPopUp);
+	state.suggestedClassPopUpContextInstID = uiManager.createContext(suggestedClassPopUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.suggestedClassPopUpContextInstID, false);
 
 	Span<const CharacterQuestion> questions = TextAssetLibrary::getInstance().questionTxt;
@@ -455,49 +455,6 @@ void ChooseClassQuestionsUI::showInitialPopUp()
 	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	InputManager &inputManager = game.inputManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.initialPopUpContextInstID, inputManager, renderer);
-
-	UiElementInitInfo textBoxElementInitInfo;
-	textBoxElementInitInfo.name = "ChooseClassQuestionsInitialPopUpTextBox";
-	textBoxElementInitInfo.position = ChooseClassQuestionsUiView::InitialPopUpTextCenterPoint;
-	textBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	textBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo textBoxInitInfo;
-	textBoxInitInfo.text = ChooseClassQuestionsUiModel::getInitialPopUpText(game);
-	textBoxInitInfo.fontName = ChooseClassQuestionsUiView::InitialPopUpFontName;
-	textBoxInitInfo.defaultColor = ChooseClassQuestionsUiView::InitialPopUpColor;
-	textBoxInitInfo.alignment = ChooseClassQuestionsUiView::InitialPopUpAlignment;
-	textBoxInitInfo.lineSpacing = ChooseClassQuestionsUiView::InitialPopUpLineSpacing;
-	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.createTextBox(textBoxElementInitInfo, textBoxInitInfo, state.initialPopUpContextInstID, renderer);
-	const Rect initialPopUpTextBoxGlobalRect = uiManager.getTransformGlobalRect(initialPopUpTextBoxElementInstID);
-
-	const int textureWidth = initialPopUpTextBoxGlobalRect.width + 14;
-	const int textureHeight = initialPopUpTextBoxGlobalRect.height + 18;
-	const UiTextureID textureID = uiManager.getOrAddTexture(ChooseClassQuestionsUiView::InitialPopUpPatternType, textureWidth, textureHeight, textureManager, renderer);
-
-	UiElementInitInfo textureElementInitInfo;
-	textureElementInitInfo.name = "ChooseClassQuestionsInitialPopUpTexture";
-	textureElementInitInfo.position = ChooseClassQuestionsUiView::InitialPopUpTextureCenterPoint;
-	textureElementInitInfo.pivotType = UiPivotType::Middle;
-	textureElementInitInfo.drawOrder = 0;
-	uiManager.createImage(textureElementInitInfo, textureID, state.initialPopUpContextInstID, renderer);
-
-	UiElementInitInfo backButtonElementInitInfo;
-	backButtonElementInitInfo.name = "ChooseClassQuestionsInitialPopUpBackButton";
-	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	backButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo backButtonInitInfo;
-	backButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	backButtonInitInfo.callback = ChooseClassQuestionsUI::onInitialPopUpBackButtonSelected;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.initialPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseClassQuestionsUI::onInitialPopUpBackInputAction, ContextName_InitialPopUp, inputManager);
 	uiManager.setContextEnabled(state.initialPopUpContextInstID, true);
 }
 
@@ -506,111 +463,12 @@ void ChooseClassQuestionsUI::showSuggestedClassPopUp(const CharacterClassDefinit
 	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	InputManager &inputManager = game.inputManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.suggestedClassPopUpContextInstID, inputManager, renderer);
-
+	
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	UiElementInitInfo descriptionTextBoxElementInitInfo;
-	descriptionTextBoxElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpDescriptionTextBox";
-	descriptionTextBoxElementInitInfo.position = ChooseClassQuestionsUiView::SuggestedClassPopUpTextCenterPoint;
-	descriptionTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	descriptionTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo descriptionTextBoxInitInfo;
-	descriptionTextBoxInitInfo.text = ChooseClassQuestionsUiModel::getSuggestedClassPopUpText(charClassDef);
-	descriptionTextBoxInitInfo.fontName = ChooseClassQuestionsUiView::SuggestedClassPopUpFontName;
-	descriptionTextBoxInitInfo.defaultColor = ChooseClassQuestionsUiView::SuggestedClassPopUpTextColor;
-	descriptionTextBoxInitInfo.alignment = ChooseClassQuestionsUiView::SuggestedClassPopUpTextAlignment;
-	descriptionTextBoxInitInfo.lineSpacing = ChooseClassQuestionsUiView::SuggestedClassPopUpLineSpacing;
-	const UiElementInstanceID descriptionTextBoxElementInstID = uiManager.createTextBox(descriptionTextBoxElementInitInfo, descriptionTextBoxInitInfo, state.suggestedClassPopUpContextInstID, renderer);
-	const Rect descriptionTextBoxRect = uiManager.getTransformGlobalRect(descriptionTextBoxElementInstID);
-
-	UiElementInitInfo descriptionImageElementInitInfo;
-	descriptionImageElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpDescriptionImage";
-	descriptionImageElementInitInfo.position = descriptionTextBoxRect.getCenter();
-	descriptionImageElementInitInfo.pivotType = UiPivotType::Middle;
-	descriptionImageElementInitInfo.drawOrder = 0;
-
-	const int descriptionImageTextureWidth = descriptionTextBoxRect.width + 26;
-	const int descriptionImageTextureHeight = std::max(descriptionTextBoxRect.height + 12, 40); // Parchment minimum height
-	const UiTextureID descriptionImageTextureID = uiManager.getOrAddTexture(ChooseClassQuestionsUiView::InitialPopUpPatternType, descriptionImageTextureWidth, descriptionImageTextureHeight, textureManager, renderer);
-	const UiElementInstanceID descriptionImageElementInstID = uiManager.createImage(descriptionImageElementInitInfo, descriptionImageTextureID, state.suggestedClassPopUpContextInstID, renderer);
-	const Rect descriptionImageRect = uiManager.getTransformGlobalRect(descriptionImageElementInstID);
-
-	const int buttonImageTextureWidth = descriptionImageTextureWidth;
-	const int buttonImageTextureHeight = 40; // Parchment minimum height
-	const UiTextureID buttonImageTextureID = uiManager.getOrAddTexture(ChooseClassQuestionsUiView::InitialPopUpPatternType, buttonImageTextureWidth, buttonImageTextureHeight, textureManager, renderer);
-
-	UiElementInitInfo yesTextBoxElementInitInfo;
-	yesTextBoxElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpYesTextBox";
-	yesTextBoxElementInitInfo.position = descriptionImageRect.getCenter() + Int2(0, (descriptionImageTextureHeight / 2) + (buttonImageTextureHeight / 2) + 1);
-	yesTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	yesTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo yesTextBoxInitInfo;
-	yesTextBoxInitInfo.text = exeData.travel.diseaseRiskOfDeathYes;
-	yesTextBoxInitInfo.fontName = ChooseClassQuestionsUiView::SuggestedClassPopUpFontName;
-	yesTextBoxInitInfo.defaultColor = ChooseClassQuestionsUiView::SuggestedClassPopUpTextColor;
-	yesTextBoxInitInfo.alignment = ChooseClassQuestionsUiView::SuggestedClassPopUpTextAlignment;
-	yesTextBoxInitInfo.lineSpacing = ChooseClassQuestionsUiView::SuggestedClassPopUpLineSpacing;
-	const UiElementInstanceID yesTextBoxElementInstID = uiManager.createTextBox(yesTextBoxElementInitInfo, yesTextBoxInitInfo, state.suggestedClassPopUpContextInstID, renderer);
-	const Rect yesTextBoxRect = uiManager.getTransformGlobalRect(yesTextBoxElementInstID);
-
-	UiElementInitInfo yesImageElementInitInfo;
-	yesImageElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpYesImage";
-	yesImageElementInitInfo.position = yesTextBoxRect.getCenter();
-	yesImageElementInitInfo.pivotType = UiPivotType::Middle;
-	yesImageElementInitInfo.drawOrder = 0;
-	uiManager.createImage(yesImageElementInitInfo, buttonImageTextureID, state.suggestedClassPopUpContextInstID, renderer);
-
-	UiElementInitInfo yesButtonElementInitInfo;
-	yesButtonElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpYesButton";
-	yesButtonElementInitInfo.position = yesTextBoxRect.getCenter();
-	yesButtonElementInitInfo.pivotType = UiPivotType::Middle;
-	yesButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo yesButtonInitInfo;
-	yesButtonInitInfo.callback = ChooseClassQuestionsUI::onSuggestedClassPopUpYesButtonSelected;
-	yesButtonInitInfo.contentElementName = yesImageElementInitInfo.name;
-	uiManager.createButton(yesButtonElementInitInfo, yesButtonInitInfo, state.suggestedClassPopUpContextInstID);
-
-	UiElementInitInfo noTextBoxElementInitInfo;
-	noTextBoxElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpNoTextBox";
-	noTextBoxElementInitInfo.position = yesTextBoxRect.getCenter() + Int2(0, buttonImageTextureHeight);
-	noTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	noTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo noTextBoxInitInfo;
-	noTextBoxInitInfo.text = exeData.travel.diseaseRiskOfDeathNo;
-	noTextBoxInitInfo.fontName = ChooseClassQuestionsUiView::SuggestedClassPopUpFontName;
-	noTextBoxInitInfo.defaultColor = ChooseClassQuestionsUiView::SuggestedClassPopUpTextColor;
-	noTextBoxInitInfo.alignment = ChooseClassQuestionsUiView::SuggestedClassPopUpTextAlignment;
-	noTextBoxInitInfo.lineSpacing = ChooseClassQuestionsUiView::SuggestedClassPopUpLineSpacing;
-	const UiElementInstanceID noTextBoxElementInstID = uiManager.createTextBox(noTextBoxElementInitInfo, noTextBoxInitInfo, state.suggestedClassPopUpContextInstID, renderer);
-	const Rect noTextBoxRect = uiManager.getTransformGlobalRect(noTextBoxElementInstID);
-
-	UiElementInitInfo noImageElementInitInfo;
-	noImageElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpNoImage";
-	noImageElementInitInfo.position = noTextBoxRect.getCenter();
-	noImageElementInitInfo.pivotType = UiPivotType::Middle;
-	noImageElementInitInfo.drawOrder = 0;
-	uiManager.createImage(noImageElementInitInfo, buttonImageTextureID, state.suggestedClassPopUpContextInstID, renderer);
-
-	UiElementInitInfo noButtonElementInitInfo;
-	noButtonElementInitInfo.name = "ChooseClassQuestionsSuggestedClassPopUpNoButton";
-	noButtonElementInitInfo.position = noTextBoxRect.getCenter();
-	noButtonElementInitInfo.pivotType = UiPivotType::Middle;
-	noButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo noButtonInitInfo;
-	noButtonInitInfo.callback = ChooseClassQuestionsUI::onSuggestedClassPopUpNoButtonSelected;
-	noButtonInitInfo.contentElementName = noImageElementInitInfo.name;
-	uiManager.createButton(noButtonElementInitInfo, noButtonInitInfo, state.suggestedClassPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseClassQuestionsUI::onSuggestedClassPopUpBackInputAction, ContextName_SuggestedClassPopUp, inputManager);
+	const UiElementInstanceID suggestedClassPopUpMessageBoxElementInstID = uiManager.getElementByName("ChooseClassQuestionsSuggestedClassPopUpMessageBox");
+	uiManager.setMessageBoxTitleText(suggestedClassPopUpMessageBoxElementInstID, ChooseClassQuestionsUiModel::getSuggestedClassPopUpText(charClassDef).c_str());
+	uiManager.setMessageBoxButtonText(suggestedClassPopUpMessageBoxElementInstID, 0, exeData.travel.diseaseRiskOfDeathYes.c_str());
+	uiManager.setMessageBoxButtonText(suggestedClassPopUpMessageBoxElementInstID, 1, exeData.travel.diseaseRiskOfDeathNo.c_str());
 
 	uiManager.setContextEnabled(state.suggestedClassPopUpContextInstID, true);
 }

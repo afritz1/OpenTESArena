@@ -1,6 +1,5 @@
 #pragma once
 
-#include "../Assets/TextureAsset.h"
 #include "../Assets/TextureUtils.h"
 #include "../Rendering/RenderTextureUtils.h"
 
@@ -15,8 +14,7 @@ struct UiImage
 
 struct UiImageSlicedInitInfo
 {
-	TextureAsset textureAsset; // Must be 9 textures.
-	TextureAsset paletteAsset;
+	UiTexturePatternType patternType;
 	std::string contentElementName;
 	int minimumWidth;
 	int minimumHeight;
@@ -31,8 +29,7 @@ struct UiImageSliced
 	static constexpr int TEXTURE_COUNT = 9;
 
 	UiTextureID textureID; // Owned by this image, must be freed.
-	TextureBuilderID textureBuilderIDs[TEXTURE_COUNT];
-	PaletteID paletteID;
+	UiTexturePatternType patternType; // Re-populates texture when dirty.
 	std::string contentElementName;
 	int minimumWidth;
 	int minimumHeight;
@@ -42,8 +39,8 @@ struct UiImageSliced
 
 	UiImageSliced();
 
-	void init(UiTextureID textureID, Span<const TextureBuilderID> textureBuilderIDs, PaletteID paletteID,
-		const std::string &contentElementName, int minimumWidth, int minimumHeight, int paddingWidth, int paddingHeight);
+	void init(UiTextureID textureID, UiTexturePatternType patternType, const std::string &contentElementName,
+		int minimumWidth, int minimumHeight, int paddingWidth, int paddingHeight);
 
 	void free(Renderer &renderer);
 };

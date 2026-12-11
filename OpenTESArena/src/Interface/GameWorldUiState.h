@@ -73,7 +73,9 @@ struct GameWorldUiState
 	UiContextInstanceID lootPopUpContextInstID;
 	UiContextInstanceID campModalContextInstID;
 	UiContextInstanceID campManualHoursModalContextInstID;
-	UiContextInstanceID conversationModalContextInstID;
+	UiContextInstanceID conversationTopicsModalContextInstID;
+	UiContextInstanceID conversationListModalContextInstID;
+	// @todo conversation barter context
 	UiContextInstanceID shopkeeperBgContextInstID; // Just decoration, no interaction.
 
 	UiTextureID statusBarsTextureID; // Health + stamina + spell points.
@@ -102,6 +104,9 @@ struct GameWorldUiState
 	double triggerTextRemainingSeconds, actionTextRemainingSeconds, effectTextRemainingSeconds;
 
 	double playerHurtRemainingSeconds;
+
+	GameWorldPopUpClosedCallback textPopUpClosedCallback;
+	std::function<void()> lootPopUpClosedCallback;
 
 	std::string campManualHoursInputText; // Number of hours to manually rest.
 
@@ -233,6 +238,7 @@ namespace GameWorldUI
 	void onPlayerPositionInputAction(const InputActionCallbackValues &values);
 	void onPauseMenuInputAction(const InputActionCallbackValues &values);
 
+	void onCloseConversationInputAction(const InputActionCallbackValues &values);
 	void onNpcWhoAreYouInputAction(const InputActionCallbackValues &values);
 	void onNpcWhereIsInputAction(const InputActionCallbackValues &values);
 	void onNpcRumorsInputAction(const InputActionCallbackValues &values);
@@ -267,6 +273,28 @@ namespace GameWorldUI
 	void onTempleCureInputAction(const InputActionCallbackValues &values);
 	void onTempleHealInputAction(const InputActionCallbackValues &values);
 	void onTempleExitInputAction(const InputActionCallbackValues &values);
+
+	void onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType);
+	void onTextPopUpBackInputAction(const InputActionCallbackValues &values);
+
+	void onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType);
+	void onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButtonType);
+	void onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType);
+	void onLootPopUpBackInputAction(const InputActionCallbackValues &values);
+	void onLootPopUpMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
+
+	void onCampModalManualHoursButtonSelected(MouseButtonType mouseButtonType);
+	void onCampModalUntilHealedButtonSelected(MouseButtonType mouseButtonType);
+	void onCampModalBackButtonSelected(MouseButtonType mouseButtonType);
+	void onCampModalManualHoursInputAction(const InputActionCallbackValues &values);
+	void onCampModalUntilHealedInputAction(const InputActionCallbackValues &values);
+	void onCampModalBackInputAction(const InputActionCallbackValues &values);
+
+	void onCampManualHoursModalBackButtonSelected(MouseButtonType mouseButtonType);
+	void onCampManualHoursModalAcceptInputAction(const InputActionCallbackValues &values);
+	void onCampManualHoursModalBackInputAction(const InputActionCallbackValues &values);
+	void onCampManualHoursModalBackspaceInputAction(const InputActionCallbackValues &values);
+	void onCampManualHoursModalTextInput(const std::string_view text);
 
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
@@ -311,7 +339,19 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernRumorsWorkButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleBlessButtonSelected),
 		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleCureButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected)
+		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onTextPopUpBackButtonSelected),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxUpButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxDownButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackButtonSelected),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onCampModalManualHoursButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onCampModalUntilHealedButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onCampModalBackButtonSelected),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
@@ -365,6 +405,18 @@ namespace GameWorldUI
 		DECLARE_UI_FUNC(GameWorldUI, onTempleBlessInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleCureInputAction),
 		DECLARE_UI_FUNC(GameWorldUI, onTempleHealInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction)
+		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onTextPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackInputAction),
+
+		DECLARE_UI_FUNC(GameWorldUI, onCampModalBackInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampModalManualHoursInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampModalUntilHealedInputAction),
+		
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalAcceptInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackspaceInputAction)
 	};
 }

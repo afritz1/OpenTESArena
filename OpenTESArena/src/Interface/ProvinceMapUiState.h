@@ -31,8 +31,6 @@ struct ProvinceMapUiState
 
 	UiTextureID backgroundTextureID;
 
-	UiTextureID searchInputImageTextureID;
-
 	ProvinceMapLocationTextures cityStateTextures, townTextures, villageTextures, dungeonTextures, staffDungeonTextures;
 	AnimationState blinkState;
 	ProvinceDefinitionID provinceDefID;
@@ -57,11 +55,7 @@ namespace ProvinceMapUI
 	void showDiseaseWarningPopUp();
 	void onPauseChanged(bool paused);
 
-	// @todo makeDiseasedWarningPopUp() when the player is diseased
-
 	void onSearchResultsListLocationSelected(int locationID);
-	void onSearchResultsListUpButtonSelected(MouseButtonType mouseButtonType);
-	void onSearchResultsListDownButtonSelected(MouseButtonType mouseButtonType);
 
 	void onMouseMotion(Game &game, int dx, int dy);
 
@@ -69,22 +63,53 @@ namespace ProvinceMapUI
 
 	void onBackInputAction(const InputActionCallbackValues &values);
 
+	void onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType);
+	void onTextPopUpBackInputAction(const InputActionCallbackValues &values);
+
+	void onSearchInputBackButtonSelected(MouseButtonType mouseButtonType);
 	void onSearchInputTextInput(const std::string_view text);
 	void onSearchInputAcceptInputAction(const InputActionCallbackValues &values);
 	void onSearchInputBackInputAction(const InputActionCallbackValues &values);
 	void onSearchInputBackspaceInputAction(const InputActionCallbackValues &values);
 
+	void onSearchResultsListBoxUpButtonSelected(MouseButtonType mouseButtonType);
+	void onSearchResultsListBoxDownButtonSelected(MouseButtonType mouseButtonType);
+	void onSearchResultsBackButtonSelected(MouseButtonType mouseButtonType);
 	void onSearchResultsMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
-
 	void onSearchResultsBackInputAction(const InputActionCallbackValues &values);
+
+	void onDiseaseWarningYesButtonSelected(MouseButtonType mouseButtonType);
+	void onDiseaseWarningNoButtonSelected(MouseButtonType mouseButtonType);
+	void onDiseaseWarningBackInputAction(const InputActionCallbackValues &values);
 
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ProvinceMapUI, onFullscreenButtonSelected)
+		DECLARE_UI_FUNC(ProvinceMapUI, onFullscreenButtonSelected),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onTextPopUpBackButtonSelected),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputBackButtonSelected),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsListBoxUpButtonSelected),
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsListBoxDownButtonSelected),
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsBackButtonSelected),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onDiseaseWarningYesButtonSelected),
+		DECLARE_UI_FUNC(ProvinceMapUI, onDiseaseWarningNoButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ProvinceMapUI, onBackInputAction)
+		DECLARE_UI_FUNC(ProvinceMapUI, onBackInputAction),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onTextPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputAcceptInputAction),
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputBackInputAction),
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputBackspaceInputAction),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsBackInputAction),
+		
+		DECLARE_UI_FUNC(ProvinceMapUI, onDiseaseWarningBackInputAction)
 	};
 }

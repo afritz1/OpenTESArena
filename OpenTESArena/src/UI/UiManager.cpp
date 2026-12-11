@@ -643,38 +643,6 @@ UiElementInstanceID UiManager::createImageSliced(const UiElementInitInfo &initIn
 		return -1;
 	}
 
-	const std::string &textureFilename = imageSlicedInitInfo.textureAsset.filename;
-	const TextureBuilderIdGroup textureBuilderIdGroup = textureManager.getTextureBuilderIDs(textureFilename.c_str());
-	if (!textureBuilderIdGroup.isValid())
-	{
-		DebugLogErrorFormat("Missing texture asset \"%s\" for image sliced (context %s).", textureFilename.c_str(), contextName);
-		this->imageSliceds.free(imageSlicedInstID);
-		this->transforms.free(transformInstID);
-		this->elements.free(elementInstID);
-		return -1;
-	}
-	else if (textureBuilderIdGroup.count != UiImageSliced::TEXTURE_COUNT)
-	{
-		DebugLogErrorFormat("Texture asset \"%s\" for image sliced has %d textures, needs 9 (context %s).", textureFilename.c_str(), textureBuilderIdGroup.count, contextName);
-		this->imageSliceds.free(imageSlicedInstID);
-		this->transforms.free(transformInstID);
-		this->elements.free(elementInstID);
-		return -1;
-	}
-
-	TextureBuilderID textureBuilderIDs[UiImageSliced::TEXTURE_COUNT];
-	std::iota(std::begin(textureBuilderIDs), std::end(textureBuilderIDs), textureBuilderIdGroup.getID(0));
-
-	const PaletteID paletteID = textureManager.getPaletteID(imageSlicedInitInfo.paletteAsset);
-	if (paletteID < 0)
-	{
-		DebugLogErrorFormat("Missing palette \"%s\" for image sliced (context %s).", imageSlicedInitInfo.paletteAsset.filename.c_str(), contextName);
-		this->imageSliceds.free(imageSlicedInstID);
-		this->transforms.free(transformInstID);
-		this->elements.free(elementInstID);
-		return -1;
-	}
-
 	Int2 contentSize = initInfo.size; // Can't rely on content element having been created yet so can't support Content type here.	
 	if (contentSize != Int2::Zero)
 	{
@@ -685,7 +653,7 @@ UiElementInstanceID UiManager::createImageSliced(const UiElementInitInfo &initIn
 	const UiTextureID textureID = this->invalidTextureID; // To be generated later this frame.
 
 	UiImageSliced &imageSliced = this->imageSliceds.get(imageSlicedInstID);
-	imageSliced.init(textureID, textureBuilderIDs, paletteID, imageSlicedInitInfo.contentElementName, imageSlicedInitInfo.minimumWidth, imageSlicedInitInfo.minimumHeight, imageSlicedInitInfo.paddingWidth, imageSlicedInitInfo.paddingHeight);
+	imageSliced.init(textureID, imageSlicedInitInfo.patternType, imageSlicedInitInfo.contentElementName, imageSlicedInitInfo.minimumWidth, imageSlicedInitInfo.minimumHeight, imageSlicedInitInfo.paddingWidth, imageSlicedInitInfo.paddingHeight);
 
 	UiTransform &transform = this->transforms.get(transformInstID);
 	transform.init(initInfo.position, contentSize, initInfo.sizeType, initInfo.pivotType);
@@ -838,6 +806,16 @@ void UiManager::setTextBoxText(UiElementInstanceID elementInstID, const char *st
 	textBox.dirty = true;
 }
 
+void UiManager::setTextBoxFont(UiElementInstanceID elementInstID, const char *fontName)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::TextBox);
+	UiTextBox &textBox = this->textBoxes.get(element.textBoxInstID);
+	textBox.fontDefID = FontLibrary::getInstance().getDefinitionID(fontName);
+	textBox.dirty = true;
+}
+
 void UiManager::setTextBoxColor(UiElementInstanceID elementInstID, Color color)
 {
 	UiElement &element = this->elements.get(elementInstID);
@@ -845,6 +823,16 @@ void UiManager::setTextBoxColor(UiElementInstanceID elementInstID, Color color)
 	DebugAssert(element.type == UiElementType::TextBox);
 	UiTextBox &textBox = this->textBoxes.get(element.textBoxInstID);
 	textBox.defaultColor = color;
+	textBox.dirty = true;
+}
+
+void UiManager::setTextBoxAlignment(UiElementInstanceID elementInstID, TextAlignment alignment)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::TextBox);
+	UiTextBox &textBox = this->textBoxes.get(element.textBoxInstID);
+	textBox.alignment = alignment;
 	textBox.dirty = true;
 }
 
@@ -1355,7 +1343,7 @@ Rect UiManager::getMessageBoxButtonGlobalRect(UiElementInstanceID elementInstID,
 
 	DebugAssert(element.type == UiElementType::MessageBox);
 	const UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
-	
+
 	const Rect messageBoxGlobalRect = this->getTransformGlobalRect(elementInstID);
 	const Rect buttonLocalRect = messageBox.getButtonTextureRect(buttonIndex);
 	const Rect buttonGlobalRect(
@@ -1395,6 +1383,18 @@ void UiManager::setMessageBoxTitleText(UiElementInstanceID elementInstID, const 
 	messageBox.dirty = true;
 }
 
+void UiManager::setMessageBoxButtonCount(UiElementInstanceID elementInstID, int buttonCount)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssert(buttonCount >= 0);
+	DebugAssert(buttonCount <= UI_MESSAGE_BOX_MAX_BUTTONS);
+	messageBox.buttonCount = buttonCount;
+	messageBox.dirty = true;
+}
+
 void UiManager::setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text)
 {
 	UiElement &element = this->elements.get(elementInstID);
@@ -1403,6 +1403,29 @@ void UiManager::setMessageBoxButtonText(UiElementInstanceID elementInstID, int b
 	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
 	DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
 	messageBox.buttonTexts[buttonIndex] = text;
+	messageBox.dirty = true;
+}
+
+void UiManager::setMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex, const UiMessageBoxButtonCallback &callback)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
+	messageBox.buttonCallbacks[buttonIndex] = callback;
+	messageBox.dirty = true;
+}
+
+void UiManager::clearMessageBoxButtons(UiElementInstanceID elementInstID)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	std::fill(std::begin(messageBox.buttonTexts), std::end(messageBox.buttonTexts), "");
+	std::fill(std::begin(messageBox.buttonCallbacks), std::end(messageBox.buttonCallbacks), [](MouseButtonType) { });
+	messageBox.buttonCount = 0;
 	messageBox.dirty = true;
 }
 
@@ -1576,6 +1599,32 @@ void UiManager::addTextInputListener(const TextInputCallback &callback, const ch
 	context.textInputListenerIDs.emplace_back(listenerID);
 }
 
+void UiManager::clearInputActionListeners(const char *contextName, InputManager &inputManager)
+{
+	const UiContextInstanceID contextInstID = this->getContextByName(contextName);
+	UiContext &context = this->contexts.get(contextInstID);
+
+	for (const InputListenerID id : context.inputActionListenerIDs)
+	{
+		inputManager.removeListener(id);
+	}
+
+	context.inputActionListenerIDs.clear();
+}
+
+void UiManager::clearMouseScrollChangedListeners(const char *contextName, InputManager &inputManager)
+{
+	const UiContextInstanceID contextInstID = this->getContextByName(contextName);
+	UiContext &context = this->contexts.get(contextInstID);
+
+	for (const InputListenerID id : context.mouseScrollChangedListenerIDs)
+	{
+		inputManager.removeListener(id);
+	}
+
+	context.mouseScrollChangedListenerIDs.clear();
+}
+
 UiContextInstanceID UiManager::createContext(const UiContextInitInfo &initInfo)
 {
 	if (initInfo.name.empty())
@@ -1609,7 +1658,7 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 {
 	UiContextInitInfo contextInitInfo;
 	contextInitInfo.name = contextDef.name;
-	contextInitInfo.drawOrder = 0; // Always first when coming from UI asset (no popups in assets yet).
+	contextInitInfo.drawOrder = contextDef.drawOrder;
 
 	UiContextInstanceID contextInstID = this->createContext(contextInitInfo);
 	if (contextInstID < 0)
@@ -1634,8 +1683,7 @@ UiContextInstanceID UiManager::createContext(const UiContextDefinition &contextD
 	auto imageSlicedDefToInitInfo = [](const UiImageSlicedDefinition &def)
 	{
 		UiImageSlicedInitInfo initInfo;
-		initInfo.textureAsset = def.texture;
-		initInfo.paletteAsset = def.palette;
+		initInfo.patternType = def.patternType;
 		initInfo.contentElementName = def.contentElementName;
 		initInfo.minimumWidth = def.minimumWidth;
 		initInfo.minimumHeight = def.minimumHeight;
@@ -2374,7 +2422,7 @@ void UiManager::updateTexturesPostLayout(TextureManager &textureManager, Rendere
 		}
 
 		Span2D<uint32_t> dstTexels = lockedTexture.getTexels32();
-		TextureUtils::populate9SlicedTexture(imageSliced.textureBuilderIDs, imageSliced.paletteID, dstTexels, textureManager, renderer);
+		TextureUtils::populateGeneratedTexture(imageSliced.patternType, dstTexels, textureManager, renderer);
 		renderer.unlockUiTexture(imageSliced.textureID);
 
 		imageSliced.dirty = false;

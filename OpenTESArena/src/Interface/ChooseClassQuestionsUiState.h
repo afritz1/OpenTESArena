@@ -76,8 +76,13 @@ namespace ChooseClassQuestionsUI
 
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onScrollDownButtonSelected),
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onScrollUpButtonSelected),
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onScrollDownButtonSelected)
+
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onInitialPopUpBackButtonSelected),
+		
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onSuggestedClassPopUpYesButtonSelected),
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onSuggestedClassPopUpNoButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
@@ -85,6 +90,10 @@ namespace ChooseClassQuestionsUI
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onBackInputAction),
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onAInputAction),
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onBInputAction),
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onCInputAction)
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onCInputAction),
+		
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onInitialPopUpBackInputAction),
+		
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onSuggestedClassPopUpBackInputAction)
 	};
 }

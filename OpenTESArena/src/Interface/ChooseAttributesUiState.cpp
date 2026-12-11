@@ -21,15 +21,16 @@
 
 namespace
 {
-	constexpr char ContextName_InitialPopUp[] = "ChooseAttributesInitialPopUp";
-	constexpr char ContextName_SaveReroll[] = "ChooseAttributesSaveReroll";
-	constexpr char ContextName_RemainingPointsPopUp[] = "ChooseAttributesRemainingPointsPopUp";
-	constexpr char ContextName_PortraitPopUp[] = "ChooseAttributesPortraitPopUp";
+	constexpr char ContextName_InitialPopUp[] = "ChooseAttributes_InitialPopUp";
+	constexpr char ContextName_SaveRerollPopUp[] = "ChooseAttributes_SaveRerollPopUp";
+	constexpr char ContextName_RemainingPointsPopUp[] = "ChooseAttributes_RemainingPointsPopUp";
+	constexpr char ContextName_PortraitPopUp[] = "ChooseAttributes_PortraitPopUp";
 
-	constexpr char PlayerHealthTextBoxElementName[] = "ChooseAttributesHealthTextBox";
-	constexpr char PlayerStaminaTextBoxElementName[] = "ChooseAttributesStaminaTextBox";
-	constexpr char PlayerSpellPointsTextBoxElementName[] = "ChooseAttributesSpellPointsTextBox";
-	constexpr char BonusPointsTextBoxElementName[] = "ChooseAttributesBonusPointsTextBox";
+	constexpr char ElementName_PlayerHeadImage[] = "ChooseAttributesPlayerHeadImage";
+	constexpr char ElementName_PlayerHealthTextBox[] = "ChooseAttributesHealthTextBox";
+	constexpr char ElementName_PlayerStaminaTextBox[] = "ChooseAttributesStaminaTextBox";
+	constexpr char ElementName_PlayerSpellPointsTextBox[] = "ChooseAttributesSpellPointsTextBox";
+	constexpr char ElementName_BonusPointsTextBox[] = "ChooseAttributesBonusPointsTextBox";
 
 	std::string GetPrimaryAttributeTextBoxElementName(const char *attributeName)
 	{
@@ -133,7 +134,7 @@ namespace
 		const std::string newAttributeValueText = std::to_string(attribute.maxValue);
 		uiManager.setTextBoxText(attributeTextBoxElementInstID, newAttributeValueText.c_str());
 
-		const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(BonusPointsTextBoxElementName);
+		const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_BonusPointsTextBox);
 		const std::string newBonusPointsValueText = std::to_string(charCreationState.bonusPoints);
 		uiManager.setTextBoxText(bonusPointsTextBoxElementInstID, newBonusPointsValueText.c_str());
 
@@ -179,6 +180,36 @@ void ChooseAttributesUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(ChooseAttributesUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
+	const TextureAsset bodyTextureAsset = ChooseAttributesUiView::getBodyTextureAsset(game);
+	const TextureAsset bodyPaletteTextureAsset = CharacterSheetUiView::getPaletteTextureAsset();
+	const UiTextureID playerBackgroundTextureID = uiManager.getOrAddTexture(bodyTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	const UiElementInstanceID playerBackgroundElementInstID = uiManager.getElementByName("ChooseAttributesPlayerBackground");
+	uiManager.setImageTexture(playerBackgroundElementInstID, playerBackgroundTextureID);
+
+	const Buffer<TextureAsset> headTextureAssets = ChooseAttributesUiView::getHeadTextureAssets(game);
+	state.headTextureIDs.init(headTextureAssets.getCount());
+	for (int i = 0; i < headTextureAssets.getCount(); i++)
+	{
+		const TextureAsset &headTextureAsset = headTextureAssets[i];
+		state.headTextureIDs[i] = uiManager.getOrAddTexture(headTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	}
+
+	const UiElementInstanceID headImageElementInstID = uiManager.getElementByName(ElementName_PlayerHeadImage);
+	uiManager.setTransformPosition(headImageElementInstID, ChooseAttributesUiView::getHeadOffset(game));
+	uiManager.setImageTexture(headImageElementInstID, state.headTextureIDs[0]);
+
+	const TextureAsset pantsTextureAsset = ChooseAttributesUiView::getPantsTextureAsset(game);
+	const UiTextureID pantsTextureID = uiManager.getOrAddTexture(pantsTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	const UiElementInstanceID pantsImageElementInstID = uiManager.getElementByName("ChooseAttributesPlayerPantsImage");
+	uiManager.setTransformPosition(pantsImageElementInstID, ChooseAttributesUiView::getPantsOffset(game));
+	uiManager.setImageTexture(pantsImageElementInstID, pantsTextureID);
+
+	const TextureAsset shirtTextureAsset = ChooseAttributesUiView::getShirtTextureAsset(game);
+	const UiTextureID shirtTextureID = uiManager.getOrAddTexture(shirtTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
+	const UiElementInstanceID shirtImageElementInstID = uiManager.getElementByName("ChooseAttributesPlayerShirtImage");
+	uiManager.setTransformPosition(shirtImageElementInstID, ChooseAttributesUiView::getShirtOffset(game));
+	uiManager.setImageTexture(shirtImageElementInstID, shirtTextureID);
+
 	const std::string playerNameText = CharacterCreationUiModel::getPlayerName(game);
 	const UiElementInstanceID playerNameTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesPlayerNameTextBox");
 	uiManager.setTextBoxText(playerNameTextBoxElementInstID, playerNameText.c_str());
@@ -203,215 +234,39 @@ void ChooseAttributesUI::create(Game &game)
 	ChooseAttributesUI::updateDerivedAttributes();
 	ChooseAttributesUI::updateGold();
 	ChooseAttributesUI::updateBonusPoints();
-
-	UiElementInitInfo playerBackgroundImageElementInitInfo;
-	playerBackgroundImageElementInitInfo.name = "ChooseAttributesPlayerBackground";
-	playerBackgroundImageElementInitInfo.drawOrder = 0;
-
-	const TextureAsset bodyTextureAsset = ChooseAttributesUiView::getBodyTextureAsset(game);
-	const TextureAsset bodyPaletteTextureAsset = CharacterSheetUiView::getPaletteTextureAsset();
-	const UiTextureID playerBackgroundTextureID = uiManager.getOrAddTexture(bodyTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(playerBackgroundImageElementInitInfo, playerBackgroundTextureID, state.contextInstID, renderer);
-
-	UiElementInitInfo playerHeadImageElementInitInfo;
-	playerHeadImageElementInitInfo.name = "ChooseAttributesPlayerHead";
-	playerHeadImageElementInitInfo.position = ChooseAttributesUiView::getHeadOffset(game);
-	playerHeadImageElementInitInfo.drawOrder = 1;
-
-	const Buffer<TextureAsset> headTextureAssets = ChooseAttributesUiView::getHeadTextureAssets(game);
-	state.headTextureIDs.init(headTextureAssets.getCount());
-	for (int i = 0; i < headTextureAssets.getCount(); i++)
-	{
-		const TextureAsset &headTextureAsset = headTextureAssets[i];
-		state.headTextureIDs[i] = uiManager.getOrAddTexture(headTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	}
-
-	uiManager.createImage(playerHeadImageElementInitInfo, state.headTextureIDs[0], state.contextInstID, renderer);
-
-	UiElementInitInfo playerPantsImageElementInitInfo;
-	playerPantsImageElementInitInfo.name = "ChooseAttributesPlayerPants";
-	playerPantsImageElementInitInfo.position = ChooseAttributesUiView::getPantsOffset(game);
-	playerPantsImageElementInitInfo.drawOrder = 2;
-
-	const TextureAsset pantsTextureAsset = ChooseAttributesUiView::getPantsTextureAsset(game);
-	const UiTextureID pantsTextureID = uiManager.getOrAddTexture(pantsTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(playerPantsImageElementInitInfo, pantsTextureID, state.contextInstID, renderer);
-
-	UiElementInitInfo playerShirtImageElementInitInfo;
-	playerShirtImageElementInitInfo.name = "ChooseAttributesPlayerShirt";
-	playerShirtImageElementInitInfo.position = ChooseAttributesUiView::getShirtOffset(game);
-	playerShirtImageElementInitInfo.drawOrder = 3;
-
-	const TextureAsset shirtTextureAsset = ChooseAttributesUiView::getShirtTextureAsset(game);
-	const UiTextureID shirtTextureID = uiManager.getOrAddTexture(shirtTextureAsset, bodyPaletteTextureAsset, textureManager, renderer);
-	uiManager.createImage(playerShirtImageElementInitInfo, shirtTextureID, state.contextInstID, renderer);
-
-	UiContextInitInfo initialPopUpContextInitInfo;
-	initialPopUpContextInitInfo.name = ContextName_InitialPopUp;
-	initialPopUpContextInitInfo.drawOrder = 1;
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextInitInfo);
-
-	UiElementInitInfo initialPopUpTextBoxElementInitInfo;
-	initialPopUpTextBoxElementInitInfo.name = "ChooseAttributesInitialPopUpTextBox";
-	initialPopUpTextBoxElementInitInfo.position = ChooseAttributesUiView::InitialTextCenterPoint;
-	initialPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	initialPopUpTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo initialPopUpTextBoxInitInfo;
-	initialPopUpTextBoxInitInfo.text = ChooseAttributesUiModel::getInitialText(game);
-	initialPopUpTextBoxInitInfo.fontName = ChooseAttributesUiView::InitialTextFontName;
-	initialPopUpTextBoxInitInfo.defaultColor = ChooseAttributesUiView::InitialTextColor;
-	initialPopUpTextBoxInitInfo.alignment = ChooseAttributesUiView::InitialTextAlignment;
-	initialPopUpTextBoxInitInfo.lineSpacing = ChooseAttributesUiView::InitialTextLineSpacing;
-	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.createTextBox(initialPopUpTextBoxElementInitInfo, initialPopUpTextBoxInitInfo, state.initialPopUpContextInstID, renderer);
-	const Rect initialPopUpTextBoxRect = uiManager.getTransformGlobalRect(initialPopUpTextBoxElementInstID);
-
-	UiElementInitInfo initialPopUpImageElementInitInfo;
-	initialPopUpImageElementInitInfo.name = "ChooseAttributesInitialPopUpImage";
-	initialPopUpImageElementInitInfo.position = ChooseAttributesUiView::InitialTextureCenterPoint;
-	initialPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	initialPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int initialPopUpImageTextureWidth = initialPopUpTextBoxRect.width + 12;
-	const int initialPopUpImageTextureHeight = initialPopUpTextBoxRect.height + 12;
-	UiTextureID initialPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::InitialTextPatternType, initialPopUpImageTextureWidth, initialPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(initialPopUpImageElementInitInfo, initialPopUpImageTextureID, state.initialPopUpContextInstID, renderer);
-
-	UiElementInitInfo initialPopUpButtonElementInitInfo;
-	initialPopUpButtonElementInitInfo.name = "ChooseAttributesInitialPopUpButton";
-	initialPopUpButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	initialPopUpButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	initialPopUpButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo initialPopUpButtonInitInfo;
-	initialPopUpButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	initialPopUpButtonInitInfo.callback = ChooseAttributesUI::onInitialPopUpBackButtonSelected;
-	uiManager.createButton(initialPopUpButtonElementInitInfo, initialPopUpButtonInitInfo, state.initialPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onInitialPopUpBackInputAction, ContextName_InitialPopUp, inputManager);
+	
+	// Initial popup.
+	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
+	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
+	
+	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesInitialPopUpTextBox");
+	uiManager.setTextBoxText(initialPopUpTextBoxElementInstID, ChooseAttributesUiModel::getInitialText(game).c_str());
+	uiManager.shrinkTextBoxToFit(initialPopUpTextBoxElementInstID, renderer);
 
 	// Save/Reroll popup.
-	UiContextInitInfo saveRerollContextInitInfo;
-	saveRerollContextInitInfo.name = ContextName_SaveReroll;
-	saveRerollContextInitInfo.drawOrder = 1;
-	state.saveRerollContextInstID = uiManager.createContext(saveRerollContextInitInfo);
+	const UiContextDefinition &saveRerollPopUpContextDef = uiLibrary.getDefinition(ContextName_SaveRerollPopUp);
+	state.saveRerollContextInstID = uiManager.createContext(saveRerollPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiElementInitInfo saveRerollMessageBoxElementInitInfo;
-	saveRerollMessageBoxElementInitInfo.name = "ChooseAttributesSaveRerollMessageBox";
-	saveRerollMessageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
-	saveRerollMessageBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	saveRerollMessageBoxElementInitInfo.drawOrder = 1;
-
-	UiMessageBoxInitInfo saveRerollMessageBoxInitInfo;
-	saveRerollMessageBoxInitInfo.titleText = ChooseAttributesUiModel::getMessageBoxTitleText(game);
-	saveRerollMessageBoxInitInfo.titleFontName = ChooseAttributesUiView::MessageBoxTitleFontName;
-	saveRerollMessageBoxInitInfo.titleTextColor = ChooseAttributesUiView::MessageBoxTitleColor;
-	saveRerollMessageBoxInitInfo.titleMinWidth = 0;
-	saveRerollMessageBoxInitInfo.titleMinHeight = 24;
-	saveRerollMessageBoxInitInfo.titleLineSpacing = 1;
-	saveRerollMessageBoxInitInfo.addButton(ChooseAttributesUiModel::getMessageBoxSaveText(game), ChooseAttributesUI::onSaveRerollSaveButtonSelected);
-	saveRerollMessageBoxInitInfo.addButton(ChooseAttributesUiModel::getMessageBoxRerollText(game), ChooseAttributesUI::onSaveRerollRerollButtonSelected);
-	saveRerollMessageBoxInitInfo.buttonFontName = ChooseAttributesUiView::MessageBoxItemFontName;
-	saveRerollMessageBoxInitInfo.buttonTextColor = ChooseAttributesUiView::MessageBoxItemTextColor;
-	saveRerollMessageBoxInitInfo.buttonMinHeight = 24;
-	saveRerollMessageBoxInitInfo.patternType = ChooseAttributesUiView::MessageBoxPatternType;
-	saveRerollMessageBoxInitInfo.paddingWidth = 6;
-	saveRerollMessageBoxInitInfo.paddingHeight = 0;
-	uiManager.createMessageBox(saveRerollMessageBoxElementInitInfo, saveRerollMessageBoxInitInfo, state.saveRerollContextInstID, textureManager, renderer);
-
-	uiManager.addInputActionListener(InputActionName::SaveAttributes, ChooseAttributesUI::onSaveRerollSaveInputAction, ContextName_SaveReroll, inputManager);
-	uiManager.addInputActionListener(InputActionName::RerollAttributes, ChooseAttributesUI::onSaveRerollRerollInputAction, ContextName_SaveReroll, inputManager);
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onSaveRerollBackInputAction, ContextName_SaveReroll, inputManager);
+	const UiElementInstanceID saveRerollMessageBoxElementInstID = uiManager.getElementByName("ChooseAttributesSaveRerollPopUpMessageBox");
+	uiManager.setMessageBoxTitleText(saveRerollMessageBoxElementInstID, ChooseAttributesUiModel::getMessageBoxTitleText(game).c_str());
+	uiManager.setMessageBoxButtonText(saveRerollMessageBoxElementInstID, 0, ChooseAttributesUiModel::getMessageBoxSaveText(game).c_str());
+	uiManager.setMessageBoxButtonText(saveRerollMessageBoxElementInstID, 1, ChooseAttributesUiModel::getMessageBoxRerollText(game).c_str());
 
 	// Remaining points popup.
-	UiContextInitInfo remainingPointsPopUpContextInitInfo;
-	remainingPointsPopUpContextInitInfo.name = ContextName_RemainingPointsPopUp;
-	remainingPointsPopUpContextInitInfo.drawOrder = 1;
-	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextInitInfo);
+	const UiContextDefinition &remainingPointsPopUpContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
+	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiElementInitInfo remainingPointsPopUpTextBoxElementInitInfo;
-	remainingPointsPopUpTextBoxElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpTextBox";
-	remainingPointsPopUpTextBoxElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	remainingPointsPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	remainingPointsPopUpTextBoxElementInitInfo.drawOrder = 1;
+	const UiElementInstanceID remainingPointsTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesRemainingPointsPopUpTextBox");
+	uiManager.setTextBoxText(remainingPointsTextBoxElementInstID, ChooseAttributesUiModel::getBonusPointsRemainingText(game).c_str());
+	uiManager.shrinkTextBoxToFit(remainingPointsTextBoxElementInstID, renderer);
 
-	UiTextBoxInitInfo remainingPointsPopUpTextBoxInitInfo;
-	remainingPointsPopUpTextBoxInitInfo.text = ChooseAttributesUiModel::getBonusPointsRemainingText(game);
-	remainingPointsPopUpTextBoxInitInfo.fontName = ChooseAttributesUiView::AppearanceTextFontName;
-	remainingPointsPopUpTextBoxInitInfo.defaultColor = ChooseAttributesUiView::AppearanceTextColor;
-	remainingPointsPopUpTextBoxInitInfo.alignment = ChooseAttributesUiView::AppearanceTextAlignment;
-	remainingPointsPopUpTextBoxInitInfo.lineSpacing = ChooseAttributesUiView::AppearanceTextLineSpacing;
-	const UiElementInstanceID remainingPointsPopUpTextBoxElementInstID = uiManager.createTextBox(remainingPointsPopUpTextBoxElementInitInfo, remainingPointsPopUpTextBoxInitInfo, state.remainingPointsPopUpContextInstID, renderer);
-	const Rect remainingPointsPopUpTextBoxRect = uiManager.getTransformGlobalRect(remainingPointsPopUpTextBoxElementInstID);
+	// Attributes saved popup.
+	const UiContextDefinition &portraitPopUpContextDef = uiLibrary.getDefinition(ContextName_PortraitPopUp);
+	state.portraitPopUpContextInstID = uiManager.createContext(portraitPopUpContextDef, inputManager, textureManager, renderer);
 
-	UiElementInitInfo remainingPointsPopUpImageElementInitInfo;
-	remainingPointsPopUpImageElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpImage";
-	remainingPointsPopUpImageElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	remainingPointsPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	remainingPointsPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int remainingPointsPopUpImageTextureWidth = remainingPointsPopUpTextBoxRect.width + 10;
-	const int remainingPointsPopUpImageTextureHeight = remainingPointsPopUpTextBoxRect.height + 12;
-	const UiTextureID remainingPointsPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::AppearanceTextPatternType, remainingPointsPopUpImageTextureWidth, remainingPointsPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(remainingPointsPopUpImageElementInitInfo, remainingPointsPopUpImageTextureID, state.remainingPointsPopUpContextInstID, renderer);
-
-	UiElementInitInfo remainingPointsPopUpBackButtonElementInitInfo;
-	remainingPointsPopUpBackButtonElementInitInfo.name = "ChooseAttributesRemainingPointsPopUpBackButton";
-	remainingPointsPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	remainingPointsPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	remainingPointsPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo remainingPointsPopUpBackButtonInitInfo;
-	remainingPointsPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	remainingPointsPopUpBackButtonInitInfo.callback = ChooseAttributesUI::onRemainingPointsPopUpBackButtonSelected;
-	uiManager.createButton(remainingPointsPopUpBackButtonElementInitInfo, remainingPointsPopUpBackButtonInitInfo, state.remainingPointsPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onRemainingPointsPopUpBackInputAction, ContextName_RemainingPointsPopUp, inputManager);
-
-	// Attributes saved, portrait now available popup.
-	UiContextInitInfo portraitPopUpContextInitInfo;
-	portraitPopUpContextInitInfo.name = ContextName_PortraitPopUp;
-	portraitPopUpContextInitInfo.drawOrder = 1;
-	state.portraitPopUpContextInstID = uiManager.createContext(portraitPopUpContextInitInfo);
-
-	UiElementInitInfo portraitPopUpTextBoxElementInitInfo;
-	portraitPopUpTextBoxElementInitInfo.name = "ChooseAttributesPortraitPopUpTextBox";
-	portraitPopUpTextBoxElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	portraitPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	portraitPopUpTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo portraitPopUpTextBoxInitInfo;
-	portraitPopUpTextBoxInitInfo.text = ChooseAttributesUiModel::getAppearanceText(game);
-	portraitPopUpTextBoxInitInfo.fontName = ChooseAttributesUiView::AppearanceTextFontName;
-	portraitPopUpTextBoxInitInfo.defaultColor = ChooseAttributesUiView::AppearanceTextColor;
-	portraitPopUpTextBoxInitInfo.alignment = ChooseAttributesUiView::AppearanceTextAlignment;
-	portraitPopUpTextBoxInitInfo.lineSpacing = ChooseAttributesUiView::AppearanceTextLineSpacing;
-	const UiElementInstanceID portraitPopUpTextBoxElementInstID = uiManager.createTextBox(portraitPopUpTextBoxElementInitInfo, portraitPopUpTextBoxInitInfo, state.portraitPopUpContextInstID, renderer);
-	const Rect portraitPopUpTextBoxRect = uiManager.getTransformGlobalRect(portraitPopUpTextBoxElementInstID);
-
-	UiElementInitInfo portraitPopUpImageElementInitInfo;
-	portraitPopUpImageElementInitInfo.name = "ChooseAttributesPortraitPopUpImage";
-	portraitPopUpImageElementInitInfo.position = ChooseAttributesUiView::AppearanceTextCenterPoint;
-	portraitPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	portraitPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int portraitPopUpImageTextureWidth = portraitPopUpTextBoxRect.width + 10;
-	const int portraitPopUpImageTextureHeight = portraitPopUpTextBoxRect.height + 12;
-	const UiTextureID portraitPopUpImageTextureID = uiManager.getOrAddTexture(ChooseAttributesUiView::AppearanceTextPatternType, portraitPopUpImageTextureWidth, portraitPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(portraitPopUpImageElementInitInfo, portraitPopUpImageTextureID, state.portraitPopUpContextInstID, renderer);
-
-	UiElementInitInfo portraitPopUpBackButtonElementInitInfo;
-	portraitPopUpBackButtonElementInitInfo.name = "ChooseAttributesPortraitPopUpBackButton";
-	portraitPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	portraitPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	portraitPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo portraitPopUpBackButtonInitInfo;
-	portraitPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	portraitPopUpBackButtonInitInfo.callback = ChooseAttributesUI::onPortraitPopUpBackButtonSelected;
-	uiManager.createButton(portraitPopUpBackButtonElementInitInfo, portraitPopUpBackButtonInitInfo, state.portraitPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, ChooseAttributesUI::onPortraitPopUpBackInputAction, ContextName_PortraitPopUp, inputManager);
+	const UiElementInstanceID portraitTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesPortraitPopUpTextBox");
+	uiManager.setTextBoxText(portraitTextBoxElementInstID, ChooseAttributesUiModel::getAppearanceText(game).c_str());
+	uiManager.shrinkTextBoxToFit(portraitTextBoxElementInstID, renderer);
 
 	// Only enable initial popup at start.
 	uiManager.setContextEnabled(state.saveRerollContextInstID, false);
@@ -530,15 +385,15 @@ void ChooseAttributesUI::updateDerivedAttributes()
 		uiManager.setTextBoxText(derivedAttributeTextBoxElementInstID, derivedAttributeDisplayString.c_str());
 	}
 
-	const UiElementInstanceID healthTextBoxElementInstID = uiManager.getElementByName(PlayerHealthTextBoxElementName);
+	const UiElementInstanceID healthTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerHealthTextBox);
 	const std::string healthValueText = ChooseAttributesUiModel::getPlayerHealth(game);
 	uiManager.setTextBoxText(healthTextBoxElementInstID, healthValueText.c_str());
 
-	const UiElementInstanceID staminaTextBoxElementInstID = uiManager.getElementByName(PlayerStaminaTextBoxElementName);
+	const UiElementInstanceID staminaTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerStaminaTextBox);
 	const std::string staminaValueText = ChooseAttributesUiModel::getPlayerStamina(game);
 	uiManager.setTextBoxText(staminaTextBoxElementInstID, staminaValueText.c_str());
 
-	const UiElementInstanceID spellPointsTextBoxElementInstID = uiManager.getElementByName(PlayerSpellPointsTextBoxElementName);
+	const UiElementInstanceID spellPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerSpellPointsTextBox);
 	const std::string spellPointsValueText = ChooseAttributesUiModel::getPlayerSpellPoints(game);
 	uiManager.setTextBoxText(spellPointsTextBoxElementInstID, spellPointsValueText.c_str());
 }
@@ -562,7 +417,7 @@ void ChooseAttributesUI::updateBonusPoints()
 	UiManager &uiManager = game.uiManager;
 
 	const std::string bonusPointsText = std::to_string(charCreationState.bonusPoints);
-	const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(BonusPointsTextBoxElementName);
+	const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_BonusPointsTextBox);
 	uiManager.setTextBoxText(bonusPointsTextBoxElementInstID, bonusPointsText.c_str());
 }
 
@@ -707,7 +562,7 @@ void ChooseAttributesUI::onPortraitButtonSelected(MouseButtonType mouseButtonTyp
 
 	charCreationState.portraitIndex = newPortraitIndex;
 
-	const UiElementInstanceID headImageElementInstID = uiManager.getElementByName("ChooseAttributesPlayerHead");
+	const UiElementInstanceID headImageElementInstID = uiManager.getElementByName(ElementName_PlayerHeadImage);
 	const UiTextureID newHeadTextureID = state.headTextureIDs[newPortraitIndex];
 	uiManager.setTransformPosition(headImageElementInstID, ChooseAttributesUiView::getHeadOffset(game));
 	uiManager.setImageTexture(headImageElementInstID, newHeadTextureID);
@@ -898,7 +753,7 @@ void ChooseAttributesUI::onInitialPopUpBackInputAction(const InputActionCallback
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollSaveButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -924,15 +779,15 @@ void ChooseAttributesUI::onSaveRerollSaveButtonSelected(MouseButtonType mouseBut
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, false);
 }
 
-void ChooseAttributesUI::onSaveRerollSaveInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesUI::onSaveRerollPopUpSaveInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollSaveButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -951,19 +806,22 @@ void ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType mouseB
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, false);
 }
 
-void ChooseAttributesUI::onSaveRerollRerollInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesUI::onSaveRerollPopUpRerollInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollBackInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesUI::onSaveRerollPopUpBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollRerollButtonSelected(MouseButtonType::Left);
+		ChooseAttributesUiState &state = ChooseAttributesUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
 	}
 }
 

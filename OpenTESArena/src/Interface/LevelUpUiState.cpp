@@ -14,12 +14,12 @@
 
 namespace
 {
-	constexpr char ContextName_RemainingPointsPopUp[] = "LevelUpRemainingPointsPopUp";
+	constexpr char ContextName_RemainingPointsPopUp[] = "LevelUp_RemainingPointsPopUp";
 
-	constexpr char PlayerHealthTextBoxElementName[] = "LevelUpHealthTextBox";
-	constexpr char PlayerStaminaTextBoxElementName[] = "LevelUpStaminaTextBox";
-	constexpr char PlayerSpellPointsTextBoxElementName[] = "LevelUpSpellPointsTextBox";
-	constexpr char BonusPointsTextBoxElementName[] = "LevelUpBonusPointsTextBox";
+	constexpr char ElementName_PlayerHealthTextBox[] = "LevelUpHealthTextBox";
+	constexpr char ElementName_PlayerStaminaTextBox[] = "LevelUpStaminaTextBox";
+	constexpr char ElementName_PlayerSpellPointsTextBox[] = "LevelUpSpellPointsTextBox";
+	constexpr char ElementName_BonusPointsTextBox[] = "LevelUpBonusPointsTextBox";
 
 	std::string GetPrimaryAttributeTextBoxElementName(const char *attributeName)
 	{
@@ -112,7 +112,7 @@ namespace
 		const std::string newAttributeValueText = std::to_string(attribute.maxValue);
 		uiManager.setTextBoxText(attributeTextBoxElementInstID, newAttributeValueText.c_str());
 
-		const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(BonusPointsTextBoxElementName);
+		const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_BonusPointsTextBox);
 		const std::string newBonusPointsValueText = std::to_string(charLevelUpState.bonusPoints);
 		uiManager.setTextBoxText(bonusPointsTextBoxElementInstID, newBonusPointsValueText.c_str());
 
@@ -176,49 +176,11 @@ void LevelUpUI::create(Game &game)
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(LevelUpUI::ContextName, state.contextInstID, game);
 
 	// Remaining points popup.
-	UiContextInitInfo remainingPointsPopUpContextInitInfo;
-	remainingPointsPopUpContextInitInfo.name = ContextName_RemainingPointsPopUp;
-	remainingPointsPopUpContextInitInfo.drawOrder = 1;
-	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextInitInfo);
-
-	UiElementInitInfo remainingPointsPopUpTextBoxElementInitInfo;
-	remainingPointsPopUpTextBoxElementInitInfo.name = "LevelUpRemainingPointsPopUpTextBox";
-	remainingPointsPopUpTextBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
-	remainingPointsPopUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	remainingPointsPopUpTextBoxElementInitInfo.drawOrder = 1;
-
-	UiTextBoxInitInfo remainingPointsPopUpTextBoxInitInfo;
-	remainingPointsPopUpTextBoxInitInfo.text = LevelUpUiModel::getBonusPointsRemainingText(game);
-	remainingPointsPopUpTextBoxInitInfo.fontName = LevelUpUiView::AppearanceTextFontName;
-	remainingPointsPopUpTextBoxInitInfo.defaultColor = LevelUpUiView::AppearanceTextColor;
-	remainingPointsPopUpTextBoxInitInfo.alignment = LevelUpUiView::AppearanceTextAlignment;
-	remainingPointsPopUpTextBoxInitInfo.lineSpacing = LevelUpUiView::AppearanceTextLineSpacing;
-	const UiElementInstanceID remainingPointsPopUpTextBoxElementInstID = uiManager.createTextBox(remainingPointsPopUpTextBoxElementInitInfo, remainingPointsPopUpTextBoxInitInfo, state.remainingPointsPopUpContextInstID, renderer);
-	const Rect remainingPointsPopUpTextBoxRect = uiManager.getTransformGlobalRect(remainingPointsPopUpTextBoxElementInstID);
-
-	UiElementInitInfo remainingPointsPopUpImageElementInitInfo;
-	remainingPointsPopUpImageElementInitInfo.name = "LevelUpRemainingPointsPopUpImage";
-	remainingPointsPopUpImageElementInitInfo.position = LevelUpUiView::AppearanceTextCenterPoint;
-	remainingPointsPopUpImageElementInitInfo.pivotType = UiPivotType::Middle;
-	remainingPointsPopUpImageElementInitInfo.drawOrder = 0;
-
-	const int remainingPointsPopUpImageTextureWidth = LevelUpUiView::getRemainingPointsTextBoxTextureWidth(remainingPointsPopUpTextBoxRect.width);
-	const int remainingPointsPopUpImageTextureHeight = LevelUpUiView::getRemainingPointsTextBoxTextureWidth(remainingPointsPopUpTextBoxRect.height);
-	const UiTextureID remainingPointsPopUpImageTextureID = uiManager.getOrAddTexture(LevelUpUiView::AppearanceTextPatternType, remainingPointsPopUpImageTextureWidth, remainingPointsPopUpImageTextureHeight, textureManager, renderer);
-	uiManager.createImage(remainingPointsPopUpImageElementInitInfo, remainingPointsPopUpImageTextureID, state.remainingPointsPopUpContextInstID, renderer);
-
-	UiElementInitInfo remainingPointsPopUpBackButtonElementInitInfo;
-	remainingPointsPopUpBackButtonElementInitInfo.name = "LevelUpRemainingPointsPopUpBackButton";
-	remainingPointsPopUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	remainingPointsPopUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-	remainingPointsPopUpBackButtonElementInitInfo.drawOrder = 2;
-
-	UiButtonInitInfo remainingPointsPopUpBackButtonInitInfo;
-	remainingPointsPopUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	remainingPointsPopUpBackButtonInitInfo.callback = LevelUpUI::onRemainingPointsPopUpBackButtonSelected;
-	uiManager.createButton(remainingPointsPopUpBackButtonElementInitInfo, remainingPointsPopUpBackButtonInitInfo, state.remainingPointsPopUpContextInstID);
-
-	uiManager.addInputActionListener(InputActionName::Back, LevelUpUI::onRemainingPointsPopUpBackInputAction, ContextName_RemainingPointsPopUp, inputManager);
+	const UiContextDefinition &remainingPointsContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
+	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsContextDef, inputManager, textureManager, renderer);
+	const UiElementInstanceID remainingPointsPopUpTextBoxElementInstID = uiManager.getElementByName("LevelUpRemainingPointsPopUpTextBox");
+	uiManager.setTextBoxText(remainingPointsPopUpTextBoxElementInstID, LevelUpUiModel::getBonusPointsRemainingText(game).c_str());
+	uiManager.shrinkTextBoxToFit(remainingPointsPopUpTextBoxElementInstID, renderer);
 
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterSheet, true);
 
@@ -302,15 +264,15 @@ void LevelUpUI::updateDerivedAttributes()
 		uiManager.setTextBoxText(derivedAttributeTextBoxElementInstID, derivedAttributeDisplayString.c_str());
 	}
 
-	const UiElementInstanceID healthTextBoxElementInstID = uiManager.getElementByName(PlayerHealthTextBoxElementName);
+	const UiElementInstanceID healthTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerHealthTextBox);
 	const std::string healthValueText = LevelUpUiModel::getPlayerHealth(game);
 	uiManager.setTextBoxText(healthTextBoxElementInstID, healthValueText.c_str());
 
-	const UiElementInstanceID staminaTextBoxElementInstID = uiManager.getElementByName(PlayerStaminaTextBoxElementName);
+	const UiElementInstanceID staminaTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerStaminaTextBox);
 	const std::string staminaValueText = LevelUpUiModel::getPlayerStamina(game);
 	uiManager.setTextBoxText(staminaTextBoxElementInstID, staminaValueText.c_str());
 
-	const UiElementInstanceID spellPointsTextBoxElementInstID = uiManager.getElementByName(PlayerSpellPointsTextBoxElementName);
+	const UiElementInstanceID spellPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_PlayerSpellPointsTextBox);
 	const std::string spellPointsValueText = LevelUpUiModel::getPlayerSpellPoints(game);
 	uiManager.setTextBoxText(spellPointsTextBoxElementInstID, spellPointsValueText.c_str());
 }
@@ -334,7 +296,7 @@ void LevelUpUI::updateBonusPoints()
 
 	CharacterLevelUpState &charLevelUpState = *game.charLevelUpState;
 	const std::string bonusPointsText = std::to_string(charLevelUpState.bonusPoints);
-	const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(BonusPointsTextBoxElementName);
+	const UiElementInstanceID bonusPointsTextBoxElementInstID = uiManager.getElementByName(ElementName_BonusPointsTextBox);
 	uiManager.setTextBoxText(bonusPointsTextBoxElementInstID, bonusPointsText.c_str());
 }
 

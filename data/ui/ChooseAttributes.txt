@@ -3,12 +3,40 @@ ContextName=ChooseAttributes
 
 ##################################
 
-# Stats background
+# Background
 
 [ChooseAttributesStatsBackground]
 Type=Image
 Texture=CHARSTAT.IMG
 Palette=CHARSHT.COL
+
+##################################
+
+# Paper doll
+
+[ChooseAttributesPlayerBackground]
+Type=Image
+Size=320,200
+
+[ChooseAttributesPlayerHeadImage]
+Type=Image
+DrawOrder=1
+
+[ChooseAttributesPlayerPantsImage]
+Type=Image
+DrawOrder=2
+
+[ChooseAttributesPlayerShirtImage]
+Type=Image
+DrawOrder=3
+
+[ChooseAttributesPortraitButton]
+Type=Button
+Position=248,25
+Size=60,42
+Pivot=Middle
+MouseButtons=Both
+Callback=ChooseAttributesUI.onPortraitButtonSelected
 
 ##################################
 
@@ -430,18 +458,6 @@ DrawOrder=2
 WorstCaseText=WWWWWW
 FontName=ARENAFNT.DAT
 TextColor=199,199,199,255
-
-##################################
-
-# Portrait button
-
-[ChooseAttributesPortraitButton]
-Type=Button
-Position=248,25
-Size=60,42
-Pivot=Middle
-MouseButtons=Both
-Callback=ChooseAttributesUI.onPortraitButtonSelected
 
 ##################################
 

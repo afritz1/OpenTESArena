@@ -66,8 +66,7 @@ struct UiImageDefinition
 struct UiImageSlicedDefinition
 {
 	UiElementDefinition element;
-	TextureAsset texture; // Must be a sequence of 9 textures.
-	TextureAsset palette;
+	UiTexturePatternType patternType;
 	std::string contentElementName;
 	int minimumWidth;
 	int minimumHeight;
@@ -174,6 +173,7 @@ struct UiInputListenerDefinition
 struct UiContextDefinition
 {
 	std::string name;
+	int drawOrder;
 	std::vector<UiImageDefinition> imageDefs;
 	std::vector<UiImageSlicedDefinition> imageSlicedDefs;
 	std::vector<UiTextBoxDefinition> textBoxDefs;

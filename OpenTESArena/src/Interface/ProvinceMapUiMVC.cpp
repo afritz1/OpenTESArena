@@ -335,17 +335,6 @@ Int2 ProvinceMapUiView::getLocationTextClampedCenter(const Rect &unclampedRect)
 	return clampedTopLeft + Int2(unclampedRect.width / 2, unclampedRect.height / 2);
 }
 
-int ProvinceMapUiView::getTextPopUpTextureWidth(int textWidth)
-{
-	return textWidth + 20;
-}
-
-int ProvinceMapUiView::getTextPopUpTextureHeight(int textHeight)
-{
-	// Parchment minimum height is 40 pixels.
-	return std::max(textHeight + 16, 40);
-}
-
 bool ProvinceMapUiView::provinceHasStaffDungeonIcon(ProvinceDefinitionID provinceDefID)
 {
 	const ProvinceDefinition &provinceDef = ProvinceLibrary::getInstance().getDefinition(provinceDefID);
@@ -589,64 +578,6 @@ UiTextureID ProvinceMapUiView::allocStaffDungeonIconTexture(ProvinceDefinitionID
 	return textureID;
 }
 
-UiTextureID ProvinceMapUiView::allocTextPopUpTexture(int textWidth, int textHeight, TextureManager &textureManager, Renderer &renderer)
-{
-	const int textureWidth = ProvinceMapUiView::getTextPopUpTextureWidth(textWidth);
-	const int textureHeight = ProvinceMapUiView::getTextPopUpTextureHeight(textHeight);
-	Buffer2D<uint32_t> generatedTexture(textureWidth, textureHeight);
-	TextureUtils::populateGeneratedTexture(ProvinceMapUiView::TextPopUpTexturePatternType, generatedTexture, textureManager, renderer);
-
-	UiTextureID textureID;
-	if (!TextureUtils::tryAllocUiTextureFromPixels(generatedTexture, renderer, &textureID))
-	{
-		DebugLogError("Couldn't create province map text pop-up texture.");
-		return -1;
-	}
-
-	return textureID;
-}
-
-UiListBoxInitInfo ProvinceSearchUiView::makeListBoxProperties()
-{
-	const FontLibrary &fontLibrary = FontLibrary::getInstance();
-
-	const char *fontName = ArenaFontName::Arena;
-	const FontDefinitionID fontDefID = fontLibrary.getDefinitionID(fontName);
-	if (fontDefID < 0)
-	{
-		DebugCrashFormat("Couldn't get search UI list box font \"%s\".", fontName);
-	}
-
-	constexpr int maxDisplayedItemCount = 6;
-	std::string dummyText;
-	for (int i = 0; i < maxDisplayedItemCount; i++)
-	{
-		if (i > 0)
-		{
-			dummyText += '\n';
-		}
-
-		std::string dummyLine(17, TextRenderUtils::LARGEST_CHAR); // Arbitrary worst-case line size.
-		dummyText += dummyLine;
-	}
-
-	const FontDefinition &fontDef = fontLibrary.getDefinition(fontDefID);
-	const TextRenderTextureGenInfo textureGenInfo = TextRenderUtils::makeTextureGenInfo(dummyText, fontDef);
-
-	UiListBoxInitInfo listBoxInitInfo;
-	listBoxInitInfo.textureWidth = textureGenInfo.width;
-	listBoxInitInfo.textureHeight = textureGenInfo.height;
-	listBoxInitInfo.fontName = fontName;
-	listBoxInitInfo.defaultTextColor = Color(52, 24, 8);
-	listBoxInitInfo.highlightedTextColor = Color(0, 255, 255);
-	return listBoxInitInfo;
-}
-
-TextureAsset ProvinceSearchUiView::getListTextureAsset()
-{
-	return TextureAsset(ArenaTextureName::PopUp8);
-}
-
 TextureAsset ProvinceSearchUiView::getListPaletteTextureAsset(const BinaryAssetLibrary &binaryAssetLibrary, ProvinceDefinitionID provinceDefID)
 {
 	const ProvinceDefinition &provinceDef = ProvinceLibrary::getInstance().getDefinition(provinceDefID);
@@ -658,30 +589,4 @@ TextureAsset ProvinceSearchUiView::getListPaletteTextureAsset(const BinaryAssetL
 	// Set all characters to uppercase because the texture manager expects extensions to be uppercase,
 	// and most filenames in A.EXE are lowercase.
 	return String::toUppercase(filename);
-}
-
-UiTextureID ProvinceSearchUiView::allocParchmentTexture(TextureManager &textureManager, Renderer &renderer)
-{
-	const int textureWidth = ProvinceSearchUiView::TextureWidth;
-	const int textureHeight = ProvinceSearchUiView::TextureHeight;
-	const UiTextureID textureID = renderer.createUiTexture(textureWidth, textureHeight);
-	if (textureID < 0)
-	{
-		DebugLogErrorFormat("Couldn't create %dx%d parchment texture.", textureWidth, textureHeight);
-		return -1;
-	}
-
-	LockedTexture lockedTexture = renderer.lockUiTexture(textureID);
-	if (!lockedTexture.isValid())
-	{
-		DebugLogErrorFormat("Couldn't lock %dx%d parchment texels for writing.", textureWidth, textureHeight);
-		return -1;
-	}
-
-	Span2D<uint32_t> dstTexels = lockedTexture.getTexels32();	
-	TextureUtils::populateGeneratedTexture(ProvinceSearchUiView::TexturePattern, dstTexels, textureManager, renderer);
-
-	renderer.unlockUiTexture(textureID);
-
-	return textureID;
 }

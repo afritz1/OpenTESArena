@@ -20,6 +20,11 @@ void TextRenderTextureGenInfo::init(int width, int height)
 	this->height = height;
 }
 
+bool TextRenderTextureGenInfo::isValid() const
+{
+	return (this->width > 0) && (this->height > 0);
+}
+
 TextRenderShadowInfo::TextRenderShadowInfo(int offsetX, int offsetY, Color color)
 	: color(color)
 {
@@ -160,13 +165,18 @@ int TextRenderUtils::getLinesPixelHeight(Span<const std::string_view> textLines,
 	const std::optional<TextRenderShadowInfo> &shadow, int lineSpacing)
 {
 	const int lineCount = textLines.getCount();
-	return (fontDef.characterHeight * lineCount) + (lineSpacing * std::max(0, lineCount - 1)) + (shadow.has_value() ? std::abs(shadow->offsetY) : 0);
+	const int characterHeightContribution = fontDef.characterHeight * lineCount;
+	const int lineSpacingContribution = lineSpacing * std::max(0, lineCount - 1);
+	const int shadowContribution = shadow.has_value() ? std::abs(shadow->offsetY) : 0;
+	return characterHeightContribution + lineSpacingContribution + shadowContribution;
 }
 
 TextRenderTextureGenInfo TextRenderUtils::makeTextureGenInfo(Span<const std::string_view> textLines,
 	const FontDefinition &fontDef, const std::optional<TextRenderShadowInfo> &shadow, int lineSpacing)
 {
-	const int width = TextRenderUtils::getLinesPixelWidth(textLines, fontDef, shadow);
+	int width = TextRenderUtils::getLinesPixelWidth(textLines, fontDef, shadow);
+	width = std::max(width, 1); // Avoid attempting to allocate empty texture.
+
 	const int height = TextRenderUtils::getLinesPixelHeight(textLines, fontDef, shadow, lineSpacing);
 
 	TextRenderTextureGenInfo textureGenInfo;

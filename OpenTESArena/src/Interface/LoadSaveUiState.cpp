@@ -11,7 +11,7 @@
 
 namespace
 {
-	constexpr char ContextName_PopUp[] = "LoadSavePopUp";
+	constexpr char ContextName_PopUp[] = "LoadSave_PopUp";
 
 	std::string GetEntryTextBoxElementName(int index)
 	{
@@ -51,10 +51,8 @@ void LoadSaveUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(LoadSaveUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	UiContextInitInfo popUpContextInitInfo;
-	popUpContextInitInfo.name = ContextName_PopUp;
-	popUpContextInitInfo.drawOrder = 1;
-	state.popUpContextInstID = uiManager.createContext(popUpContextInitInfo);
+	const UiContextDefinition &popUpContextDef = uiLibrary.getDefinition(ContextName_PopUp);
+	state.popUpContextInstID = uiManager.createContext(popUpContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.popUpContextInstID, false);
 
 	for (int i = 0; i < LoadSaveUiModel::SlotCount; i++)
