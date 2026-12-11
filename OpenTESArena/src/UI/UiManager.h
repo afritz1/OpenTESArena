@@ -163,7 +163,10 @@ public:
 	const UiMessageBoxButtonCallback &getMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex) const;
 	bool isMouseButtonValidForMessageBoxButtons(UiElementInstanceID elementInstID, MouseButtonType mouseButtonType) const;
 	void setMessageBoxTitleText(UiElementInstanceID elementInstID, const char *text);
+	void setMessageBoxButtonCount(UiElementInstanceID elementInstID, int buttonCount);
 	void setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text);
+	void setMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex, const UiMessageBoxButtonCallback &callback);
+	void clearMessageBoxButtons(UiElementInstanceID elementInstID);
 	void freeMessageBox(UiElementInstanceID elementInstID, Renderer &renderer);
 
 	UiElementInstanceID createButton(const UiElementInitInfo &initInfo, const UiButtonInitInfo &buttonInitInfo, UiContextInstanceID contextInstID);
@@ -178,6 +181,8 @@ public:
 	void addWindowResizedListener(const WindowResizedCallback &callback, const char *contextName, InputManager &inputManager);
 	void addRenderTargetsResetListener(const RenderTargetsResetCallback &callback, const char *contextName, InputManager &inputManager);
 	void addTextInputListener(const TextInputCallback &callback, const char *contextName, InputManager &inputManager);
+
+	void clearInputActionListeners(const char *contextName, InputManager &inputManager);
 
 	UiContextInstanceID createContext(const UiContextInitInfo &initInfo);
 	UiContextInstanceID createContext(const UiContextDefinition &contextDef, InputManager &inputManager, TextureManager &textureManager, Renderer &renderer);

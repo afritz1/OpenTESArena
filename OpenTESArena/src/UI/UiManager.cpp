@@ -1363,6 +1363,18 @@ void UiManager::setMessageBoxTitleText(UiElementInstanceID elementInstID, const 
 	messageBox.dirty = true;
 }
 
+void UiManager::setMessageBoxButtonCount(UiElementInstanceID elementInstID, int buttonCount)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssert(buttonCount >= 0);
+	DebugAssert(buttonCount <= UI_MESSAGE_BOX_MAX_BUTTONS);
+	messageBox.buttonCount = buttonCount;
+	messageBox.dirty = true;
+}
+
 void UiManager::setMessageBoxButtonText(UiElementInstanceID elementInstID, int buttonIndex, const char *text)
 {
 	UiElement &element = this->elements.get(elementInstID);
@@ -1371,6 +1383,29 @@ void UiManager::setMessageBoxButtonText(UiElementInstanceID elementInstID, int b
 	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
 	DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
 	messageBox.buttonTexts[buttonIndex] = text;
+	messageBox.dirty = true;
+}
+
+void UiManager::setMessageBoxButtonCallback(UiElementInstanceID elementInstID, int buttonIndex, const UiMessageBoxButtonCallback &callback)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	DebugAssertIndex(messageBox.buttonTexts, buttonIndex);
+	messageBox.buttonCallbacks[buttonIndex] = callback;
+	messageBox.dirty = true;
+}
+
+void UiManager::clearMessageBoxButtons(UiElementInstanceID elementInstID)
+{
+	UiElement &element = this->elements.get(elementInstID);
+
+	DebugAssert(element.type == UiElementType::MessageBox);
+	UiMessageBox &messageBox = this->messageBoxes.get(element.messageBoxInstID);
+	std::fill(std::begin(messageBox.buttonTexts), std::end(messageBox.buttonTexts), "");
+	std::fill(std::begin(messageBox.buttonCallbacks), std::end(messageBox.buttonCallbacks), [](MouseButtonType) { });
+	messageBox.buttonCount = 0;
 	messageBox.dirty = true;
 }
 
@@ -1542,6 +1577,19 @@ void UiManager::addTextInputListener(const TextInputCallback &callback, const ch
 	const UiContextInstanceID contextInstID = this->getContextByName(contextName);
 	UiContext &context = this->contexts.get(contextInstID);
 	context.textInputListenerIDs.emplace_back(listenerID);
+}
+
+void UiManager::clearInputActionListeners(const char *contextName, InputManager &inputManager)
+{
+	const UiContextInstanceID contextInstID = this->getContextByName(contextName);
+	UiContext &context = this->contexts.get(contextInstID);
+
+	for (const InputListenerID id : context.inputActionListenerIDs)
+	{
+		inputManager.removeListener(id);
+	}
+
+	context.inputActionListenerIDs.clear();
 }
 
 UiContextInstanceID UiManager::createContext(const UiContextInitInfo &initInfo)
