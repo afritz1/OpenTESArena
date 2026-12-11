@@ -1235,118 +1235,17 @@ void GameWorldUI::showCampModal()
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.campModalContextInstID, inputManager, renderer);
-
+	InputManager &inputManager = game.inputManager;
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
-	auto campModalManualHoursButtonCallback = [](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		game.uiManager.disableTopMostContext();
-		game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
-		GameWorldUI::showCampManualHoursModal();
-	};
-
-	auto campModalUntilHealedButtonCallback = [&exeData](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		game.uiManager.disableTopMostContext();
-		game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
-
-		Player &player = game.player;
-		if (!player.canRestUntilHealed())
-		{
-			GameWorldUI::showTextPopUp(exeData.camping.alreadyFullyRested.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
-			return;
-		}
-
-		GameState &gameState = game.gameState;
-		gameState.setCampingUntilHealed();
-
-		GameWorldUI::onPauseChanged(false);
-	};
-
-	constexpr Color campModalTextColor(215, 158, 4);
-
-	UiElementInitInfo campModalMessageBoxElementInitInfo;
-	campModalMessageBoxElementInitInfo.name = "GameWorldCampModalMessageBox";
-	campModalMessageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
-	campModalMessageBoxElementInitInfo.pivotType = UiPivotType::Middle;
-
-	UiMessageBoxInitInfo campModalMessageBoxInitInfo;
-	campModalMessageBoxInitInfo.titleText = GameWorldUiModel::getCampModalTitleText(exeData);
-	campModalMessageBoxInitInfo.titleFontName = ArenaFontName::A;
-	campModalMessageBoxInitInfo.titleTextColor = campModalTextColor;
-	campModalMessageBoxInitInfo.titleMinWidth = 156;
-	campModalMessageBoxInitInfo.titleMinHeight = 24;
-	campModalMessageBoxInitInfo.titleLineSpacing = 1;
-	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalManualHoursText(exeData), campModalManualHoursButtonCallback);
-	campModalMessageBoxInitInfo.addButton(GameWorldUiModel::getCampModalUntilHealedText(exeData), campModalUntilHealedButtonCallback);
-	campModalMessageBoxInitInfo.buttonFontName = ArenaFontName::A;
-	campModalMessageBoxInitInfo.buttonTextColor = campModalTextColor;
-	campModalMessageBoxInitInfo.buttonMinHeight = 24;
-	campModalMessageBoxInitInfo.patternType = UiTexturePatternType::Dark;
-	campModalMessageBoxInitInfo.paddingWidth = 6;
-	campModalMessageBoxInitInfo.paddingHeight = 0;
-	uiManager.createMessageBox(campModalMessageBoxElementInitInfo, campModalMessageBoxInitInfo, state.campModalContextInstID, textureManager, renderer);
-
-	UiElementInitInfo campModalBackButtonElementInitInfo;
-	campModalBackButtonElementInitInfo.name = "GameWorldCampModalBackButton";
-	campModalBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	campModalBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-
-	auto campModalBackButtonCallback = [&state](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		game.uiManager.disableTopMostContext();
-		game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
-		GameWorldUI::onPauseChanged(false);
-	};
-
-	UiButtonInitInfo campModalBackButtonInitInfo;
-	campModalBackButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
-	campModalBackButtonInitInfo.callback = campModalBackButtonCallback;
-	uiManager.createButton(campModalBackButtonElementInitInfo, campModalBackButtonInitInfo, state.campModalContextInstID);
-
-	auto campModalBackInputActionCallback = [campModalBackButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			campModalBackButtonCallback(MouseButtonType::Right);
-		}
-	};
-
-	auto campModalManualHoursInputActionCallback = [campModalManualHoursButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			campModalManualHoursButtonCallback(MouseButtonType::Right);
-		}
-	};
-
-	auto campModalUntilHealedInputActionCallback = [campModalUntilHealedButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			campModalUntilHealedButtonCallback(MouseButtonType::Right);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, campModalBackInputActionCallback, ContextName_CampModalPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::CampManualHours, campModalManualHoursInputActionCallback, ContextName_CampModalPopUp, inputManager);
-	uiManager.addInputActionListener(InputActionName::CampUntilHealed, campModalUntilHealedInputActionCallback, ContextName_CampModalPopUp, inputManager);
+	const UiElementInstanceID campModalMessageBoxElementInstID = uiManager.getElementByName("GameWorldCampModalPopUpMessageBox");
+	uiManager.setMessageBoxTitleText(campModalMessageBoxElementInstID, GameWorldUiModel::getCampModalTitleText(exeData).c_str());
+	uiManager.setMessageBoxButtonText(campModalMessageBoxElementInstID, 0, GameWorldUiModel::getCampModalManualHoursText(exeData).c_str());
+	uiManager.setMessageBoxButtonText(campModalMessageBoxElementInstID, 1, GameWorldUiModel::getCampModalUntilHealedText(exeData).c_str());
 
 	uiManager.setContextEnabled(state.campModalContextInstID, true);
-
 	inputManager.setInputActionMapActive(InputActionMapName::Camping, true);
-
 	GameWorldUI::onPauseChanged(true);
 }
 
@@ -4298,6 +4197,69 @@ void GameWorldUI::onTempleExitInputAction(const InputActionCallbackValues &value
 	if (values.performed)
 	{
 		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldUI::onCampModalManualHoursButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	game.uiManager.disableTopMostContext();
+	game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
+	GameWorldUI::showCampManualHoursModal();
+}
+
+void GameWorldUI::onCampModalUntilHealedButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	game.uiManager.disableTopMostContext();
+	game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
+
+	const Player &player = game.player;
+	if (!player.canRestUntilHealed())
+	{
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		GameWorldUI::showTextPopUp(exeData.camping.alreadyFullyRested.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
+		return;
+	}
+
+	GameState &gameState = game.gameState;
+	gameState.setCampingUntilHealed();
+
+	GameWorldUI::onPauseChanged(false);
+}
+
+void GameWorldUI::onCampModalBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	game.uiManager.disableTopMostContext();
+	game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
+	GameWorldUI::onPauseChanged(false);
+}
+
+void GameWorldUI::onCampModalManualHoursInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onCampModalManualHoursButtonSelected(MouseButtonType::Right);
+	}
+}
+
+void GameWorldUI::onCampModalUntilHealedInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onCampModalUntilHealedButtonSelected(MouseButtonType::Right);
+	}
+}
+
+void GameWorldUI::onCampModalBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onCampModalBackButtonSelected(MouseButtonType::Right);
 	}
 }
 
