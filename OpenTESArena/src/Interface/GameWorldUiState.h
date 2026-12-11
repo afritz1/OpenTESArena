@@ -73,7 +73,9 @@ struct GameWorldUiState
 	UiContextInstanceID lootPopUpContextInstID;
 	UiContextInstanceID campModalContextInstID;
 	UiContextInstanceID campManualHoursModalContextInstID;
-	UiContextInstanceID conversationModalContextInstID;
+	UiContextInstanceID conversationTopicsModalContextInstID;
+	UiContextInstanceID conversationListModalContextInstID;
+	// @todo conversation barter context
 	UiContextInstanceID shopkeeperBgContextInstID; // Just decoration, no interaction.
 
 	UiTextureID statusBarsTextureID; // Health + stamina + spell points.
@@ -233,6 +235,7 @@ namespace GameWorldUI
 	void onPlayerPositionInputAction(const InputActionCallbackValues &values);
 	void onPauseMenuInputAction(const InputActionCallbackValues &values);
 
+	void onCloseConversationInputAction(const InputActionCallbackValues &values);
 	void onNpcWhoAreYouInputAction(const InputActionCallbackValues &values);
 	void onNpcWhereIsInputAction(const InputActionCallbackValues &values);
 	void onNpcRumorsInputAction(const InputActionCallbackValues &values);

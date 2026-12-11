@@ -38,7 +38,8 @@ namespace
 	constexpr char ContextName_LootPopUp[] = "GameWorld_LootPopUp";
 	constexpr char ContextName_CampModalPopUp[] = "GameWorld_CampModalPopUp";
 	constexpr char ContextName_CampManualHoursModalPopUp[] = "GameWorld_CampManualHoursModalPopUp";
-	constexpr char ContextName_ConversationModalPopUp[] = "GameWorld_ConversationModalPopUp";
+	constexpr char ContextName_ConversationTopicsModalPopUp[] = "GameWorld_ConversationTopicsModalPopUp";
+	constexpr char ContextName_ConversationListModalPopUp[] = "GameWorld_ConversationListModalPopUp";
 	constexpr char ContextName_ShopkeeperBackgroundPopUp[] = "GameWorld_ShopkeeperBackgroundPopUp";
 
 	constexpr char ElementName_InterfaceImage[] = "GameWorldInterfaceImage";
@@ -64,7 +65,7 @@ namespace
 	constexpr char ElementName_EffectTextBox[] = "GameWorldEffectTextBox";
 	constexpr char ElementName_CampingHoursTextBox[] = "GameWorldCampingHoursTextBox";
 
-	constexpr char ElementName_ConversationModalListBox[] = "GameWorldConversationModalListBox";
+	constexpr char ElementName_ConversationListModalListBox[] = "GameWorldConversationListModalListBox";
 	constexpr char ElementName_PlayerGoldTextBox[] = "GameWorldConversationModalPlayerGoldTextBox";
 
 	constexpr char ElementName_CampManualHoursModalInputTextBox[] = "GameWorldCampManualHoursModalInputTextBox";
@@ -427,9 +428,13 @@ void GameWorldUI::create(Game &game)
 	uiManager.addTextInputListener(GameWorldUI::onCampManualHoursModalTextInput, ContextName_CampManualHoursModalPopUp, inputManager);
 	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, false);
 
-	const UiContextDefinition &conversationModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationModalPopUp);
-	state.conversationModalContextInstID = uiManager.createContext(conversationModalPopUpContextDef, inputManager, textureManager, renderer);
-	uiManager.setContextEnabled(state.conversationModalContextInstID, false);
+	const UiContextDefinition &conversationTopicsModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationTopicsModalPopUp);
+	state.conversationTopicsModalContextInstID = uiManager.createContext(conversationTopicsModalPopUpContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
+
+	const UiContextDefinition &conversationListModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationListModalPopUp);
+	state.conversationListModalContextInstID = uiManager.createContext(conversationListModalPopUpContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
 
 	const UiContextDefinition &shopkeeperBackgroundPopUpContextDef = uiLibrary.getDefinition(ContextName_ShopkeeperBackgroundPopUp);
 	state.shopkeeperBgContextInstID = uiManager.createContext(shopkeeperBackgroundPopUpContextDef, inputManager, textureManager, renderer);
@@ -607,10 +612,16 @@ void GameWorldUI::destroy()
 		state.campManualHoursModalContextInstID = -1;
 	}
 
-	if (state.conversationModalContextInstID >= 0)
+	if (state.conversationTopicsModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.conversationModalContextInstID, inputManager, renderer);
-		state.conversationModalContextInstID = -1;
+		uiManager.freeContext(state.conversationTopicsModalContextInstID, inputManager, renderer);
+		state.conversationTopicsModalContextInstID = -1;
+	}
+
+	if (state.conversationListModalContextInstID >= 0)
+	{
+		uiManager.freeContext(state.conversationListModalContextInstID, inputManager, renderer);
+		state.conversationListModalContextInstID = -1;
 	}
 
 	if (state.shopkeeperBgContextInstID >= 0)
@@ -1319,7 +1330,7 @@ void GameWorldUI::addConversationMessageBoxInputActionListeners(const char *mapN
 	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
 
-	const char *contextName = ContextName_ConversationModalPopUp;
+	const char *contextName = ContextName_ConversationTopicsModalPopUp;
 
 	const GameState &gameState = game.gameState;
 	const Player &player = game.player;
@@ -1413,7 +1424,10 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 	UiManager &uiManager = game.uiManager;
 	TextureManager &textureManager = game.textureManager;
 	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.conversationModalContextInstID, inputManager, renderer);
+
+	// The message box element is preserved between shows but hotkeys must be unregistered.
+	uiManager.clearInputActionListeners(ContextName_ConversationTopicsModalPopUp, inputManager);
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
 
 	const GameState &gameState = game.gameState;
 	const Player &player = game.player;
@@ -1608,52 +1622,18 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 		break;
 	}
 
-	UiElementInitInfo messageBoxElementInitInfo;
-	messageBoxElementInitInfo.name = "GameWorldConversationModalMessageBox";
-	messageBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
-	messageBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	messageBoxElementInitInfo.drawOrder = 1;
+	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("GameWorldConversationTopicsModalMessageBox");
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, messageBoxTitleText.c_str());
 
-	UiMessageBoxInitInfo messageBoxInitInfo;
-	messageBoxInitInfo.titleText = messageBoxTitleText;
-	messageBoxInitInfo.titleFontName = ArenaFontName::A;
-	messageBoxInitInfo.titleTextColor = Colors::Magenta; // Tab color should be present.
-	messageBoxInitInfo.titleMinWidth = 0;
-	messageBoxInitInfo.titleMinHeight = 24;
-	messageBoxInitInfo.titleLineSpacing = 1;
-
+	uiManager.clearMessageBoxButtons(messageBoxElementInstID);
+	uiManager.setMessageBoxButtonCount(messageBoxElementInstID, messageBoxButtonCount);
 	for (int i = 0; i < messageBoxButtonCount; i++)
 	{
-		messageBoxInitInfo.addButton(messageBoxButtonTexts[i], messageBoxButtonCallbacks[i]);
+		uiManager.setMessageBoxButtonText(messageBoxElementInstID, i, messageBoxButtonTexts[i].c_str());
+		uiManager.setMessageBoxButtonCallback(messageBoxElementInstID, i, messageBoxButtonCallbacks[i]);
 	}
-
-	messageBoxInitInfo.buttonFontName = ArenaFontName::A;
-	messageBoxInitInfo.buttonTextColor = Colors::Magenta; // Tab color should be present.
-	messageBoxInitInfo.buttonMinHeight = 24;
-	messageBoxInitInfo.patternType = UiTexturePatternType::Dark;
-	messageBoxInitInfo.paddingWidth = 7;
-	messageBoxInitInfo.paddingHeight = 0;
-	uiManager.createMessageBox(messageBoxElementInitInfo, messageBoxInitInfo, state.conversationModalContextInstID, textureManager, renderer);
-
-	UiElementInitInfo backButtonElementInitInfo;
-	backButtonElementInitInfo.name = "GameWorldConversationModalBackButton";
-	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-
-	UiButtonInitInfo backButtonInitInfo;
-	backButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
-	backButtonInitInfo.callback = GameWorldUI::onCloseConversationButtonSelected;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.conversationModalContextInstID);
-
-	auto backInputActionCallback = [](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Right);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationModalPopUp, inputManager);
+	 
+	uiManager.addInputActionListener(InputActionName::Back, GameWorldUI::onCloseConversationInputAction, ContextName_ConversationTopicsModalPopUp, inputManager);
 
 	GameWorldUI::setShopkeeperPlayerGoldVisible(false);
 	GameWorldUI::setConversationMessageBoxInputActionMapActive(inputActionMapName);
@@ -1663,7 +1643,7 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 		GameWorldUI::addConversationMessageBoxInputActionListeners(inputActionMapName);
 	}
 
-	uiManager.setContextEnabled(state.conversationModalContextInstID, true);
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, true);
 
 	if (!isPaused)
 	{
@@ -1680,7 +1660,9 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 	DialogueManager &dialogueManager = game.dialogueManager;
 	TextureManager &textureManager = game.textureManager;
 	Renderer &renderer = game.renderer;
-	uiManager.clearContextElements(state.conversationModalContextInstID, inputManager, renderer);
+
+	uiManager.clearContextElements(state.conversationListModalContextInstID, inputManager, renderer);
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
 
 	const GameState &gameState = game.gameState;
 	const MapType mapType = gameState.getActiveMapType();
@@ -2089,11 +2071,11 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 	listBoxImageElementInitInfo.name = "GameWorldConversationModalListBoxImage";
 	listBoxImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, listBoxImageY);
 	listBoxImageElementInitInfo.pivotType = listBoxImagePivotType;
-	const UiElementInstanceID listBoxImageElementInstID = uiManager.createImage(listBoxImageElementInitInfo, listBoxTextureID, state.conversationModalContextInstID, renderer);
+	const UiElementInstanceID listBoxImageElementInstID = uiManager.createImage(listBoxImageElementInitInfo, listBoxTextureID, state.conversationListModalContextInstID, renderer);
 	const Rect listBoxImageGlobalRect = uiManager.getTransformGlobalRect(listBoxImageElementInstID);
 
 	UiElementInitInfo listBoxElementInitInfo;
-	listBoxElementInitInfo.name = ElementName_ConversationModalListBox;
+	listBoxElementInitInfo.name = ElementName_ConversationListModalListBox;
 	listBoxElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxPositionOffset;
 	listBoxElementInitInfo.pivotType = UiPivotType::TopLeft;
 	listBoxElementInitInfo.drawOrder = 1;
@@ -2106,7 +2088,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 	listBoxInitInfo.fontName = listBoxFontName;
 	listBoxInitInfo.defaultTextColor = Color(190, 113, 0);
 	listBoxInitInfo.highlightedTextColor = Color(251, 239, 77);
-	const UiElementInstanceID listBoxElementInstID = uiManager.createListBox(listBoxElementInitInfo, listBoxInitInfo, state.conversationModalContextInstID, renderer);
+	const UiElementInstanceID listBoxElementInstID = uiManager.createListBox(listBoxElementInitInfo, listBoxInitInfo, state.conversationListModalContextInstID, renderer);
 
 	for (int i = 0; i < static_cast<int>(listBoxItemTextColumns.size()); i++)
 	{
@@ -2134,7 +2116,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 
 	UiButtonInitInfo listBoxUpButtonInitInfo;
 	listBoxUpButtonInitInfo.callback = listBoxUpButtonCallback;
-	uiManager.createButton(listBoxUpButtonElementInitInfo, listBoxUpButtonInitInfo, state.conversationModalContextInstID);
+	uiManager.createButton(listBoxUpButtonElementInitInfo, listBoxUpButtonInitInfo, state.conversationListModalContextInstID);
 
 	UiElementInitInfo listBoxDownButtonElementInitInfo;
 	listBoxDownButtonElementInitInfo.name = "GameWorldConversationModalListBoxDownButton";
@@ -2144,7 +2126,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 
 	UiButtonInitInfo listBoxDownButtonInitInfo;
 	listBoxDownButtonInitInfo.callback = listBoxDownButtonCallback;
-	uiManager.createButton(listBoxDownButtonElementInitInfo, listBoxDownButtonInitInfo, state.conversationModalContextInstID);
+	uiManager.createButton(listBoxDownButtonElementInitInfo, listBoxDownButtonInitInfo, state.conversationListModalContextInstID);
 
 	UiElementInitInfo backButtonElementInitInfo;
 	backButtonElementInitInfo.name = "GameWorldConversationModalBackButton";
@@ -2154,7 +2136,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 	UiButtonInitInfo backButtonInitInfo;
 	backButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
 	backButtonInitInfo.callback = GameWorldUI::onCloseConversationButtonSelected;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.conversationModalContextInstID);
+	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.conversationListModalContextInstID);
 
 	InputActionCallback backInputActionCallback = [](const InputActionCallbackValues &values)
 	{
@@ -2164,7 +2146,7 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 		}
 	};
 
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationModalPopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationListModalPopUp, inputManager);
 
 	MouseScrollChangedCallback mouseScrollChangedListener = [&uiManager, listBoxElementInstID](Game &game, MouseWheelScrollType type, Int2 position)
 	{
@@ -2178,11 +2160,11 @@ void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
 		}
 	};
 
-	uiManager.addMouseScrollChangedListener(mouseScrollChangedListener, ContextName_ConversationModalPopUp, inputManager);
+	uiManager.addMouseScrollChangedListener(mouseScrollChangedListener, ContextName_ConversationListModalPopUp, inputManager);
 
 	GameWorldUI::setShopkeeperPlayerGoldVisible(shouldShowPlayerGold);
 
-	uiManager.setContextEnabled(state.conversationModalContextInstID, true);
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, true);
 }
 
 void GameWorldUI::showShopkeeperBackground(const char *titleText)
@@ -3168,7 +3150,8 @@ void GameWorldUI::onCloseConversationButtonSelected(MouseButtonType mouseButtonT
 
 	state.dialogueStartPlayerEffectsState.clear();
 
-	uiManager.setContextEnabled(state.conversationModalContextInstID, false);
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
 	uiManager.setContextEnabled(state.shopkeeperBgContextInstID, false);
 	dialogueManager.endDialogue();
 	GameWorldUI::setConversationMessageBoxInputActionMapActive(nullptr);
@@ -4061,6 +4044,14 @@ void GameWorldUI::onMagesGuildStealMagicItemsInputAction(const InputActionCallba
 	if (values.performed)
 	{
 		GameWorldUI::onNpcMagesGuildStealMagicItemsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldUI::onCloseConversationInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Right);
 	}
 }
 
