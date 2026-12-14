@@ -6,6 +6,8 @@
 #include "../Assets/ExeData.h"
 #include "../Math/Random.h"
 
+#include "components/debug/Debug.h"
+
 bool ArenaItemUtils::isFistsWeapon(ArenaWeaponTypeID weaponID)
 {
 	return weaponID == ArenaItemUtils::FistsWeaponID;
@@ -25,7 +27,7 @@ bool ArenaItemUtils::isRangedWeapon(ArenaWeaponTypeID weaponID)
 	return std::find(rangedWeaponsBegin, rangedWeaponsEnd, weaponID) != rangedWeaponsEnd;
 }
 
-int ArenaItemUtils::getArmorClassMagicItemBasePrice(int materialID, const ExeData &exeData)
+int ArenaItemUtils::getArmorClassMagicItemBasePrice(ArenaPlateMaterialID materialID, const ExeData &exeData)
 {
 	const Span<const uint16_t> materialPriceMultipliers = exeData.equipment.armorClassItemMaterialPriceMultipliers;
 	return materialPriceMultipliers[materialID] * 50;
@@ -41,4 +43,21 @@ int ArenaItemUtils::getAttributeEnhancementMagicItemBasePrice(int baseItemID, in
 ArenaArmorMaterialType ArenaItemUtils::getRandomArmorMaterialType(Random &random)
 {
 	return static_cast<ArenaArmorMaterialType>(random.next(ARMOR_MATERIAL_TYPE_COUNT));
+}
+
+ArenaPlateMaterialID ArenaItemUtils::rollPlateMaterial(const ExeData &exeData, ArenaRandom &random)
+{
+	const Span<const uint8_t> materialChances = exeData.equipment.materialChances;
+	constexpr int plateMaterialCount = 8;
+	DebugAssert(materialChances.getCount() == plateMaterialCount);
+
+	// Draw 1..100 and walk the cumulative material chances, at most 7 steps.
+	const int roll = 1 + random.next(100);
+	ArenaPlateMaterialID materialID = ArenaItemUtils::IronPlateMaterialID;
+	while ((materialID < (plateMaterialCount - 1)) && (roll >= materialChances[materialID]))
+	{
+		materialID++;
+	}
+
+	return materialID;
 }

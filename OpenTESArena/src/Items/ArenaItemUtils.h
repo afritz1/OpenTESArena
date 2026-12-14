@@ -4,6 +4,7 @@
 
 #include "../Assets/ArenaTypes.h"
 
+class ArenaRandom;
 class Random;
 
 struct ExeData;
@@ -12,6 +13,8 @@ namespace ArenaItemUtils
 {
 	// Converts Arena weight units to kilograms.
 	constexpr double KilogramsDivisor = 256.0;
+
+	constexpr ArenaPlateMaterialID IronPlateMaterialID = 0;
 
 	constexpr ArenaWeaponTypeID FistsWeaponID = -1;
 	constexpr ArenaWeaponTypeID MeleeWeaponIDs[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
@@ -35,8 +38,10 @@ namespace ArenaItemUtils
 	bool isMeleeWeapon(ArenaWeaponTypeID weaponID);
 	bool isRangedWeapon(ArenaWeaponTypeID weaponID);
 
-	int getArmorClassMagicItemBasePrice(int materialID, const ExeData &exeData);
+	int getArmorClassMagicItemBasePrice(ArenaPlateMaterialID materialID, const ExeData &exeData);
 	int getAttributeEnhancementMagicItemBasePrice(int baseItemID, int attributeID, const ExeData &exeData);
 
 	ArenaArmorMaterialType getRandomArmorMaterialType(Random &random);
+
+	ArenaPlateMaterialID rollPlateMaterial(const ExeData &exeData, ArenaRandom &random);
 }
