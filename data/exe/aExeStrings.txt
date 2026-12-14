@@ -152,6 +152,7 @@ MaterialNames=0x3DD3B
 MaterialBonuses=0x3DD74
 MaterialChances=0x3DD7C
 MaterialPriceMultipliers=0x3DF7E
+MaterialPaletteBases=0x3F564
 ItemConditionNames=0x4144D
 CreatureItemConditionChances=0x405C3
 CreatureItemConditionPercentages=0x405C6

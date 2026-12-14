@@ -635,6 +635,7 @@ bool ExeDataEquipment::init(Span<const std::byte> exeBytes, const KeyValueFile &
 	const int materialBonusesOffset = GetExeAddress(*section, "MaterialBonuses");
 	const int materialChancesOffset = GetExeAddress(*section, "MaterialChances");
 	const int materialPriceMultipliersOffset = GetExeAddress(*section, "MaterialPriceMultipliers");
+	const int materialPaletteBasesOffset = GetExeAddress(*section, "MaterialPaletteBases");
 	const int itemConditionNamesOffset = GetExeAddress(*section, "ItemConditionNames");
 	const int creatureItemConditionChancesOffset = GetExeAddress(*section, "CreatureItemConditionChances");
 	const int creatureItemConditionPercentagesOffset = GetExeAddress(*section, "CreatureItemConditionPercentages");
@@ -720,6 +721,7 @@ bool ExeDataEquipment::init(Span<const std::byte> exeBytes, const KeyValueFile &
 	initInt8Array(this->materialBonuses, exeBytes, materialBonusesOffset);
 	initInt8Array(this->materialChances, exeBytes, materialChancesOffset);
 	initInt16Array(this->materialPriceMultipliers, exeBytes, materialPriceMultipliersOffset);
+	initInt8Array(this->materialPaletteBases, exeBytes, materialPaletteBasesOffset);
 	initStringArrayNullTerminated(this->itemConditionNames, exeBytes, itemConditionNamesOffset);
 	initInt8Array(this->creatureItemConditionChances, exeBytes, creatureItemConditionChancesOffset);
 	initInt8Array(this->creatureItemConditionPercentages, exeBytes, creatureItemConditionPercentagesOffset);

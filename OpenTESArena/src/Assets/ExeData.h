@@ -283,6 +283,7 @@ struct ExeDataEquipment
 	int8_t materialBonuses[8];
 	uint8_t materialChances[8];
 	uint16_t materialPriceMultipliers[8]; // In quarters.
+	uint8_t materialPaletteBases[8]; // Lightest CHARSHT.COL index of each plate metal ramp.
 
 	// Condition/degradation values.
 	std::string itemConditionNames[8]; // New, used, ...
