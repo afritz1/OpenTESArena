@@ -29,13 +29,14 @@ struct ItemMaterialDefinition
 {
 	char name[64]; // Iron, steel, etc.
 	ArenaPlateMaterialID materialID;
-	int ratingMultiplier;
-	int conditionMultiplier;
-	int weightMultiplier;
+	int bonus; // Used with plate armor class, shield armor class, and weapon damage.
+	int chance;
+	int priceMultiplier; // Used with original price logic.
+	uint8_t paletteBaseIndex;
 
 	ItemMaterialDefinition();
 
-	void init(const char *name, ArenaPlateMaterialID materialID, int ratingMultiplier, int conditionMultiplier, int weightMultiplier);
+	void init(const char *name, ArenaPlateMaterialID materialID, int bonus, int chance, int priceMultiplier, uint8_t paletteBaseIndex);
 };
 
 struct AccessoryItemDefinition
@@ -64,7 +65,7 @@ struct ArmorItemDefinition
 	ArenaArmorMaterialType materialType;
 	int armorClass;
 	int basePrice;
-	ItemMaterialDefinitionID plateMaterialDefID;
+	ItemMaterialDefinitionID materialDefID;
 
 	void initLeather(const char *name, ArenaArmorTypeID typeID, double weight, int armorClass, int basePrice);
 	void initChain(const char *name, ArenaArmorTypeID typeID, double weight, int armorClass, int basePrice);
@@ -105,8 +106,9 @@ struct ShieldItemDefinition
 	double weight;
 	int armorClass;
 	int basePrice;
+	ItemMaterialDefinitionID materialDefID;
 
-	void init(const char *name, ArenaArmorTypeID armorTypeID, double weight, int armorClass, int basePrice);
+	void init(const char *name, ArenaArmorTypeID armorTypeID, double weight, int armorClass, int basePrice, ItemMaterialDefinitionID materialDefID);
 };
 
 struct TrinketItemDefinition

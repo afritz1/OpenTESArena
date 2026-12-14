@@ -14,8 +14,6 @@ namespace ArenaItemUtils
 	// Converts Arena weight units to kilograms.
 	constexpr double KilogramsDivisor = 256.0;
 
-	constexpr ArenaPlateMaterialID IronPlateMaterialID = 0;
-
 	constexpr ArenaWeaponTypeID FistsWeaponID = -1;
 	constexpr ArenaWeaponTypeID MeleeWeaponIDs[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
 	constexpr ArenaWeaponTypeID RangedWeaponIDs[] = { 16, 17 };
@@ -30,6 +28,8 @@ namespace ArenaItemUtils
 	constexpr ArenaArmorTypeID HeadArmorTypeID = 5;
 	constexpr ArenaArmorTypeID FeetArmorTypeID = 6;
 	constexpr ArenaArmorTypeID ShieldArmorTypeIDs[] = { 7, 8, 9, 10 };
+
+	constexpr ArenaPlateMaterialID IronPlateMaterialID = 0;
 
 	constexpr int DoorKeyCount = 12;
 	constexpr int InvalidDoorKeyID = -1;

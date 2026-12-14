@@ -20,6 +20,7 @@ public:
 	void init(const ExeData &exeData);
 
 	int getCount() const;
-	const ItemMaterialDefinition &getDefinition(int index) const;
-	std::vector<int> getDefinitionIndicesIf(const ItemMaterialLibraryPredicate &predicate) const;
+	const ItemMaterialDefinition &getDefinition(ItemMaterialDefinitionID id) const;
+	ItemMaterialDefinitionID findDefinitionByOriginalID(ArenaPlateMaterialID materialID) const;
+	std::vector<ItemMaterialDefinitionID> getDefinitionIDsIf(const ItemMaterialLibraryPredicate &predicate) const;
 };

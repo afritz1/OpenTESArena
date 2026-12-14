@@ -79,18 +79,20 @@ ItemMaterialDefinition::ItemMaterialDefinition()
 {
 	std::fill(std::begin(this->name), std::end(this->name), '\0');
 	this->materialID = -1;
-	this->ratingMultiplier = 0;
-	this->conditionMultiplier = 0;
-	this->weightMultiplier = 0;
+	this->bonus = 0;
+	this->chance = 0;
+	this->priceMultiplier = 0;
+	this->paletteBaseIndex = 0;
 }
 
-void ItemMaterialDefinition::init(const char *name, ArenaPlateMaterialID materialID, int ratingMultiplier, int conditionMultiplier, int weightMultiplier)
+void ItemMaterialDefinition::init(const char *name, ArenaPlateMaterialID materialID, int bonus, int chance, int priceMultiplier, uint8_t paletteBaseIndex)
 {
 	std::snprintf(std::begin(this->name), std::size(this->name), "%s", name);
 	this->materialID = materialID;
-	this->ratingMultiplier = ratingMultiplier;
-	this->conditionMultiplier = conditionMultiplier;
-	this->weightMultiplier = weightMultiplier;
+	this->bonus = bonus;
+	this->chance = chance;
+	this->priceMultiplier = priceMultiplier;
+	this->paletteBaseIndex = paletteBaseIndex;
 }
 
 void AccessoryItemDefinition::initAttribute(const char *name, ArenaAccessoryTypeID typeID, const char *unidentifiedName, ItemMaterialDefinitionID materialDefID, int basePrice, PrimaryAttributeID attributeID)
@@ -128,7 +130,7 @@ void ArmorItemDefinition::initLeather(const char *name, ArenaArmorTypeID typeID,
 	this->materialType = ArenaArmorMaterialType::Leather;
 	this->armorClass = armorClass;
 	this->basePrice = basePrice;
-	this->plateMaterialDefID = -1;
+	this->materialDefID = -1;
 }
 
 void ArmorItemDefinition::initChain(const char *name, ArenaArmorTypeID typeID, double weight, int armorClass, int basePrice)
@@ -139,7 +141,7 @@ void ArmorItemDefinition::initChain(const char *name, ArenaArmorTypeID typeID, d
 	this->materialType = ArenaArmorMaterialType::Chain;
 	this->armorClass = armorClass;
 	this->basePrice = basePrice;
-	this->plateMaterialDefID = -1;
+	this->materialDefID = -1;
 }
 
 void ArmorItemDefinition::initPlate(const char *name, ArenaArmorTypeID typeID, double weight, int armorClass, int basePrice, ItemMaterialDefinitionID materialDefID)
@@ -150,7 +152,7 @@ void ArmorItemDefinition::initPlate(const char *name, ArenaArmorTypeID typeID, d
 	this->materialType = ArenaArmorMaterialType::Plate;
 	this->armorClass = armorClass;
 	this->basePrice = basePrice;
-	this->plateMaterialDefID = materialDefID;
+	this->materialDefID = materialDefID;
 }
 
 void ConsumableItemDefinition::init(const char *name, ArenaConsumableTypeID typeID, int basePrice, const char *unidentifiedName)
@@ -173,13 +175,14 @@ void MiscItemDefinition::init(const char *name, ArenaMiscTypeID typeID)
 	this->typeID = typeID;
 }
 
-void ShieldItemDefinition::init(const char *name, ArenaArmorTypeID armorTypeID, double weight, int armorClass, int basePrice)
+void ShieldItemDefinition::init(const char *name, ArenaArmorTypeID armorTypeID, double weight, int armorClass, int basePrice, ItemMaterialDefinitionID materialDefID)
 {
 	std::snprintf(std::begin(this->name), std::size(this->name), "%s", name);
 	this->armorTypeID = armorTypeID;
 	this->weight = weight;
 	this->armorClass = armorClass;
 	this->basePrice = basePrice;
+	this->materialDefID = materialDefID;
 }
 
 void TrinketItemDefinition::init(const char *name, ArenaTrinketTypeID typeID, int basePrice, const char *unidentifiedName, SpellID spellID)
