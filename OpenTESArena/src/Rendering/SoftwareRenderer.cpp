@@ -3732,10 +3732,14 @@ namespace
 		ClippingOutputCache clippingOutputCache;
 		RasterizerInputCache rasterizerInputCache;
 		std::vector<RasterizerWorkItem> rasterizerWorkItems;
-		bool isReadyToStartWork, shouldExit, shouldWorkOnDrawCalls, shouldClearFrameBuffer, isFinishedWithDrawCalls, shouldWorkOnRasterizing, isFinishedRasterizing;
+		bool isReadyToStartWork, isFinishedWithDrawCalls, isFinishedRasterizing;
 	};
 
 	Buffer<Worker> g_workers;
+	bool g_workersShouldExit;
+	bool g_workersShouldWorkOnDrawCalls;
+	bool g_workersShouldClearFrameBuffer;
+	bool g_workersShouldWorkOnRasterizing;
 	std::mutex g_mutex;
 	std::condition_variable g_workerCondVar, g_directorCondVar;
 
@@ -3753,10 +3757,10 @@ namespace
 		{
 			worker.isReadyToStartWork = true;
 			g_directorCondVar.notify_one();
-			g_workerCondVar.wait(workerLock, [&worker]() { return worker.shouldExit || worker.shouldWorkOnDrawCalls; });
+			g_workerCondVar.wait(workerLock, [&worker]() { return g_workersShouldExit || g_workersShouldWorkOnDrawCalls; });
 			workerLock.unlock();
 
-			if (worker.shouldExit)
+			if (g_workersShouldExit)
 			{
 				break;
 			}
@@ -3779,7 +3783,7 @@ namespace
 			}
 
 			// Clear screen before rasterization sync as frame buffer rows are faster than bin rows.
-			if (worker.shouldClearFrameBuffer)
+			if (g_workersShouldClearFrameBuffer)
 			{
 				// Determine rows to clear.
 				const std::div_t frameBufferClearRowsDiv = std::div(g_frameBufferHeight, g_workers.getCount());
@@ -3810,7 +3814,7 @@ namespace
 			workerLock.lock();
 			worker.isFinishedWithDrawCalls = true;
 			g_directorCondVar.notify_one();
-			g_workerCondVar.wait(workerLock, [&worker]() { return worker.shouldWorkOnRasterizing; });
+			g_workerCondVar.wait(workerLock, [&worker]() { return g_workersShouldWorkOnRasterizing; });
 			workerLock.unlock();
 
 			// Use the geometry processing results of all workers to rasterize this worker's bins. The order of workers is assumed to be
@@ -3845,11 +3849,7 @@ namespace
 	void SignalWorkersToExitAndJoin()
 	{
 		std::unique_lock<std::mutex> lock(g_mutex);
-		for (Worker &worker : g_workers)
-		{
-			worker.shouldExit = true;
-		}
-
+		g_workersShouldExit = true;
 		g_workerCondVar.notify_all();
 		lock.unlock();
 
@@ -3866,18 +3866,18 @@ namespace
 			SignalWorkersToExitAndJoin();
 
 			g_workers.init(workerCount);
+			g_workersShouldExit = false;
+			g_workersShouldWorkOnDrawCalls = false;
+			g_workersShouldClearFrameBuffer = false;
+			g_workersShouldWorkOnRasterizing = false;
 			for (int workerIndex = 0; workerIndex < workerCount; workerIndex++)
 			{
 				Worker &worker = g_workers[workerIndex];
 				worker.drawCallStartIndex = -1;
 				worker.drawCallCount = 0;
 				worker.rasterizerInputCache.createBins(frameBufferWidth, frameBufferHeight);
-				worker.isReadyToStartWork = false;
-				worker.shouldExit = false;
-				worker.shouldWorkOnDrawCalls = false;
-				worker.shouldClearFrameBuffer = false;
+				worker.isReadyToStartWork = false;				
 				worker.isFinishedWithDrawCalls = false;
-				worker.shouldWorkOnRasterizing = false;
 				worker.isFinishedRasterizing = false;
 				worker.thread = std::thread(WorkerFunc, workerIndex);
 			}
@@ -4539,11 +4539,11 @@ void SoftwareRenderer::submitFrame(const RenderDrawCommandList &commandList, con
 
 			for (Worker &worker : g_workers)
 			{
-				DebugAssert(!worker.shouldExit);
-				DebugAssert(!worker.shouldWorkOnDrawCalls);
-				DebugAssert(!worker.shouldClearFrameBuffer);
+				DebugAssert(!g_workersShouldExit);
+				DebugAssert(!g_workersShouldWorkOnDrawCalls);
+				DebugAssert(!g_workersShouldClearFrameBuffer);
 				DebugAssert(!worker.isFinishedWithDrawCalls);
-				DebugAssert(!worker.shouldWorkOnRasterizing);
+				DebugAssert(!g_workersShouldWorkOnRasterizing);
 				DebugAssert(!worker.isFinishedRasterizing);
 				worker.isReadyToStartWork = false;
 				worker.rasterizerInputCache.clearTriangles();
@@ -4608,13 +4608,9 @@ void SoftwareRenderer::submitFrame(const RenderDrawCommandList &commandList, con
 				}
 			}
 
-			for (Worker &worker : g_workers)
-			{
-				DebugAssert(!worker.shouldWorkOnDrawCalls);
-				worker.shouldWorkOnDrawCalls = true;
-				worker.shouldClearFrameBuffer = shouldWorkersClearFrameBuffer;
-			}
-
+			DebugAssert(!g_workersShouldWorkOnDrawCalls);
+			g_workersShouldWorkOnDrawCalls = true;
+			g_workersShouldClearFrameBuffer = shouldWorkersClearFrameBuffer;
 			g_workerCondVar.notify_all();
 			g_directorCondVar.wait(lock, []()
 			{
@@ -4623,14 +4619,14 @@ void SoftwareRenderer::submitFrame(const RenderDrawCommandList &commandList, con
 
 			shouldWorkersClearFrameBuffer = false;
 
+			DebugAssert(g_workersShouldWorkOnDrawCalls);
+			DebugAssert(!g_workersShouldWorkOnRasterizing);
+			g_workersShouldWorkOnDrawCalls = false;
+			g_workersShouldClearFrameBuffer = false;
+			g_workersShouldWorkOnRasterizing = true;
 			for (Worker &worker : g_workers)
 			{
-				DebugAssert(worker.shouldWorkOnDrawCalls);
-				DebugAssert(!worker.shouldWorkOnRasterizing);
 				DebugAssert(!worker.isFinishedRasterizing);
-				worker.shouldWorkOnDrawCalls = false;
-				worker.shouldClearFrameBuffer = false;
-				worker.shouldWorkOnRasterizing = true;
 				g_totalPresentedTriangleCount += worker.rasterizerInputCache.triangleCount;
 			}
 
@@ -4640,11 +4636,12 @@ void SoftwareRenderer::submitFrame(const RenderDrawCommandList &commandList, con
 				return std::all_of(g_workers.begin(), g_workers.end(), [](const Worker &worker) { return worker.isFinishedRasterizing; });
 			});
 
+			g_workersShouldWorkOnRasterizing = false;
+
 			// Reset workers for next frame.
 			for (Worker &worker : g_workers)
 			{
 				worker.isFinishedWithDrawCalls = false;
-				worker.shouldWorkOnRasterizing = false;
 				worker.isFinishedRasterizing = false;
 			}
 
