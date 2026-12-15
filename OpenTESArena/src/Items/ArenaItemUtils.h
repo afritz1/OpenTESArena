@@ -29,6 +29,7 @@ namespace ArenaItemUtils
 	constexpr ArenaArmorTypeID FeetArmorTypeID = 6;
 	constexpr ArenaArmorTypeID ShieldArmorTypeIDs[] = { 7, 8, 9, 10 };
 
+	constexpr int PlateMaterialCount = 8;
 	constexpr ArenaPlateMaterialID IronPlateMaterialID = 0;
 
 	constexpr int DoorKeyCount = 12;
@@ -37,6 +38,8 @@ namespace ArenaItemUtils
 	bool isFistsWeapon(ArenaWeaponTypeID weaponID);
 	bool isMeleeWeapon(ArenaWeaponTypeID weaponID);
 	bool isRangedWeapon(ArenaWeaponTypeID weaponID);
+
+	int getPriceWithMaterial(int basePrice, int priceMultiplier);
 
 	int getArmorClassMagicItemBasePrice(ArenaPlateMaterialID materialID, const ExeData &exeData);
 	int getAttributeEnhancementMagicItemBasePrice(int baseItemID, int attributeID, const ExeData &exeData);
