@@ -17,6 +17,30 @@
 #include "components/debug/Debug.h"
 #include "components/utilities/String.h"
 
+namespace
+{
+	int GetMaterialDefIdFromItem(ItemDefinitionID itemDefID)
+	{
+		if (itemDefID < 0)
+		{
+			return -1;
+		}
+
+		const ItemDefinition &itemDef = ItemLibrary::getInstance().getDefinition(itemDefID);
+		switch (itemDef.type)
+		{
+		case ItemType::Armor:
+			return itemDef.armor.materialDefID;
+		case ItemType::Shield:
+			return itemDef.shield.materialDefID;
+		case ItemType::Weapon:
+			return itemDef.weapon.materialDefID;
+		default:
+			return -1;
+		}
+	}
+}
+
 CharacterEquipmentPresentationState::CharacterEquipmentPresentationState()
 {
 	this->bodyTextureID = -1;
@@ -579,6 +603,8 @@ CharacterEquipmentPresentationState CharacterSheetUiView::getEquipmentPresentati
 	const ItemDefinitionID weaponItemDefID = CharacterSheetUiModel::getEquippedWeaponItemDefID(game);
 	const ItemDefinitionID shieldItemDefID = CharacterSheetUiModel::getEquippedShieldItemDefID(game);
 
+	const ItemMaterialDefinitionID helmetMaterialDefID = GetMaterialDefIdFromItem(headArmorItemDefID);
+
 	auto getOrAddTextureIfEquipped = [&uiManager, &paletteTextureAsset, &textureManager, &renderer](const TextureAsset &textureAsset, ItemDefinitionID itemDefID)
 	{
 		if (itemDefID < 0)
@@ -587,14 +613,15 @@ CharacterEquipmentPresentationState CharacterSheetUiView::getEquipmentPresentati
 		}
 
 		DebugAssert(!textureAsset.filename.empty());
-		return uiManager.getOrAddTexture(textureAsset, paletteTextureAsset, textureManager, renderer);
+		const ItemMaterialDefinitionID materialDefID = GetMaterialDefIdFromItem(itemDefID);
+		return uiManager.getOrAddPlateMaterialTexture(textureAsset, paletteTextureAsset, materialDefID, textureManager, renderer);
 	};
 
 	CharacterEquipmentPresentationState presentationState;
 	presentationState.bodyTextureID = uiManager.getOrAddTexture(bodyTextureAsset, paletteTextureAsset, textureManager, renderer);
 	presentationState.shirtTextureID = uiManager.getOrAddTexture(shirtTextureAsset, paletteTextureAsset, textureManager, renderer);
 	presentationState.pantsTextureID = uiManager.getOrAddTexture(pantsTextureAsset, paletteTextureAsset, textureManager, renderer);
-	presentationState.headTextureID = uiManager.getOrAddTexture(headTextureAsset, paletteTextureAsset, textureManager, renderer);
+	presentationState.headTextureID = uiManager.getOrAddPlateMaterialTexture(headTextureAsset, paletteTextureAsset, helmetMaterialDefID, textureManager, renderer);
 	presentationState.chestArmorTextureID = getOrAddTextureIfEquipped(chestArmorTextureAsset, chestArmorItemDefID);
 	presentationState.handsArmorTextureID = getOrAddTextureIfEquipped(handsArmorTextureAsset, handsArmorItemDefID);
 	presentationState.leftShoulderArmorTextureID = getOrAddTextureIfEquipped(leftShoulderArmorTextureAsset, leftShoulderArmorItemDefID);

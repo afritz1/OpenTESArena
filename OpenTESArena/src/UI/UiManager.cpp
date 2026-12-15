@@ -40,6 +40,7 @@
 #include "../Interface/ProvinceMapUiState.h"
 #include "../Interface/TextCinematicUiState.h"
 #include "../Interface/WorldMapUiState.h"
+#include "../Items/ItemMaterialLibrary.h"
 #include "../Rendering/Window.h"
 
 #include "components/debug/Debug.h"
@@ -92,6 +93,12 @@ GeneratedUiTexture::GeneratedUiTexture()
 
 SpellAnimationUiTexture::SpellAnimationUiTexture()
 {
+	this->textureID = -1;
+}
+
+PlateMaterialUiTexture::PlateMaterialUiTexture()
+{
+	this->materialDefID = -1;
 	this->textureID = -1;
 }
 
@@ -268,7 +275,7 @@ UiTextureID UiManager::getOrAddSpellAnimationTexture(const TextureAsset &texture
 	if (paletteID < 0)
 	{
 		DebugLogErrorFormat("Couldn't get palette ID for spell animation \"%s\".", paletteAsset.filename.c_str());
-		return false;
+		return -1;
 	}
 
 	const Palette &palette = textureManager.getPaletteHandle(paletteID);
@@ -276,7 +283,7 @@ UiTextureID UiManager::getOrAddSpellAnimationTexture(const TextureAsset &texture
 	if (textureBuilderID < 0)
 	{
 		DebugLogErrorFormat("Couldn't get texture builder ID for spell animation \"%s\".", textureAsset.filename.c_str());
-		return false;
+		return -1;
 	}
 
 	const TextureBuilder &textureBuilder = textureManager.getTextureBuilderHandle(textureBuilderID);
@@ -325,6 +332,130 @@ UiTextureID UiManager::getOrAddSpellAnimationTexture(const TextureAsset &texture
 	newTexture.paletteAsset = paletteAsset;
 	newTexture.textureID = textureID;
 	this->spellAnimTextures.emplace_back(std::move(newTexture));
+
+	return textureID;
+}
+
+UiTextureID UiManager::getOrAddPlateMaterialTexture(const TextureAsset &textureAsset, const TextureAsset &paletteAsset, ItemMaterialDefinitionID materialDefID, TextureManager &textureManager, Renderer &renderer)
+{
+	for (const PlateMaterialUiTexture &texture : this->plateMaterialTextures)
+	{
+		if ((texture.textureAsset == textureAsset) && (texture.paletteAsset == paletteAsset) && (texture.materialDefID == materialDefID))
+		{
+			return texture.textureID;
+		}
+	}
+
+	const PaletteID paletteID = textureManager.getPaletteID(paletteAsset);
+	if (paletteID < 0)
+	{
+		DebugLogErrorFormat("Couldn't get palette ID for plate material \"%s\".", paletteAsset.filename.c_str());
+		return -1;
+	}
+
+	const Palette &palette = textureManager.getPaletteHandle(paletteID);
+	const TextureBuilderID textureBuilderID = textureManager.getTextureBuilderID(textureAsset);
+	if (textureBuilderID < 0)
+	{
+		DebugLogErrorFormat("Couldn't get texture builder ID for plate material \"%s\".", textureAsset.filename.c_str());
+		return -1;
+	}
+
+	const TextureBuilder &textureBuilder = textureManager.getTextureBuilderHandle(textureBuilderID);
+	if (textureBuilder.bytesPerTexel != 1)
+	{
+		DebugLogErrorFormat("Couldn't remap UI texture for plate material \"%s\", texels must be paletted.", textureAsset.filename.c_str());
+		return -1;
+	}
+
+	const int textureWidth = textureBuilder.width;
+	const int textureHeight = textureBuilder.height;
+	UiTextureID textureID = renderer.createUiTexture(textureWidth, textureHeight);
+	if (textureID < 0)
+	{
+		DebugLogErrorFormat("Couldn't allocate UI texture with dimensions %dx%d for plate material \"%s\".", textureWidth, textureHeight, textureAsset.filename.c_str());
+		return -1;
+	}
+
+	LockedTexture lockedTexture = renderer.lockUiTexture(textureID);
+	if (!lockedTexture.isValid())
+	{
+		DebugLogErrorFormat("Couldn't lock UI texture with dimensions %dx%d for plate material \"%s\".", textureWidth, textureHeight, textureAsset.filename.c_str());
+		return -1;
+	}
+
+	Span2D<const uint8_t> srcTexels = textureBuilder.getTexels8();
+	Span2D<uint32_t> dstTexels = lockedTexture.getTexels32();
+
+	if (materialDefID >= 0)
+	{
+		const ItemMaterialDefinition &materialDef = ItemMaterialLibrary::getInstance().getDefinition(materialDefID);
+
+		constexpr int metalRampIndex = 0xEE;
+		constexpr int metalRampLength = 13;
+		constexpr ArenaPlateMaterialID silverMaterialID = 2;
+		constexpr int silverRampLength = 7;
+		constexpr int silverDarkIndex = 0x80;
+		constexpr int silverDarkLength = 5;
+
+		uint8_t indexMap[256];
+		std::iota(std::begin(indexMap), std::end(indexMap), 0);
+
+		uint8_t paletteColorIndex = materialDef.paletteBaseIndex;
+		if (materialDef.materialID == silverMaterialID)
+		{
+			for (int i = 0; i < silverRampLength; i++)
+			{
+				const int replacementIndex = metalRampIndex + i;
+				DebugAssertIndex(indexMap, replacementIndex);
+				indexMap[replacementIndex] = paletteColorIndex;
+				paletteColorIndex++;
+			}
+
+			paletteColorIndex = silverDarkIndex;
+			for (int i = 0; i < silverDarkLength; i++)
+			{
+				const int replacementIndex = metalRampIndex + silverRampLength + i;
+				DebugAssertIndex(indexMap, replacementIndex);
+				indexMap[replacementIndex] = paletteColorIndex;
+				paletteColorIndex++;
+			}
+		}
+		else
+		{
+			for (int i = 0; i < metalRampLength; i++)
+			{
+				const int replacementIndex = metalRampIndex + i;
+				DebugAssertIndex(indexMap, replacementIndex);
+				indexMap[replacementIndex] = paletteColorIndex;
+				paletteColorIndex++;
+			}
+		}
+
+		std::transform(srcTexels.begin(), srcTexels.end(), dstTexels.begin(),
+			[&palette, &indexMap](const uint8_t srcTexel)
+		{
+			const uint8_t remappedPaletteIndex = indexMap[srcTexel];
+			return palette[remappedPaletteIndex].toRGBA();
+		});
+	}
+	else
+	{
+		std::transform(srcTexels.begin(), srcTexels.end(), dstTexels.begin(),
+			[&palette](const uint8_t srcTexel)
+		{
+			return palette[srcTexel].toRGBA();
+		});
+	}
+
+	renderer.unlockUiTexture(textureID);
+
+	PlateMaterialUiTexture newTexture;
+	newTexture.textureAsset = textureAsset;
+	newTexture.paletteAsset = paletteAsset;
+	newTexture.materialDefID = materialDefID;
+	newTexture.textureID = textureID;
+	this->plateMaterialTextures.emplace_back(std::move(newTexture));
 
 	return textureID;
 }
