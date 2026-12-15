@@ -1,6 +1,6 @@
 ## Contributors
 
-I started this project in 2016. Over time, several individuals have contributed in various ways. If you feel your name is missing from this list, please let me know.
+I started this project in Jan 2016. Over time, several individuals have contributed in various ways. If you feel your name is missing from this list, please let me know.
 
 ### Programmers
     Aaron Fritz (afritz1)
@@ -23,6 +23,7 @@ I started this project in 2016. Over time, several individuals have contributed 
     A4136
     Abel Salgado Romero (abelsromero)
     AnotherFoxGuy
+    beorns (lduguid)
     Carmina16
     Dozayon
     
