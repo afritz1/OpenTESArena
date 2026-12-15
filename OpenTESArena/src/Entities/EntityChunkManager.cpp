@@ -16,7 +16,9 @@
 #include "../Collision/PhysicsLayer.h"
 #include "../Combat/CombatLogic.h"
 #include "../Game/Game.h"
+#include "../Items/ArenaItemUtils.h"
 #include "../Items/ItemLibrary.h"
+#include "../Items/ItemMaterialLibrary.h"
 #include "../Math/Constants.h"
 #include "../Math/RandomUtils.h"
 #include "../Math/Random.h"
@@ -706,22 +708,33 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					ArenaArmorMaterialType armorMaterialType;
 					ArenaEntityUtils::getCreatureNonMagicWeaponOrArmor(combatLevel, exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
 					// @todo: Get condition percentage from helper function
+					const ItemMaterialDefinitionID plateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::rollPlateMaterial(exeData, arenaRandom));
 
 					ItemDefinitionID nonMagicItemDefID = -1;
 					if (isArmor)
 					{
 						nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-							[weaponOrArmorID, armorMaterialType](const ItemDefinition &itemDef)
+							[weaponOrArmorID, armorMaterialType, plateMaterialDefID](const ItemDefinition &itemDef)
 						{
 							if (itemDef.type == ItemType::Armor)
 							{
 								const ArmorItemDefinition &armorItemDef = itemDef.armor;
-								return (armorItemDef.typeID == weaponOrArmorID) && (armorItemDef.materialType == armorMaterialType);
+								if ((armorItemDef.typeID != weaponOrArmorID) || (armorItemDef.materialType != armorMaterialType))
+								{
+									return false;
+								}
+
+								if (armorMaterialType == ArenaArmorMaterialType::Plate)
+								{
+									return armorItemDef.materialDefID == plateMaterialDefID;
+								}
+
+								return true;
 							}
 							else if (itemDef.type == ItemType::Shield)
 							{
 								const ShieldItemDefinition &shieldItemDef = itemDef.shield;
-								return shieldItemDef.armorTypeID == weaponOrArmorID;
+								return (shieldItemDef.armorTypeID == weaponOrArmorID) && (shieldItemDef.materialDefID == plateMaterialDefID);
 							}
 							else
 							{
@@ -732,9 +745,9 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					else
 					{
 						nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-							[weaponOrArmorID](const ItemDefinition &itemDef)
+							[weaponOrArmorID, plateMaterialDefID](const ItemDefinition &itemDef)
 						{
-							return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponOrArmorID);
+							return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponOrArmorID) && (itemDef.weapon.materialDefID == plateMaterialDefID);
 						});
 					}
 
@@ -770,11 +783,12 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					armorIDs.fill(-1);
 					ArenaArmorMaterialType armorMaterialType;
 					ArenaEntityUtils::getGuardArmor(initInfo.guardType, exeData, arenaRandom, armorIDs, &armorMaterialType);
+					const ItemMaterialDefinitionID ironPlateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::IronPlateMaterialID);
 
 					for (const ArenaArmorTypeID armorID : armorIDs)
 					{
 						const ItemDefinitionID armorItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-							[armorID, armorMaterialType](const ItemDefinition &itemDef)
+							[armorID, armorMaterialType, ironPlateMaterialDefID](const ItemDefinition &itemDef)
 						{
 							if (itemDef.type != ItemType::Armor)
 							{
@@ -782,7 +796,17 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 							}
 
 							const ArmorItemDefinition &armorItemDef = itemDef.armor;
-							return (armorItemDef.typeID == armorID) && (armorItemDef.materialType == armorMaterialType);
+							if ((armorItemDef.typeID != armorID) || (armorItemDef.materialType != armorMaterialType))
+							{
+								return false;
+							}
+
+							if (armorMaterialType == ArenaArmorMaterialType::Plate)
+							{
+								return armorItemDef.materialDefID == ironPlateMaterialDefID;
+							}
+
+							return true;
 						});
 
 						if (armorItemDefID != -1)
@@ -794,9 +818,9 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					const ArenaWeaponTypeID weaponID = ArenaEntityUtils::getGuardWeapon(exeData, arenaRandom);
 
 					const ItemDefinitionID weaponItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-						[weaponID](const ItemDefinition &itemDef)
+						[weaponID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
 					{
-						return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponID);
+						return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponID) && (itemDef.weapon.materialDefID == ironPlateMaterialDefID);
 					});
 
 					if (weaponItemDefID != -1)
@@ -807,9 +831,9 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					const ArenaArmorTypeID shieldID = ArenaEntityUtils::getGuardShield(initInfo.guardType, exeData, arenaRandom);
 
 					const ItemDefinitionID shieldItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-						[shieldID](const ItemDefinition &itemDef)
+						[shieldID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
 					{
-						return (itemDef.type == ItemType::Shield) && (itemDef.shield.armorTypeID == shieldID);
+						return (itemDef.type == ItemType::Shield) && (itemDef.shield.armorTypeID == shieldID) && (itemDef.shield.materialDefID == ironPlateMaterialDefID);
 					});
 
 					if (shieldItemDefID != -1)
@@ -830,11 +854,12 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					armorIDs.fill(-1);
 					ArenaArmorMaterialType armorMaterialType;
 					ArenaEntityUtils::getHumanEnemyArmor(humanEnemyCharClassDef.originalClassIndex, combatLevel, exeData, arenaRandom, armorIDs, &armorMaterialType);
+					const ItemMaterialDefinitionID ironPlateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::IronPlateMaterialID);
 
 					for (const ArenaArmorTypeID armorID : armorIDs)
 					{
 						const ItemDefinitionID armorItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-							[armorID, armorMaterialType](const ItemDefinition &itemDef)
+							[armorID, armorMaterialType, ironPlateMaterialDefID](const ItemDefinition &itemDef)
 						{
 							if (itemDef.type != ItemType::Armor)
 							{
@@ -842,7 +867,17 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 							}
 
 							const ArmorItemDefinition &armorItemDef = itemDef.armor;
-							return (armorItemDef.typeID == armorID) && (armorItemDef.materialType == armorMaterialType);
+							if ((armorItemDef.typeID != armorID) || (armorItemDef.materialType != armorMaterialType))
+							{
+								return false;
+							}
+
+							if (armorMaterialType == ArenaArmorMaterialType::Plate)
+							{
+								return armorItemDef.materialDefID == ironPlateMaterialDefID;
+							}
+
+							return true;
 						});
 
 						if (armorItemDefID != -1)
@@ -855,9 +890,9 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					ArenaEntityUtils::getHumanEnemyWeapon(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, &weaponID);
 
 					const ItemDefinitionID weaponItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-						[weaponID](const ItemDefinition &itemDef)
+						[weaponID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
 					{
-						return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponID);
+						return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponID) && (itemDef.weapon.materialDefID == ironPlateMaterialDefID);
 					});
 
 					if (weaponItemDefID != -1)
@@ -869,9 +904,9 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					ArenaEntityUtils::getHumanEnemyShield(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, weaponID, &shieldID);
 
 					const ItemDefinitionID shieldItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-						[shieldID](const ItemDefinition &itemDef)
+						[shieldID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
 					{
-						return (itemDef.type == ItemType::Shield) && (itemDef.shield.armorTypeID == shieldID);
+						return (itemDef.type == ItemType::Shield) && (itemDef.shield.armorTypeID == shieldID) && (itemDef.shield.materialDefID == ironPlateMaterialDefID);
 					});
 
 					if (shieldItemDefID != -1)
@@ -965,22 +1000,33 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					ArenaArmorMaterialType armorMaterialType;
 					ArenaEntityUtils::getLootNonMagicWeaponOrArmor(exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
 					// @todo: Get condition percentage from helper function
+					const ItemMaterialDefinitionID plateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::rollPlateMaterial(exeData, arenaRandom));
 
 					ItemDefinitionID nonMagicItemDefID = -1;
 					if (isArmor)
 					{
 						nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-							[weaponOrArmorID, armorMaterialType](const ItemDefinition &itemDef)
+							[weaponOrArmorID, armorMaterialType, plateMaterialDefID](const ItemDefinition &itemDef)
 						{
 							if (itemDef.type == ItemType::Armor)
 							{
 								const ArmorItemDefinition &armorItemDef = itemDef.armor;
-								return (armorItemDef.typeID == weaponOrArmorID) && (armorItemDef.materialType == armorMaterialType);
+								if ((armorItemDef.typeID != weaponOrArmorID) || (armorItemDef.materialType != armorMaterialType))
+								{
+									return false;
+								}
+
+								if (armorMaterialType == ArenaArmorMaterialType::Plate)
+								{
+									return armorItemDef.materialDefID == plateMaterialDefID;
+								}
+
+								return true;
 							}
 							else if (itemDef.type == ItemType::Shield)
 							{
 								const ShieldItemDefinition &shieldItemDef = itemDef.shield;
-								return shieldItemDef.armorTypeID == weaponOrArmorID;
+								return (shieldItemDef.armorTypeID == weaponOrArmorID) && (shieldItemDef.materialDefID == plateMaterialDefID);
 							}
 							else
 							{
@@ -991,9 +1037,9 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					else
 					{
 						nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
-							[weaponOrArmorID](const ItemDefinition &itemDef)
+							[weaponOrArmorID, plateMaterialDefID](const ItemDefinition &itemDef)
 						{
-							return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponOrArmorID);
+							return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponOrArmorID) && (itemDef.weapon.materialDefID == plateMaterialDefID);
 						});
 					}
 
