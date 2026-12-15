@@ -14,6 +14,7 @@
 #include "UiTextBox.h"
 #include "UiTransform.h"
 #include "../Assets/TextureAsset.h"
+#include "../Items/ItemDefinition.h"
 #include "../Rendering/Renderer.h"
 
 #include "components/utilities/KeyValuePool.h"
@@ -56,6 +57,20 @@ struct SpellAnimationUiTexture
 	SpellAnimationUiTexture();
 };
 
+// @todo instead of adding more of these structs, probably want to consolidate them all in LoadedUiTexture using a
+// LoadedUiTextureOperationType enum like { None, Generated, HorizontalMirror, PlateMaterial } that describes how
+// the pixels have been produced and stores a discriminated union of the necessary IDs etc.
+// - also probably need to pass LoadedUiTextureOperationInitInfo to getOrAddTexture()
+struct PlateMaterialUiTexture
+{
+	TextureAsset textureAsset;
+	TextureAsset paletteAsset;
+	ItemMaterialDefinitionID materialDefID;
+	UiTextureID textureID; // Overridden colors depending on the plate material.
+
+	PlateMaterialUiTexture();
+};
+
 struct UiCursorOverrideState
 {
 	UiTextureID textureID;
@@ -80,6 +95,7 @@ private:
 	std::vector<LoadedUiTexture> loadedTextures;
 	std::vector<GeneratedUiTexture> generatedTextures;
 	std::vector<SpellAnimationUiTexture> spellAnimTextures;
+	std::vector<PlateMaterialUiTexture> plateMaterialTextures;
 	UiTextureID invalidTextureID; // For empty image elements.
 
 	std::unordered_map<std::string, UiContextBeginCallback> beginContextCallbacks;
@@ -101,6 +117,7 @@ public:
 	UiTextureID getOrAddTexture(const TextureAsset &textureAsset, const TextureAsset &paletteAsset, TextureManager &textureManager, Renderer &renderer);
 	UiTextureID getOrAddTexture(UiTexturePatternType patternType, int width, int height, TextureManager &textureManager, Renderer &renderer);
 	UiTextureID getOrAddSpellAnimationTexture(const TextureAsset &textureAsset, const TextureAsset &paletteAsset, TextureManager &textureManager, Renderer &renderer);
+	UiTextureID getOrAddPlateMaterialTexture(const TextureAsset &textureAsset, const TextureAsset &paletteAsset, ItemMaterialDefinitionID materialDefID, TextureManager &textureManager, Renderer &renderer);
 
 	UiElementInstanceID getElementByName(const char *name) const;
 	void setElementActive(UiElementInstanceID elementInstID, bool active);

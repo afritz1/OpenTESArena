@@ -2,9 +2,11 @@
 
 #include "ArenaItemUtils.h"
 #include "ItemLibrary.h"
+#include "ItemMaterialLibrary.h"
 #include "../Assets/ExeData.h"
 
 #include "components/debug/Debug.h"
+#include "components/utilities/String.h"
 
 void ItemLibrary::init(const ExeData &exeData)
 {
@@ -57,7 +59,8 @@ void ItemLibrary::init(const ExeData &exeData)
 	const Span<const uint8_t> plateArmorBasePrices(exeData.equipment.plateArmorBasePrices, armorWithoutShieldsCount);
 	const Span<const uint8_t> leatherArmorClasses(exeData.equipment.leatherArmorQualities, armorWithoutShieldsCount);
 	const Span<const uint8_t> chainArmorClasses(exeData.equipment.chainArmorQualities, armorWithoutShieldsCount);
-	const Span<const uint8_t> plateArmorClasses(exeData.equipment.plateArmorQualities, armorWithoutShieldsCount);
+	constexpr int plateMaterialCount = ArenaItemUtils::PlateMaterialCount;
+	const ItemMaterialLibrary &itemMaterialLibrary = ItemMaterialLibrary::getInstance();
 
 	for (int i = 0; i < leatherArmorNames.getCount(); i++)
 	{
@@ -90,33 +93,29 @@ void ItemLibrary::init(const ExeData &exeData)
 		this->itemDefs.emplace_back(std::move(itemDef));
 	}
 
-	for (int i = 0; i < plateArmorNames.getCount(); i++)
+	for (int i = 0; i < armorNames.getCount(); i++)
 	{
-		ItemDefinition itemDef;
-		itemDef.init(ItemType::Armor);
-
-		const std::string &plateArmorName = plateArmorNames[i];
 		const ArenaArmorTypeID armorTypeID = static_cast<ArenaArmorTypeID>(i);
 		const int weightOriginal = plateArmorWeights[i];
 		const double weightKg = static_cast<double>(weightOriginal) / kgDivisor;
-		const int armorClass = plateArmorClasses[i];
-		const int basePrice = plateArmorBasePrices[i];
-		const ItemMaterialDefinitionID plateMaterialDefID = -1;
-		itemDef.armor.initPlate(plateArmorName.c_str(), armorTypeID, weightKg, armorClass, basePrice, plateMaterialDefID);
-		this->itemDefs.emplace_back(std::move(itemDef));
+		const int pieceBasePrice = plateArmorBasePrices[i];
+
+		for (ArenaPlateMaterialID materialID = 0; materialID < plateMaterialCount; materialID++)
+		{
+			const ItemMaterialDefinitionID materialDefID = itemMaterialLibrary.findDefinitionByOriginalID(materialID);
+			const ItemMaterialDefinition &materialDef = itemMaterialLibrary.getDefinition(materialDefID);
+
+			ItemDefinition itemDef;
+			itemDef.init(ItemType::Armor);
+
+			const std::string armorNameWithMaterial = String::format("%s %s", materialDef.name, armorNames[i].c_str());
+			constexpr int plateArmorClassBase = 45;
+			const int armorClass = (plateArmorClassBase + materialDef.bonus) / 5;
+			const int basePriceWithMaterial = ArenaItemUtils::getPriceWithMaterial(pieceBasePrice, materialDef.priceMultiplier);
+			itemDef.armor.initPlate(armorNameWithMaterial.c_str(), armorTypeID, weightKg, armorClass, basePriceWithMaterial, materialDefID);
+			this->itemDefs.emplace_back(std::move(itemDef));
+		}
 	}
-
-	/* @todo: These are for plate armor with a material. Commented out until those are ready.
-	for (int i = 0; i < armorNames.getCount(); i++)
-	{
-		ItemDefinition itemDef;
-		itemDef.init(ItemType::Armor);
-
-		const int weightOriginal = plateArmorWeights[i];
-		const double weightKg = static_cast<double>(weightOriginal) / kgDivisor;
-		itemDef.armor.initPlate(armorNames[i].c_str(), weightKg, -1); // @todo: for loop over all materials
-		this->itemDefs.emplace_back(std::move(itemDef));
-	}*/
 
 	const Span<const std::string> potionNames = exeData.equipment.potionNames;
 	const Span<const uint16_t> potionGoldPrices = exeData.equipment.potionGoldPrices;
@@ -149,20 +148,28 @@ void ItemLibrary::init(const ExeData &exeData)
 	const Span<const std::string> shieldNames(exeData.equipment.armorNames + armorWithoutShieldsCount, shieldCount);
 	const Span<const uint16_t> shieldWeights(exeData.equipment.plateArmorWeights + armorWithoutShieldsCount, shieldCount);
 	const Span<const uint8_t> shieldBasePrices(exeData.equipment.plateArmorBasePrices + armorWithoutShieldsCount, shieldCount);
-	const Span<const uint8_t> shieldArmorClasses(exeData.equipment.plateArmorQualities + armorWithoutShieldsCount, shieldCount);
+	const Span<const uint8_t> shieldArmorClasses = exeData.equipment.shieldArmorClasses;
 	for (int i = 0; i < shieldNames.getCount(); i++)
 	{
-		ItemDefinition itemDef;
-		itemDef.init(ItemType::Shield);
-
-		const std::string &shieldName = shieldNames[i];
 		const ArenaArmorTypeID armorTypeID = static_cast<ArenaArmorTypeID>(armorWithoutShieldsCount + i);
 		const int weightOriginal = shieldWeights[i];
 		const double weightKg = static_cast<double>(weightOriginal) / kgDivisor;
-		const int armorClass = shieldArmorClasses[i];
-		const int basePrice = shieldBasePrices[i];
-		itemDef.shield.init(shieldName.c_str(), armorTypeID, weightKg, armorClass, basePrice);
-		this->itemDefs.emplace_back(std::move(itemDef));
+		const int pieceBasePrice = shieldBasePrices[i];
+
+		for (ArenaPlateMaterialID materialID = 0; materialID < plateMaterialCount; materialID++)
+		{
+			const ItemMaterialDefinitionID materialDefID = itemMaterialLibrary.findDefinitionByOriginalID(materialID);
+			const ItemMaterialDefinition &materialDef = itemMaterialLibrary.getDefinition(materialDefID);
+
+			ItemDefinition itemDef;
+			itemDef.init(ItemType::Shield);
+
+			const std::string shieldNameWithMaterial = String::format("%s %s", materialDef.name, shieldNames[i].c_str());
+			const int armorClass = (shieldArmorClasses[i] + materialDef.bonus) / 5;
+			const int basePriceWithMaterial = ArenaItemUtils::getPriceWithMaterial(pieceBasePrice, materialDef.priceMultiplier);
+			itemDef.shield.init(shieldNameWithMaterial.c_str(), armorTypeID, weightKg, armorClass, basePriceWithMaterial, materialDefID);
+			this->itemDefs.emplace_back(std::move(itemDef));
+		}
 	}
 
 	const Span<const std::string> trinketNames = exeData.equipment.spellcastingItemNames;
@@ -219,42 +226,59 @@ void ItemLibrary::init(const ExeData &exeData)
 
 	for (const int meleeWeaponID : ArenaItemUtils::MeleeWeaponIDs)
 	{
-		ItemDefinition itemDef;
-		itemDef.init(ItemType::Weapon);
-
-		const char *weaponName = weaponNames[meleeWeaponID].c_str();
 		const ArenaWeaponTypeID weaponTypeID = static_cast<ArenaWeaponTypeID>(meleeWeaponID);
 		const int weightOriginal = weaponWeights[meleeWeaponID];
 		const double weightKg = static_cast<double>(weightOriginal) / kgDivisor;
-		const int basePrice = weaponBasePrices[meleeWeaponID];
-		const int damageMin = weaponDamages[meleeWeaponID].first;
-		const int damageMax = weaponDamages[meleeWeaponID].second;
+		const int pieceBasePrice = weaponBasePrices[meleeWeaponID];
+		const int pieceDamageMin = weaponDamages[meleeWeaponID].first;
+		const int pieceDamageMax = weaponDamages[meleeWeaponID].second;
 		const int handCount = weaponHandednesses[meleeWeaponID];
-		const ItemMaterialDefinitionID materialDefID = -1; // @todo: for loop over all materials
 		const WeaponAnimationDefinitionID weaponAnimDefID = meleeWeaponID;
-		itemDef.weapon.initMelee(weaponName, weaponTypeID, weightKg, basePrice, damageMin, damageMax, handCount, materialDefID, weaponAnimDefID);
 
-		this->itemDefs.emplace_back(std::move(itemDef));
+		for (ArenaPlateMaterialID materialID = 0; materialID < plateMaterialCount; materialID++)
+		{
+			const ItemMaterialDefinitionID materialDefID = itemMaterialLibrary.findDefinitionByOriginalID(materialID);
+			const ItemMaterialDefinition &materialDef = itemMaterialLibrary.getDefinition(materialDefID);
+
+			ItemDefinition itemDef;
+			itemDef.init(ItemType::Weapon);
+
+			const std::string weaponNameWithMaterial = String::format("%s %s", materialDef.name, weaponNames[meleeWeaponID].c_str());
+			const int damageBonus = materialDef.bonus / 5;
+			const int damageMin = pieceDamageMin + damageBonus;
+			const int damageMax = pieceDamageMax + damageBonus;
+			const int basePriceWithMaterial = ArenaItemUtils::getPriceWithMaterial(pieceBasePrice, materialDef.priceMultiplier);
+			itemDef.weapon.initMelee(weaponNameWithMaterial.c_str(), weaponTypeID, weightKg, basePriceWithMaterial, damageMin, damageMax, handCount, materialDefID, weaponAnimDefID);
+			this->itemDefs.emplace_back(std::move(itemDef));
+		}
 	}
 
 	for (const int rangedWeaponID : ArenaItemUtils::RangedWeaponIDs)
 	{
-		ItemDefinition itemDef;
-		itemDef.init(ItemType::Weapon);
-
-		const char *weaponName = weaponNames[rangedWeaponID].c_str();
 		const ArenaWeaponTypeID weaponTypeID = static_cast<ArenaWeaponTypeID>(rangedWeaponID);
 		const int weightOriginal = weaponWeights[rangedWeaponID];
 		const double weightKg = static_cast<double>(weightOriginal) / kgDivisor;
-		const int basePrice = weaponBasePrices[rangedWeaponID];
-		const int damageMin = weaponDamages[rangedWeaponID].first;
-		const int damageMax = weaponDamages[rangedWeaponID].second;
-		const int handCount = weaponHandednesses[rangedWeaponID];
-		const ItemMaterialDefinitionID materialDefID = -1; // @todo: for loop over all materials
+		const int pieceBasePrice = weaponBasePrices[rangedWeaponID];
+		const int pieceDamageMin = weaponDamages[rangedWeaponID].first;
+		const int pieceDamageMax = weaponDamages[rangedWeaponID].second;
 		const WeaponAnimationDefinitionID weaponAnimDefID = rangedWeaponID;
-		itemDef.weapon.initRanged(weaponName, weaponTypeID, weightKg, basePrice, damageMin, damageMax, materialDefID, weaponAnimDefID);
 
-		this->itemDefs.emplace_back(std::move(itemDef));
+		for (ArenaPlateMaterialID materialID = 0; materialID < plateMaterialCount; materialID++)
+		{
+			const ItemMaterialDefinitionID materialDefID = itemMaterialLibrary.findDefinitionByOriginalID(materialID);
+			const ItemMaterialDefinition &materialDef = itemMaterialLibrary.getDefinition(materialDefID);
+
+			ItemDefinition itemDef;
+			itemDef.init(ItemType::Weapon);
+
+			const std::string weaponNameWithMaterial = String::format("%s %s", materialDef.name, weaponNames[rangedWeaponID].c_str());
+			const int damageBonus = materialDef.bonus / 5;
+			const int damageMin = pieceDamageMin + damageBonus;
+			const int damageMax = pieceDamageMax + damageBonus;
+			const int basePriceWithMaterial = ArenaItemUtils::getPriceWithMaterial(pieceBasePrice, materialDef.priceMultiplier);
+			itemDef.weapon.initRanged(weaponNameWithMaterial.c_str(), weaponTypeID, weightKg, basePriceWithMaterial, damageMin, damageMax, materialDefID, weaponAnimDefID);
+			this->itemDefs.emplace_back(std::move(itemDef));
+		}
 	}
 
 	// Used with loot containers. Player's gold is just a character sheet value.
