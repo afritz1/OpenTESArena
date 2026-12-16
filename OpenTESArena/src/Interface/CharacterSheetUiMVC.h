@@ -148,6 +148,14 @@ namespace CharacterSheetUiView
 	TextureAsset getShieldTextureAsset(Game &game);
 	TextureAsset getWeaponTextureAsset(Game &game);
 
+	Int2 getHeadArmorRatingOffset(bool male);
+	Int2 getChestArmorRatingOffset(bool male);
+	Int2 getHandsArmorRatingOffset(bool male);
+	Int2 getLeftShoulderArmorRatingOffset(bool male);
+	Int2 getRightShoulderArmorRatingOffset(bool male);
+	Int2 getLegsArmorRatingOffset(bool male);
+	Int2 getFeetArmorRatingOffset(bool male);
+
 	CharacterEquipmentPresentationState getEquipmentPresentationState(Game &game);
 
 	// Updates all player body and equipment UI elements, creating if necessary.

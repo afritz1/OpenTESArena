@@ -23,6 +23,33 @@ namespace
 	constexpr char ElementName_InventoryListBox[] = "CharacterEquipmentInventoryListBox";
 	constexpr char ElementName_InventoryListBoxHighlight[] = "CharacterEquipmentInventoryListBoxHighlight";
 
+	constexpr const char *BodyPartUiNames[] =
+	{
+		"Chest",
+		"Hands",
+		"Legs",
+		"LeftShoulder",
+		"RightShoulder",
+		"Head",
+		"Feet"
+	};
+
+	std::string GetArmorRatingTextBoxElementName(ArenaArmorTypeID armorTypeID)
+	{
+		static_assert(ArenaItemUtils::ChestArmorTypeID == 0);
+		static_assert(ArenaItemUtils::HandsArmorTypeID == 1);
+		static_assert(ArenaItemUtils::LegsArmorTypeID == 2);
+		static_assert(ArenaItemUtils::LeftShoulderArmorTypeID == 3);
+		static_assert(ArenaItemUtils::RightShoulderArmorTypeID == 4);
+		static_assert(ArenaItemUtils::HeadArmorTypeID == 5);
+		static_assert(ArenaItemUtils::FeetArmorTypeID == 6);
+
+		DebugAssert(armorTypeID >= ArenaItemUtils::ChestArmorTypeID);
+		DebugAssert(armorTypeID <= ArenaItemUtils::FeetArmorTypeID);
+		DebugAssertIndex(BodyPartUiNames, armorTypeID);
+		return String::format("CharacterEquipmentArmorRating%sTextBox", BodyPartUiNames[armorTypeID]);
+	}
+
 	UiListBoxItemCallback MakeInventoryListBoxItemCallback(Game &game, UiElementInstanceID listBoxElementInstID, int inventorySlotIndex)
 	{
 		return [&game, listBoxElementInstID, inventorySlotIndex](MouseButtonType mouseButtonType)
@@ -194,6 +221,8 @@ namespace
 				const int listBoxItemIndex = playerInventory.getValidSlotCountBeforeIndex(inventorySlotIndex);
 				const Color displayColor = InventoryUiView::getItemDisplayColor(inventorySlotIndex, player);
 				uiManager.setListBoxItemColorOverride(listBoxElementInstID, listBoxItemIndex, displayColor);
+
+				CharacterEquipmentUI::state.isArmorRatingsDirty = true;
 			}
 			else if (mouseButtonType == MouseButtonType::Right)
 			{
@@ -303,6 +332,7 @@ CharacterEquipmentUiState::CharacterEquipmentUiState()
 	this->contextInstID = -1;
 	this->itemDetailContextInstID = -1;
 	this->dropItemModalContextInstID = -1;
+	this->isArmorRatingsDirty = false;
 }
 
 void CharacterEquipmentUiState::init(Game &game)
@@ -333,7 +363,7 @@ void CharacterEquipmentUI::create(Game &game)
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, false);
 
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(CharacterEquipmentUI::ContextName, state.contextInstID, game);
-
+	
 	uiManager.addMouseScrollChangedListener(CharacterEquipmentUI::onMouseScrollChanged, CharacterEquipmentUI::ContextName, inputManager);
 
 	const std::string playerNameText = CharacterSheetUiModel::getPlayerName(game);
@@ -372,6 +402,30 @@ void CharacterEquipmentUI::create(Game &game)
 
 		uiManager.insertBackListBoxItem(inventoryListBoxElementInstID, std::move(listBoxItem));
 	}
+
+	const bool isMale = player.male;
+	const Int2 armorRatingTextBoxPositions[] =
+	{
+		CharacterSheetUiView::getChestArmorRatingOffset(isMale),
+		CharacterSheetUiView::getHandsArmorRatingOffset(isMale),
+		CharacterSheetUiView::getLegsArmorRatingOffset(isMale),
+		CharacterSheetUiView::getLeftShoulderArmorRatingOffset(isMale),
+		CharacterSheetUiView::getRightShoulderArmorRatingOffset(isMale),
+		CharacterSheetUiView::getHeadArmorRatingOffset(isMale),
+		CharacterSheetUiView::getFeetArmorRatingOffset(isMale)
+	};
+
+	for (int i = 0; i < static_cast<int>(std::size(BodyPartUiNames)); i++)
+	{
+		const ArenaArmorTypeID armorTypeID = static_cast<ArenaArmorTypeID>(i);
+		const std::string armorRatingTextBoxElementName = GetArmorRatingTextBoxElementName(armorTypeID);
+		const UiElementInstanceID armorRatingTextBoxElementInstID = uiManager.getElementByName(armorRatingTextBoxElementName.c_str());
+		DebugAssertIndex(armorRatingTextBoxPositions, i);
+		const Int2 armorRatingTextBoxPosition = armorRatingTextBoxPositions[i];
+		uiManager.setTransformPosition(armorRatingTextBoxElementInstID, armorRatingTextBoxPosition);
+	}
+
+	state.isArmorRatingsDirty = true;
 
 	game.setCursorOverride(std::nullopt);
 
@@ -435,6 +489,76 @@ void CharacterEquipmentUI::update(double dt)
 	uiManager.setTransformPosition(listBoxHighlightImageElementInstID, listBoxHighlightPosition);
 
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(CharacterEquipmentUI::ContextName, state.contextInstID, game);
+
+	if (state.isArmorRatingsDirty)
+	{
+		state.isArmorRatingsDirty = false;
+		CharacterEquipmentUI::updateArmorRatingTextBoxes();
+	}
+}
+
+void CharacterEquipmentUI::updateArmorRatingTextBoxes()
+{
+	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const Player &player = game.player;
+	const DerivedAttributes derivedAttributes = ArenaPlayerUtils::calculateTotalDerivedBonuses(player.primaryAttributes);
+	const ItemInventory &inventory = player.inventory;
+
+	int equippedShieldArmorRating = 0;
+
+	auto equippedShieldPredicate = [](const ItemInstance &itemInst)
+	{
+		const ItemDefinition &itemDef = ItemLibrary::getInstance().getDefinition(itemInst.defID);
+		return (itemDef.type == ItemType::Shield) && itemInst.isEquipped;
+	};
+
+	int equippedShieldSlotIndex = -1;
+	const ShieldItemDefinition *equippedShieldItemDef = nullptr;
+	if (inventory.findFirstValidSlotIf(equippedShieldPredicate, &equippedShieldSlotIndex))
+	{
+		const ItemInstance &equippedShieldItemInst = inventory.getSlot(equippedShieldSlotIndex);
+		equippedShieldItemDef = &ItemLibrary::getInstance().getDefinition(equippedShieldItemInst.defID).shield;
+		equippedShieldArmorRating = equippedShieldItemDef->armorClass;
+	}
+
+	for (ArenaArmorTypeID armorTypeID = ArenaItemUtils::ChestArmorTypeID; armorTypeID <= ArenaItemUtils::FeetArmorTypeID; armorTypeID++)
+	{
+		int bodyPartArmorRating = 10 - derivedAttributes.bonusToDefend;
+		
+		auto equippedArmorPredicate = [armorTypeID](const ItemInstance &itemInst)
+		{
+			const ItemDefinition &itemDef = ItemLibrary::getInstance().getDefinition(itemInst.defID);
+			return (itemDef.type == ItemType::Armor) && (itemDef.armor.typeID == armorTypeID) && itemInst.isEquipped;
+		};
+
+		int equippedArmorSlotIndex = -1;
+		if (inventory.findFirstValidSlotIf(equippedArmorPredicate, &equippedArmorSlotIndex))
+		{
+			const ItemInstance &equippedArmorItemInst = inventory.getSlot(equippedArmorSlotIndex);
+			const ArmorItemDefinition &equippedArmorItemDef = ItemLibrary::getInstance().getDefinition(equippedArmorItemInst.defID).armor;
+			bodyPartArmorRating -= equippedArmorItemDef.armorClass;
+		}
+
+		if (equippedShieldItemDef != nullptr)
+		{
+			const int shieldIndex = equippedShieldItemDef->armorTypeID - ArenaItemUtils::FirstShieldArmorTypeID;
+			DebugAssertIndex(ArenaItemUtils::ShieldCoverageLists, shieldIndex);
+			Span<const ArenaArmorTypeID> coveredArmorTypeIDs = ArenaItemUtils::ShieldCoverageLists[shieldIndex];
+			const bool isShieldCoveringBodyPart = std::find(coveredArmorTypeIDs.begin(), coveredArmorTypeIDs.end(), armorTypeID) != coveredArmorTypeIDs.end();
+			
+			if (isShieldCoveringBodyPart)
+			{
+				bodyPartArmorRating -= equippedShieldArmorRating;
+			}
+		}
+
+		const std::string textBoxElementName = GetArmorRatingTextBoxElementName(armorTypeID);
+		const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(textBoxElementName.c_str());
+		const std::string valueText = CharacterSheetUiModel::getDerivedAttributeDisplayString(bodyPartArmorRating);
+		uiManager.setTextBoxText(textBoxElementInstID, valueText.c_str());
+	}
 }
 
 void CharacterEquipmentUI::showItemDetail(const char *text, Color textColor)
@@ -570,7 +694,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 	const std::string highlightedItemDisplayName = highlightedItemDef.getDisplayNameWithoutQty();
 	const bool isUnequippingWeapon = isHighlightedItemEquipped && (highlightedItemType == ItemType::Weapon);
 
-	auto removeItemFromInventoryCallback = [&uiManager, &player, listBoxElementInstID, listBoxHighlightedItemIndex, &highlightedItemInst, &highlightedItemDef, isUnequippingWeapon]()
+	auto removeItemFromInventoryCallback = [&state, &uiManager, &player, listBoxElementInstID, listBoxHighlightedItemIndex, &highlightedItemInst, &highlightedItemDef, isUnequippingWeapon]()
 	{
 		if (highlightedItemInst.stackAmount > 1)
 		{
@@ -588,6 +712,8 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 			{
 				player.setWeaponAnimationFromItem(ArenaItemUtils::FistsWeaponID);
 			}
+
+			state.isArmorRatingsDirty = true;
 		}
 	};
 

@@ -570,6 +570,41 @@ TextureAsset CharacterSheetUiView::getWeaponTextureAsset(Game &game)
 	return ArenaPortraitUtils::getWeapon(playerEquippedWeaponItemDef.weapon.typeID, player.male);
 }
 
+Int2 CharacterSheetUiView::getHeadArmorRatingOffset(bool male)
+{
+	return male ? Int2(205, 21) : Int2(205, 21);
+}
+
+Int2 CharacterSheetUiView::getChestArmorRatingOffset(bool male)
+{
+	return male ? Int2(200, 51) : Int2(200, 51);
+}
+
+Int2 CharacterSheetUiView::getHandsArmorRatingOffset(bool male)
+{
+	return male ? Int2(178, 74) : Int2(207, 70);
+}
+
+Int2 CharacterSheetUiView::getLeftShoulderArmorRatingOffset(bool male)
+{
+	return male ? Int2(290, 35) : Int2(290, 35);
+}
+
+Int2 CharacterSheetUiView::getRightShoulderArmorRatingOffset(bool male)
+{
+	return male ? Int2(206, 35) : Int2(206, 35);
+}
+
+Int2 CharacterSheetUiView::getLegsArmorRatingOffset(bool male)
+{
+	return male ? Int2(198, 117) : Int2(198, 117);
+}
+
+Int2 CharacterSheetUiView::getFeetArmorRatingOffset(bool male)
+{
+	return male ? Int2(217, 154) : Int2(197, 149);
+}
+
 CharacterEquipmentPresentationState CharacterSheetUiView::getEquipmentPresentationState(Game &game)
 {
 	UiManager &uiManager = game.uiManager;

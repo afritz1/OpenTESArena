@@ -28,6 +28,13 @@ namespace ArenaItemUtils
 	constexpr ArenaArmorTypeID HeadArmorTypeID = 5;
 	constexpr ArenaArmorTypeID FeetArmorTypeID = 6;
 	constexpr ArenaArmorTypeID ShieldArmorTypeIDs[] = { 7, 8, 9, 10 };
+	constexpr ArenaArmorTypeID FirstShieldArmorTypeID = ShieldArmorTypeIDs[0];
+
+	constexpr ArenaArmorTypeID ShieldCoverages_Buckler[] = { ChestArmorTypeID, HandsArmorTypeID };
+	constexpr ArenaArmorTypeID ShieldCoverages_Round[] = { ChestArmorTypeID, HandsArmorTypeID, LeftShoulderArmorTypeID };
+	constexpr ArenaArmorTypeID ShieldCoverages_Kite[] = { ChestArmorTypeID, HandsArmorTypeID, LegsArmorTypeID, LeftShoulderArmorTypeID };
+	constexpr ArenaArmorTypeID ShieldCoverages_Tower[] = { ChestArmorTypeID, HandsArmorTypeID, LegsArmorTypeID, LeftShoulderArmorTypeID, HeadArmorTypeID };
+	const Span<const ArenaArmorTypeID> ShieldCoverageLists[] = { ShieldCoverages_Buckler, ShieldCoverages_Round, ShieldCoverages_Kite, ShieldCoverages_Tower };
 
 	constexpr int PlateMaterialCount = 8;
 	constexpr ArenaPlateMaterialID IronPlateMaterialID = 0;

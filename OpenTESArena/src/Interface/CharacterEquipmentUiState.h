@@ -18,6 +18,8 @@ struct CharacterEquipmentUiState
 	UiContextInstanceID itemDetailContextInstID;
 	UiContextInstanceID dropItemModalContextInstID;
 
+	bool isArmorRatingsDirty;
+
 	std::function<void()> dropItemCallback;
 
 	CharacterEquipmentUiState();
@@ -28,6 +30,8 @@ struct CharacterEquipmentUiState
 namespace CharacterEquipmentUI
 {
 	DECLARE_UI_CONTEXT(CharacterEquipment);
+
+	void updateArmorRatingTextBoxes();
 
 	void showItemDetail(const char *text, Color textColor);
 	void showDropItemMessageBox(const char *titleText, const std::function<void()> &confirmCallback);
