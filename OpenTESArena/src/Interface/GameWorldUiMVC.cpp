@@ -1603,8 +1603,18 @@ void GameWorldUiController::onStaticNpcInteracted(Game &game, EntityInstanceID e
 	}
 	else if (staticNpcEntityDefType == StaticNpcEntityDefinitionType::Ruler)
 	{
-		const std::string text = "Ruler not implemented.";
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment);
+		dialogueManager.beginDialogue(entityInstID);
+
+		const std::string rulerDialogueString = dialogueManager.getRandomTemplateDatEntryValue(13);
+		const std::string text = dialogueManager.getSubstitutedText(rulerDialogueString.c_str());
+
+		GameWorldPopUpClosedCallback callback = [&game, &dialogueManager]()
+		{
+			dialogueManager.endDialogue();
+			GameWorldUiController::onPopUpSelected(game);
+		};
+
+		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
 	}
 	else
 	{
