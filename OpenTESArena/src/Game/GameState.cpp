@@ -1866,8 +1866,10 @@ void GameState::tickEntitiesPrePhysicsStep(double dt, Game &game)
 	const LevelInfoDefinition &levelInfoDef = levelInfoDefs[levelInfoIndex];
 	const MapSubDefinition &mapSubDef = mapDef.getSubDefinition();
 
+	const Clock dateTimeClock = this->getDateTimeClock();
+	const bool isNightForCitizens = ArenaClockUtils::nightMusicIsActive(dateTimeClock);
 	const LocationDefinition &locationDef = this->getLocationDefinition();
-	const std::optional<CitizenGenInfo> citizenGenInfo = CitizenUtils::tryMakeCitizenGenInfo(mapType, this->provinceDefID, locationDef);
+	const CitizenGenInfo citizenGenInfo = CitizenUtils::makeCitizenGenInfo(mapType, isNightForCitizens, this->provinceDefID, locationDef);
 
 	// For loot generation.
 	const LocationDefinitionType locationDefType = locationDef.type;
@@ -1885,7 +1887,7 @@ void GameState::tickEntitiesPrePhysicsStep(double dt, Game &game)
 	}
 
 	EntityGenInfo entityGenInfo;
-	entityGenInfo.init(player.level, ArenaClockUtils::nightLightsAreActive(this->getDateTimeClock()), lootCityType, lootInteriorType, levelIndex, this->provinceDefID);
+	entityGenInfo.init(player.level, ArenaClockUtils::nightLightsAreActive(dateTimeClock), lootCityType, lootInteriorType, levelIndex, this->provinceDefID);
 
 	const double ceilingScale = this->getActiveCeilingScale();
 

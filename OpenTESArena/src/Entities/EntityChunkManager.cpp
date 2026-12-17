@@ -1111,9 +1111,8 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 
 void EntityChunkManager::populateChunkEntities(EntityChunk &entityChunk, const VoxelChunk &voxelChunk,
 	const LevelDefinition &levelDefinition, const LevelInfoDefinition &levelInfoDefinition, const WorldInt2 &levelOffset,
-	const EntityGenInfo &entityGenInfo, const std::optional<CitizenGenInfo> &citizenGenInfo,
-	Random &random, const EntityDefinitionLibrary &entityDefLibrary, JPH::PhysicsSystem &physicsSystem,
-	TextureManager &textureManager, Renderer &renderer)
+	const EntityGenInfo &entityGenInfo, const CitizenGenInfo &citizenGenInfo, Random &random, const EntityDefinitionLibrary &entityDefLibrary,
+	JPH::PhysicsSystem &physicsSystem, TextureManager &textureManager, Renderer &renderer)
 {
 	const ChunkInt2 chunkPos = voxelChunk.position;
 	const double ceilingScale = levelInfoDefinition.getCeilingScale();
@@ -1250,7 +1249,7 @@ void EntityChunkManager::populateChunkEntities(EntityChunk &entityChunk, const V
 		}
 	}
 
-	if (citizenGenInfo.has_value())
+	if (citizenGenInfo.isSpawningAllowed())
 	{
 		auto tryMakeCitizenSpawnVoxel = [&voxelChunk, &random]() -> std::optional<VoxelInt2>
 		{
@@ -1280,12 +1279,12 @@ void EntityChunkManager::populateChunkEntities(EntityChunk &entityChunk, const V
 		const int targetCitizensToSpawn = std::min(maxCitizenCountInScene - currentCitizenCount, CitizenUtils::MAX_CITIZENS_PER_CHUNK);
 		const int remainingMaleCitizensToSpawn = targetCitizensToSpawn / 2;
 		const int remainingFemaleCitizensToSpawn = targetCitizensToSpawn - remainingMaleCitizensToSpawn;
-		const ProvinceDefinitionID provinceDefID = citizenGenInfo->provinceDefID;
+		const ProvinceDefinitionID provinceDefID = citizenGenInfo.provinceDefID;
 		const ProvinceDefinition &provinceDef = ProvinceLibrary::getInstance().getDefinition(provinceDefID);
 
 		const int citizenCountsToSpawn[] = { remainingMaleCitizensToSpawn, remainingFemaleCitizensToSpawn };
-		const EntityDefID citizenDefIDs[] = { citizenGenInfo->maleEntityDefID, citizenGenInfo->femaleEntityDefID };
-		const EntityDefinition *citizenDefs[] = { citizenGenInfo->maleEntityDef, citizenGenInfo->femaleEntityDef };
+		const EntityDefID citizenDefIDs[] = { citizenGenInfo.maleEntityDefID, citizenGenInfo.femaleEntityDefID };
+		const EntityDefinition *citizenDefs[] = { citizenGenInfo.maleEntityDef, citizenGenInfo.femaleEntityDef };
 		for (int citizenGenderIndex = 0; citizenGenderIndex < 2; citizenGenderIndex++)
 		{
 			const bool isMale = citizenGenderIndex == 0;
@@ -1347,8 +1346,8 @@ void EntityChunkManager::populateChunkEntities(EntityChunk &entityChunk, const V
 
 void EntityChunkManager::populateChunk(EntityChunk &entityChunk, const VoxelChunk &voxelChunk,
 	const LevelDefinition &levelDef, const LevelInfoDefinition &levelInfoDef, const MapSubDefinition &mapSubDef,
-	const EntityGenInfo &entityGenInfo, const std::optional<CitizenGenInfo> &citizenGenInfo,
-	double ceilingScale, Random &random, JPH::PhysicsSystem &physicsSystem, TextureManager &textureManager, Renderer &renderer)
+	const EntityGenInfo &entityGenInfo, const CitizenGenInfo &citizenGenInfo, double ceilingScale, Random &random,
+	JPH::PhysicsSystem &physicsSystem, TextureManager &textureManager, Renderer &renderer)
 {
 	const ChunkInt2 chunkPos = entityChunk.position;
 	const SNInt levelWidth = levelDef.getWidth();
@@ -1360,7 +1359,7 @@ void EntityChunkManager::populateChunk(EntityChunk &entityChunk, const VoxelChun
 	const MapType mapType = mapSubDef.type;
 	if (mapType == MapType::Interior)
 	{
-		DebugAssert(!citizenGenInfo.has_value());
+		DebugAssert(!citizenGenInfo.isValid());
 
 		if (ChunkUtils::touchesLevelDimensions(chunkPos, levelWidth, levelDepth))
 		{
@@ -1372,7 +1371,7 @@ void EntityChunkManager::populateChunk(EntityChunk &entityChunk, const VoxelChun
 	}
 	else if (mapType == MapType::City)
 	{
-		DebugAssert(citizenGenInfo.has_value());
+		DebugAssert(citizenGenInfo.isValid());
 
 		if (ChunkUtils::touchesLevelDimensions(chunkPos, levelWidth, levelDepth))
 		{
@@ -1386,7 +1385,7 @@ void EntityChunkManager::populateChunk(EntityChunk &entityChunk, const VoxelChun
 	{
 		DebugAssert(levelDef.getWidth() == Chunk::WIDTH);
 		DebugAssert(levelDef.getDepth() == Chunk::DEPTH);
-		DebugAssert(citizenGenInfo.has_value());
+		DebugAssert(citizenGenInfo.isValid());
 
 		// Copy level definition directly into chunk.
 		const WorldInt2 levelOffset = WorldInt2::Zero;
@@ -2212,7 +2211,7 @@ void EntityChunkManager::setVehicleSideViewEnabled(bool enabled)
 void EntityChunkManager::updatePrePhysicsStep(double dt, Span<const ChunkInt2> activeChunkPositions, Span<const ChunkInt2> newChunkPositions,
 	Span<const ChunkInt2> freedChunkPositions, Player &player, const LevelDefinition *activeLevelDef, const LevelInfoDefinition *activeLevelInfoDef,
 	const MapSubDefinition &mapSubDef, Span<const LevelDefinition> levelDefs, Span<const int> levelInfoDefIndices,
-	Span<const LevelInfoDefinition> levelInfoDefs, const EntityGenInfo &entityGenInfo, const std::optional<CitizenGenInfo> &citizenGenInfo,
+	Span<const LevelInfoDefinition> levelInfoDefs, const EntityGenInfo &entityGenInfo, const CitizenGenInfo &citizenGenInfo,
 	double ceilingScale, Game &game)
 {
 	const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;

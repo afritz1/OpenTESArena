@@ -29,14 +29,37 @@ namespace
 	};
 }
 
-void CitizenGenInfo::init(EntityDefID maleEntityDefID, EntityDefID femaleEntityDefID, const EntityDefinition *maleEntityDef,
-	const EntityDefinition *femaleEntityDef, ProvinceDefinitionID provinceDefID)
+CitizenGenInfo::CitizenGenInfo()
+{
+	this->maleEntityDefID = -1;
+	this->femaleEntityDefID = -1;
+	this->maleEntityDef = nullptr;
+	this->femaleEntityDef = nullptr;
+	this->isNight = false;
+	this->provinceDefID = -1;
+}
+
+void CitizenGenInfo::init(EntityDefID maleEntityDefID, EntityDefID femaleEntityDefID, bool isNight, ProvinceDefinitionID provinceDefID)
 {
 	this->maleEntityDefID = maleEntityDefID;
 	this->femaleEntityDefID = femaleEntityDefID;
-	this->maleEntityDef = maleEntityDef;
-	this->femaleEntityDef = femaleEntityDef;
+	
+	const EntityDefinitionLibrary &entityDefLibrary = EntityDefinitionLibrary::getInstance();
+	this->maleEntityDef = &entityDefLibrary.getDefinition(maleEntityDefID);
+	this->femaleEntityDef = &entityDefLibrary.getDefinition(femaleEntityDefID);
+
+	this->isNight = isNight;
 	this->provinceDefID = provinceDefID;
+}
+
+bool CitizenGenInfo::isValid() const
+{
+	return (this->maleEntityDefID >= 0) && (this->femaleEntityDefID >= 0);
+}
+
+bool CitizenGenInfo::isSpawningAllowed() const
+{
+	return this->isValid() && !this->isNight;
 }
 
 int CitizenUtils::getMaxCitizenCountForScene(int chunkCount)
@@ -46,53 +69,40 @@ int CitizenUtils::getMaxCitizenCountForScene(int chunkCount)
 	return (5 * baseMaxCitizensPerScene) / 4;
 }
 
-bool CitizenUtils::canMapTypeSpawnCitizens(MapType mapType)
+CitizenGenInfo CitizenUtils::makeCitizenGenInfo(MapType mapType, bool isNight, ProvinceDefinitionID provinceDefID, const LocationDefinition &locationDef)
 {
-	return (mapType == MapType::City) || (mapType == MapType::Wilderness);
-}
-
-CitizenGenInfo CitizenUtils::makeCitizenGenInfo(ProvinceDefinitionID provinceDefID, ArenaClimateType climateType)
-{
-	// Citizen entity definitions are level-independent and stored in a library beforehand.
-	static_assert(EntityDefinitionLibrary::supportsDefType(EntityDefinitionType::Citizen));
-	const EntityDefinitionLibrary &entityDefLibrary = EntityDefinitionLibrary::getInstance();
-
-	EntityDefinitionKey maleEntityDefKey, femaleEntityDefKey;
-	maleEntityDefKey.initCitizen(true, climateType);
-	femaleEntityDefKey.initCitizen(false, climateType);
-
-	EntityDefID maleEntityDefID, femaleEntityDefID;
-	if (!entityDefLibrary.tryGetDefinitionID(maleEntityDefKey, &maleEntityDefID) ||
-		!entityDefLibrary.tryGetDefinitionID(femaleEntityDefKey, &femaleEntityDefID))
-	{
-		DebugCrash("Couldn't get citizen entity def ID from library.");
-	}
-
-	// Two citizen entity definitions per climate.
-	const EntityDefinition &maleEntityDef = entityDefLibrary.getDefinition(maleEntityDefID);
-	const EntityDefinition &femaleEntityDef = entityDefLibrary.getDefinition(femaleEntityDefID);
-
 	CitizenGenInfo citizenGenInfo;
-	citizenGenInfo.init(maleEntityDefID, femaleEntityDefID, &maleEntityDef, &femaleEntityDef, provinceDefID);
-	return citizenGenInfo;
-}
 
-std::optional<CitizenGenInfo> CitizenUtils::tryMakeCitizenGenInfo(MapType mapType, ProvinceDefinitionID provinceDefID, const LocationDefinition &locationDef)
-{
-	if (!CitizenUtils::canMapTypeSpawnCitizens(mapType))
+	const bool canMapTypeSpawnCitizens = (mapType == MapType::City) || (mapType == MapType::Wilderness);
+	if (canMapTypeSpawnCitizens)
 	{
-		return std::nullopt;
-	}
+		const LocationDefinitionType locationDefType = locationDef.type;
+		if (locationDefType == LocationDefinitionType::City)
+		{
+			const LocationCityDefinition &cityDef = locationDef.city;
+			const ArenaClimateType climateType = cityDef.climateType;
 
-	const LocationDefinitionType locationDefType = locationDef.type;
-	if (locationDefType != LocationDefinitionType::City)
-	{
-		return std::nullopt;
+			// Citizen entity definitions are level-independent and stored in a library beforehand.
+			static_assert(EntityDefinitionLibrary::supportsDefType(EntityDefinitionType::Citizen));
+			const EntityDefinitionLibrary &entityDefLibrary = EntityDefinitionLibrary::getInstance();
+
+			EntityDefinitionKey maleEntityDefKey, femaleEntityDefKey;
+			maleEntityDefKey.initCitizen(true, climateType);
+			femaleEntityDefKey.initCitizen(false, climateType);
+
+			EntityDefID maleEntityDefID = -1;
+			EntityDefID femaleEntityDefID = -1;
+			if (!entityDefLibrary.tryGetDefinitionID(maleEntityDefKey, &maleEntityDefID) ||
+				!entityDefLibrary.tryGetDefinitionID(femaleEntityDefKey, &femaleEntityDefID))
+			{
+				DebugLogError("Couldn't get citizen entity def ID from library.");
+			}
+
+			citizenGenInfo.init(maleEntityDefID, femaleEntityDefID, isNight, provinceDefID);
+		}
 	}
 	
-	const LocationCityDefinition &cityDef = locationDef.city;
-	const ArenaClimateType climateType = cityDef.climateType;
-	return CitizenUtils::makeCitizenGenInfo(provinceDefID, climateType);
+	return citizenGenInfo;
 }
 
 CardinalDirectionName CitizenUtils::getCitizenDirectionNameByIndex(int index)
