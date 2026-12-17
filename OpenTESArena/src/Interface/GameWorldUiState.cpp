@@ -270,6 +270,205 @@ namespace
 
 		return dialogueManager.getSubstitutedText(entryValue.c_str());
 	}
+
+	struct ConversationMessageBoxInitInfo
+	{
+		std::string titleText;
+		int buttonCount;
+		std::string buttonTexts[UI_MESSAGE_BOX_DEFINITION_MAX_BUTTONS];
+		UiMessageBoxDefinitionCallback buttonCallbacks[UI_MESSAGE_BOX_DEFINITION_MAX_BUTTONS];
+		std::string inputActionMapName;
+
+		ConversationMessageBoxInitInfo()
+		{
+			this->buttonCount = 0;
+		}
+	};
+
+	ConversationMessageBoxInitInfo GetConversationMessageBoxInitInfo(ConversationMessageBoxType messageBoxType, const GameState &gameState, const Player &player)
+	{
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
+		const bool canCastMagic = charClassDef.castsMagic;
+
+		ConversationMessageBoxInitInfo initInfo;
+
+		switch (messageBoxType)
+		{
+		case ConversationMessageBoxType::Citizen:
+			initInfo.titleText = exeData.services.citizenModalTitle;
+			initInfo.buttonCount = 4;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcWhoAreYouButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcWhereIsButtonSelected;
+			initInfo.buttonCallbacks[2] = GameWorldUI::onNpcRumorsButtonSelected;
+			initInfo.buttonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.citizenModalWhoAreYou;
+			initInfo.buttonTexts[1] = exeData.services.citizenModalWhereIs;
+			initInfo.buttonTexts[2] = exeData.services.citizenModalRumors;
+			initInfo.buttonTexts[3] = exeData.services.citizenModalExit;
+			initInfo.inputActionMapName = InputActionMapName::NpcGeneral;
+			break;
+		case ConversationMessageBoxType::CitizenRumors:
+			initInfo.titleText = exeData.services.citizenRumorsModalTitle;
+			initInfo.buttonCount = 2;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcRumorsGeneralButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcRumorsWorkButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.citizenRumorsModalGeneral;
+			initInfo.buttonTexts[1] = exeData.services.citizenRumorsModalWork;
+			initInfo.inputActionMapName = InputActionMapName::NpcRumors;
+			break;
+		case ConversationMessageBoxType::Equipment:
+			initInfo.titleText = exeData.services.equipmentModalTitle;
+			initInfo.buttonCount = 5;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcEquipmentBuyButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcEquipmentSellButtonSelected;
+			initInfo.buttonCallbacks[2] = GameWorldUI::onNpcEquipmentRepairButtonSelected;
+			initInfo.buttonCallbacks[3] = GameWorldUI::onNpcEquipmentStealButtonSelected;
+			initInfo.buttonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.equipmentModalBuy;
+			initInfo.buttonTexts[1] = exeData.services.equipmentModalSell;
+			initInfo.buttonTexts[2] = exeData.services.equipmentModalRepair;
+			initInfo.buttonTexts[3] = exeData.services.equipmentModalSteal;
+			initInfo.buttonTexts[4] = exeData.services.equipmentModalExit;
+			initInfo.inputActionMapName = InputActionMapName::EquipmentStore;
+			break;
+		case ConversationMessageBoxType::EquipmentBuyItem:
+			initInfo.titleText = exeData.services.equipmentBuyModalTitle;
+			initInfo.buttonCount = 2;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcEquipmentBuyWeaponsButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcEquipmentBuyArmorButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.equipmentBuyModalWeapons;
+			initInfo.buttonTexts[1] = exeData.services.equipmentBuyModalArmor;
+			initInfo.inputActionMapName = InputActionMapName::EquipmentStoreBuy;
+			break;
+		case ConversationMessageBoxType::MagesGuild:
+			initInfo.titleText = exeData.services.magesGuildModalTitle;
+
+			if (canCastMagic)
+			{
+				initInfo.buttonCount = 5;
+				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcMagesGuildSpellmakerButtonSelected;
+				initInfo.buttonCallbacks[3] = GameWorldUI::onNpcMagesGuildStealButtonSelected;
+				initInfo.buttonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonTexts[0] = exeData.services.magesGuildModalBuy;
+				initInfo.buttonTexts[1] = exeData.services.magesGuildModalDetectMagic;
+				initInfo.buttonTexts[2] = exeData.services.magesGuildModalSpellmaker;
+				initInfo.buttonTexts[3] = exeData.services.magesGuildModalSteal;
+				initInfo.buttonTexts[4] = exeData.services.magesGuildModalExit;
+			}
+			else
+			{
+				initInfo.buttonCount = 4;
+				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcMagesGuildStealButtonSelected;
+				initInfo.buttonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonTexts[0] = exeData.services.magesGuildModalBuy;
+				initInfo.buttonTexts[1] = exeData.services.magesGuildModalDetectMagic;
+				initInfo.buttonTexts[2] = exeData.services.magesGuildModalSteal;
+				initInfo.buttonTexts[3] = exeData.services.magesGuildModalExit;
+			}
+
+			initInfo.inputActionMapName = InputActionMapName::MagesGuild;
+
+			break;
+		case ConversationMessageBoxType::MagesGuildBuyItem:
+			initInfo.titleText = exeData.services.magesGuildPickItemModalTitle;
+
+			if (canCastMagic)
+			{
+				initInfo.buttonCount = 3;
+				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcMagesGuildBuySpellsButtonSelected;
+				initInfo.buttonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
+				initInfo.buttonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
+				initInfo.buttonTexts[2] = exeData.services.magesGuildPickItemModalSpells;
+			}
+			else
+			{
+				initInfo.buttonCount = 2;
+				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected;
+				initInfo.buttonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
+				initInfo.buttonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
+			}
+
+			initInfo.inputActionMapName = InputActionMapName::MagesGuildBuy;
+			break;
+		case ConversationMessageBoxType::MagesGuildSteal:
+			initInfo.titleText = exeData.services.magesGuildPickItemModalTitle;
+			initInfo.buttonCount = 2;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildStealPotionsButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildStealMagicItemsButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
+			initInfo.buttonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
+			initInfo.inputActionMapName = InputActionMapName::MagesGuildSteal;
+			break;
+		case ConversationMessageBoxType::Tavern:
+		{
+			initInfo.titleText = exeData.services.tavernModalTitle;
+
+			if (gameState.canUseTavernRentedRoomForCamping())
+			{
+				initInfo.buttonCount = 3;
+				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTavernBuyDrinksButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTavernRumorsButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonTexts[0] = exeData.services.tavernModalBuyDrinks;
+				initInfo.buttonTexts[1] = exeData.services.tavernModalRumors;
+				initInfo.buttonTexts[2] = exeData.services.tavernModalExit;
+			}
+			else
+			{
+				initInfo.buttonCount = 5;
+				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTavernBuyDrinksButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTavernGetARoomButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcTavernSneakIntoARoomButtonSelected;
+				initInfo.buttonCallbacks[3] = GameWorldUI::onNpcTavernRumorsButtonSelected;
+				initInfo.buttonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonTexts[0] = exeData.services.tavernModalBuyDrinks;
+				initInfo.buttonTexts[1] = exeData.services.tavernModalGetARoom;
+				initInfo.buttonTexts[2] = exeData.services.tavernModalSneakIntoARoom;
+				initInfo.buttonTexts[3] = exeData.services.tavernModalRumors;
+				initInfo.buttonTexts[4] = exeData.services.tavernModalExit;
+			}
+
+			initInfo.inputActionMapName = InputActionMapName::Tavern;
+
+			break;
+		}
+		case ConversationMessageBoxType::TavernRumors:
+			initInfo.titleText = exeData.services.citizenRumorsModalTitle;
+			initInfo.buttonCount = 2;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTavernRumorsGeneralButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTavernRumorsWorkButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.citizenRumorsModalGeneral;
+			initInfo.buttonTexts[1] = exeData.services.citizenRumorsModalWork;
+			initInfo.inputActionMapName = InputActionMapName::TavernRumors;
+			break;
+		case ConversationMessageBoxType::Temple:
+			initInfo.titleText = exeData.services.templeModalTitle;
+			initInfo.buttonCount = 4;
+			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTempleBlessButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTempleCureButtonSelected;
+			initInfo.buttonCallbacks[2] = GameWorldUI::onNpcTempleHealButtonSelected;
+			initInfo.buttonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
+			initInfo.buttonTexts[0] = exeData.services.templeModalBless;
+			initInfo.buttonTexts[1] = exeData.services.templeModalCure;
+			initInfo.buttonTexts[2] = exeData.services.templeModalHeal;
+			initInfo.buttonTexts[3] = exeData.services.templeModalExit;
+			initInfo.inputActionMapName = InputActionMapName::Temple;
+			break;
+		default:
+			DebugNotImplemented();
+			break;
+		}
+
+		return initInfo;
+	}
 }
 
 void GameWorldUiInitInfo::init(const std::string &textPopUpMessage)
@@ -1322,9 +1521,6 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 
 	const GameState &gameState = game.gameState;
 	const Player &player = game.player;
-	const CharacterClassDefinition &playerCharClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
-	const bool canCastMagic = playerCharClassDef.castsMagic;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
 	const bool isPaused = !game.shouldSimulateScene;
 	if (!isPaused)
@@ -1332,201 +1528,24 @@ void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageB
 		state.dialogueStartPlayerEffectsState = player.effectsState;
 	}
 
-	std::string messageBoxTitleText;
-	int messageBoxButtonCount = 0;
-	constexpr int messageBoxMaxButtonCount = 5;
-	UiMessageBoxButtonCallback messageBoxButtonCallbacks[messageBoxMaxButtonCount];
-	std::string messageBoxButtonTexts[messageBoxMaxButtonCount];
-	const char *inputActionMapName = nullptr;
-
-	switch (messageBoxType)
-	{
-	case ConversationMessageBoxType::Citizen:
-		messageBoxTitleText = exeData.services.citizenModalTitle;
-		messageBoxButtonCount = 4;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcWhoAreYouButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcWhereIsButtonSelected;
-		messageBoxButtonCallbacks[2] = GameWorldUI::onNpcRumorsButtonSelected;
-		messageBoxButtonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.citizenModalWhoAreYou;
-		messageBoxButtonTexts[1] = exeData.services.citizenModalWhereIs;
-		messageBoxButtonTexts[2] = exeData.services.citizenModalRumors;
-		messageBoxButtonTexts[3] = exeData.services.citizenModalExit;
-		inputActionMapName = InputActionMapName::NpcGeneral;
-		break;
-	case ConversationMessageBoxType::CitizenRumors:
-		messageBoxTitleText = exeData.services.citizenRumorsModalTitle;
-		messageBoxButtonCount = 2;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcRumorsGeneralButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcRumorsWorkButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.citizenRumorsModalGeneral;
-		messageBoxButtonTexts[1] = exeData.services.citizenRumorsModalWork;
-		inputActionMapName = InputActionMapName::NpcRumors;
-		break;
-	case ConversationMessageBoxType::Equipment:
-		messageBoxTitleText = exeData.services.equipmentModalTitle;
-		messageBoxButtonCount = 5;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcEquipmentBuyButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcEquipmentSellButtonSelected;
-		messageBoxButtonCallbacks[2] = GameWorldUI::onNpcEquipmentRepairButtonSelected;
-		messageBoxButtonCallbacks[3] = GameWorldUI::onNpcEquipmentStealButtonSelected;
-		messageBoxButtonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.equipmentModalBuy;
-		messageBoxButtonTexts[1] = exeData.services.equipmentModalSell;
-		messageBoxButtonTexts[2] = exeData.services.equipmentModalRepair;
-		messageBoxButtonTexts[3] = exeData.services.equipmentModalSteal;
-		messageBoxButtonTexts[4] = exeData.services.equipmentModalExit;
-		inputActionMapName = InputActionMapName::EquipmentStore;
-		break;
-	case ConversationMessageBoxType::EquipmentBuyItem:
-		messageBoxTitleText = exeData.services.equipmentBuyModalTitle;
-		messageBoxButtonCount = 2;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcEquipmentBuyWeaponsButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcEquipmentBuyArmorButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.equipmentBuyModalWeapons;
-		messageBoxButtonTexts[1] = exeData.services.equipmentBuyModalArmor;
-		inputActionMapName = InputActionMapName::EquipmentStoreBuy;
-		break;
-	case ConversationMessageBoxType::MagesGuild:
-		messageBoxTitleText = exeData.services.magesGuildModalTitle;
-
-		if (canCastMagic)
-		{
-			messageBoxButtonCount = 5;
-			messageBoxButtonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyButtonSelected;
-			messageBoxButtonCallbacks[1] = GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected;
-			messageBoxButtonCallbacks[2] = GameWorldUI::onNpcMagesGuildSpellmakerButtonSelected;
-			messageBoxButtonCallbacks[3] = GameWorldUI::onNpcMagesGuildStealButtonSelected;
-			messageBoxButtonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
-			messageBoxButtonTexts[0] = exeData.services.magesGuildModalBuy;
-			messageBoxButtonTexts[1] = exeData.services.magesGuildModalDetectMagic;
-			messageBoxButtonTexts[2] = exeData.services.magesGuildModalSpellmaker;
-			messageBoxButtonTexts[3] = exeData.services.magesGuildModalSteal;
-			messageBoxButtonTexts[4] = exeData.services.magesGuildModalExit;
-		}
-		else
-		{
-			messageBoxButtonCount = 4;
-			messageBoxButtonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyButtonSelected;
-			messageBoxButtonCallbacks[1] = GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected;
-			messageBoxButtonCallbacks[2] = GameWorldUI::onNpcMagesGuildStealButtonSelected;
-			messageBoxButtonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
-			messageBoxButtonTexts[0] = exeData.services.magesGuildModalBuy;
-			messageBoxButtonTexts[1] = exeData.services.magesGuildModalDetectMagic;
-			messageBoxButtonTexts[2] = exeData.services.magesGuildModalSteal;
-			messageBoxButtonTexts[3] = exeData.services.magesGuildModalExit;
-		}
-
-		inputActionMapName = InputActionMapName::MagesGuild;
-
-		break;
-	case ConversationMessageBoxType::MagesGuildBuyItem:
-		messageBoxTitleText = exeData.services.magesGuildPickItemModalTitle;
-
-		if (canCastMagic)
-		{
-			messageBoxButtonCount = 3;
-			messageBoxButtonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected;
-			messageBoxButtonCallbacks[1] = GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected;
-			messageBoxButtonCallbacks[2] = GameWorldUI::onNpcMagesGuildBuySpellsButtonSelected;
-			messageBoxButtonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
-			messageBoxButtonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
-			messageBoxButtonTexts[2] = exeData.services.magesGuildPickItemModalSpells;
-		}
-		else
-		{
-			messageBoxButtonCount = 2;
-			messageBoxButtonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected;
-			messageBoxButtonCallbacks[1] = GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected;
-			messageBoxButtonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
-			messageBoxButtonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
-		}
-
-		inputActionMapName = InputActionMapName::MagesGuildBuy;
-		break;
-	case ConversationMessageBoxType::MagesGuildSteal:
-		messageBoxTitleText = exeData.services.magesGuildPickItemModalTitle;
-		messageBoxButtonCount = 2;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcMagesGuildStealPotionsButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcMagesGuildStealMagicItemsButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
-		messageBoxButtonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
-		inputActionMapName = InputActionMapName::MagesGuildSteal;
-		break;
-	case ConversationMessageBoxType::Tavern:
-	{
-		messageBoxTitleText = exeData.services.tavernModalTitle;
-
-		if (gameState.canUseTavernRentedRoomForCamping())
-		{
-			messageBoxButtonCount = 3;
-			messageBoxButtonCallbacks[0] = GameWorldUI::onNpcTavernBuyDrinksButtonSelected;
-			messageBoxButtonCallbacks[1] = GameWorldUI::onNpcTavernRumorsButtonSelected;
-			messageBoxButtonCallbacks[2] = GameWorldUI::onCloseConversationButtonSelected;
-			messageBoxButtonTexts[0] = exeData.services.tavernModalBuyDrinks;
-			messageBoxButtonTexts[1] = exeData.services.tavernModalRumors;
-			messageBoxButtonTexts[2] = exeData.services.tavernModalExit;
-		}
-		else
-		{
-			messageBoxButtonCount = 5;
-			messageBoxButtonCallbacks[0] = GameWorldUI::onNpcTavernBuyDrinksButtonSelected;
-			messageBoxButtonCallbacks[1] = GameWorldUI::onNpcTavernGetARoomButtonSelected;
-			messageBoxButtonCallbacks[2] = GameWorldUI::onNpcTavernSneakIntoARoomButtonSelected;
-			messageBoxButtonCallbacks[3] = GameWorldUI::onNpcTavernRumorsButtonSelected;
-			messageBoxButtonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
-			messageBoxButtonTexts[0] = exeData.services.tavernModalBuyDrinks;
-			messageBoxButtonTexts[1] = exeData.services.tavernModalGetARoom;
-			messageBoxButtonTexts[2] = exeData.services.tavernModalSneakIntoARoom;
-			messageBoxButtonTexts[3] = exeData.services.tavernModalRumors;
-			messageBoxButtonTexts[4] = exeData.services.tavernModalExit;
-		}
-
-		inputActionMapName = InputActionMapName::Tavern;
-
-		break;
-	}
-	case ConversationMessageBoxType::TavernRumors:
-		messageBoxTitleText = exeData.services.citizenRumorsModalTitle;
-		messageBoxButtonCount = 2;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcTavernRumorsGeneralButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcTavernRumorsWorkButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.citizenRumorsModalGeneral;
-		messageBoxButtonTexts[1] = exeData.services.citizenRumorsModalWork;
-		inputActionMapName = InputActionMapName::TavernRumors;
-		break;
-	case ConversationMessageBoxType::Temple:
-		messageBoxTitleText = exeData.services.templeModalTitle;
-		messageBoxButtonCount = 4;
-		messageBoxButtonCallbacks[0] = GameWorldUI::onNpcTempleBlessButtonSelected;
-		messageBoxButtonCallbacks[1] = GameWorldUI::onNpcTempleCureButtonSelected;
-		messageBoxButtonCallbacks[2] = GameWorldUI::onNpcTempleHealButtonSelected;
-		messageBoxButtonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
-		messageBoxButtonTexts[0] = exeData.services.templeModalBless;
-		messageBoxButtonTexts[1] = exeData.services.templeModalCure;
-		messageBoxButtonTexts[2] = exeData.services.templeModalHeal;
-		messageBoxButtonTexts[3] = exeData.services.templeModalExit;
-		inputActionMapName = InputActionMapName::Temple;
-		break;
-	default:
-		DebugNotImplemented();
-		break;
-	}
+	const ConversationMessageBoxInitInfo conversationMessageBoxInitInfo = GetConversationMessageBoxInitInfo(messageBoxType, gameState, player);
 
 	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("GameWorldConversationTopicsModalMessageBox");
-	uiManager.setMessageBoxTitleText(messageBoxElementInstID, messageBoxTitleText.c_str());
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, conversationMessageBoxInitInfo.titleText.c_str());
 
 	uiManager.clearMessageBoxButtons(messageBoxElementInstID);
-	uiManager.setMessageBoxButtonCount(messageBoxElementInstID, messageBoxButtonCount);
-	for (int i = 0; i < messageBoxButtonCount; i++)
+	uiManager.setMessageBoxButtonCount(messageBoxElementInstID, conversationMessageBoxInitInfo.buttonCount);
+	for (int i = 0; i < conversationMessageBoxInitInfo.buttonCount; i++)
 	{
-		uiManager.setMessageBoxButtonText(messageBoxElementInstID, i, messageBoxButtonTexts[i].c_str());
-		uiManager.setMessageBoxButtonCallback(messageBoxElementInstID, i, messageBoxButtonCallbacks[i]);
+		uiManager.setMessageBoxButtonText(messageBoxElementInstID, i, conversationMessageBoxInitInfo.buttonTexts[i].c_str());
+		uiManager.setMessageBoxButtonCallback(messageBoxElementInstID, i, conversationMessageBoxInitInfo.buttonCallbacks[i]);
 	}
 
 	uiManager.addInputActionListener(InputActionName::Back, GameWorldUI::onCloseConversationInputAction, ContextName_ConversationTopicsModalPopUp, inputManager);
 
 	GameWorldUI::setShopkeeperPlayerGoldVisible(false);
+
+	const char *inputActionMapName = conversationMessageBoxInitInfo.inputActionMapName.c_str();
 	GameWorldUI::setConversationMessageBoxInputActionMapActive(inputActionMapName);
 
 	if (!String::isNullOrEmpty(inputActionMapName))
