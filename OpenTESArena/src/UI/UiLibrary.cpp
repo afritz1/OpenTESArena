@@ -225,6 +225,8 @@ namespace
 		DEFINE_CALLBACK_TUPLE(ChooseClassUI),
 		DEFINE_CALLBACK_TUPLE(ChooseClassCreationUI),
 		DEFINE_CALLBACK_TUPLE(ChooseClassQuestionsUI),
+		DEFINE_CALLBACK_TUPLE(ChooseClassQuestionsInitialModalUI),
+		DEFINE_CALLBACK_TUPLE(ChooseClassQuestionsSuggestedClassModalUI),
 		DEFINE_CALLBACK_TUPLE(ChooseGenderUI),
 		DEFINE_CALLBACK_TUPLE(ChooseNameUI),
 		DEFINE_CALLBACK_TUPLE(ChooseRaceUI),

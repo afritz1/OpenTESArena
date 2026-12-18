@@ -18,8 +18,8 @@ struct ChooseClassQuestionsUiState
 
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID initialPopUpContextInstID;
-	UiContextInstanceID suggestedClassPopUpContextInstID;
+	UiContextInstanceID initialModalContextInstID;
+	UiContextInstanceID suggestedClassModalContextInstID;
 
 	TextureBuilderID bgImageTextureBuilderID;
 	PaletteID bgImagePaletteID;
@@ -53,9 +53,6 @@ namespace ChooseClassQuestionsUI
 	void setQuestionsTextBoxContent(const CharacterQuestion &question);
 	void updateBackgroundTexture();
 
-	void showInitialPopUp();
-	void showSuggestedClassPopUp(const CharacterClassDefinition &charClassDef);
-
 	void onMouseButtonHeld(Game &game, MouseButtonType type, Int2 position, double dt);
 	void onMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
 
@@ -67,22 +64,10 @@ namespace ChooseClassQuestionsUI
 	void onBInputAction(const InputActionCallbackValues &values);
 	void onCInputAction(const InputActionCallbackValues &values);
 
-	void onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onInitialPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onSuggestedClassPopUpYesButtonSelected(MouseButtonType mouseButtonType);
-	void onSuggestedClassPopUpNoButtonSelected(MouseButtonType mouseButtonType);
-	void onSuggestedClassPopUpBackInputAction(const InputActionCallbackValues &values);
-
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onScrollDownButtonSelected),
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onScrollUpButtonSelected),
-
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onInitialPopUpBackButtonSelected),
-		
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onSuggestedClassPopUpYesButtonSelected),
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onSuggestedClassPopUpNoButtonSelected)
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onScrollUpButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
@@ -90,10 +75,48 @@ namespace ChooseClassQuestionsUI
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onBackInputAction),
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onAInputAction),
 		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onBInputAction),
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onCInputAction),
-		
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onInitialPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onSuggestedClassPopUpBackInputAction)
+		DECLARE_UI_FUNC(ChooseClassQuestionsUI, onCInputAction)
+	};
+}
+
+namespace ChooseClassQuestionsInitialModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseClassQuestions, InitialModal);
+
+	void show();
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseClassQuestionsInitialModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseClassQuestionsInitialModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseClassQuestionsSuggestedClassModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseClassQuestions, SuggestedClassModal);
+
+	void show(const CharacterClassDefinition &charClassDef);
+
+	void onYesButtonSelected(MouseButtonType mouseButtonType);
+	void onNoButtonSelected(MouseButtonType mouseButtonType);
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseClassQuestionsSuggestedClassModalUI, onYesButtonSelected),
+		DECLARE_UI_FUNC(ChooseClassQuestionsSuggestedClassModalUI, onNoButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseClassQuestionsSuggestedClassModalUI, onBackInputAction)
 	};
 }

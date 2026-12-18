@@ -19,9 +19,6 @@
 
 namespace
 {
-	static constexpr const char ContextName_InitialPopUp[] = "ChooseClassQuestions_InitialPopUp";
-	static constexpr const char ContextName_SuggestedClassPopUp[] = "ChooseClassQuestions_SuggestedClassPopUp";
-
 	static constexpr const char ElementName_QuestionsScrollImage[] = "ChooseClassQuestionsScrollImage";
 	static constexpr const char ElementName_QuestionsTextBox[] = "ChooseClassQuestionsTextBox";
 	static constexpr const char ElementName_VfxImage[] = "ChooseClassQuestionsVfxImage";
@@ -34,8 +31,8 @@ ChooseClassQuestionsUiState::ChooseClassQuestionsUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->initialPopUpContextInstID = -1;
-	this->suggestedClassPopUpContextInstID = -1;
+	this->initialModalContextInstID = -1;
+	this->suggestedClassModalContextInstID = -1;
 	this->bgImageTextureBuilderID = -1;
 	this->bgImagePaletteID = -1;
 	this->bgImageTextureID = -1;
@@ -85,17 +82,17 @@ void ChooseClassQuestionsUI::create(Game &game)
 	const UiElementInstanceID bgImageElementInstID = uiManager.getElementByName("ChooseClassQuestionsBackground");
 	uiManager.setImageTexture(bgImageElementInstID, state.bgImageTextureID);
 
-	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &initialModalContextDef = uiLibrary.getDefinition(ChooseClassQuestionsInitialModalUI::ContextName);
+	state.initialModalContextInstID = uiManager.createContext(initialModalContextDef, inputManager, textureManager, renderer);
 
-	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.getElementByName("ChooseClassQuestionsInitialPopUpTextBox");
-	uiManager.setTextBoxText(initialPopUpTextBoxElementInstID, ChooseClassQuestionsUiModel::getInitialPopUpText(game).c_str());
-	uiManager.shrinkTextBoxToFit(initialPopUpTextBoxElementInstID, renderer);
-	uiManager.setContextEnabled(state.initialPopUpContextInstID, false);
+	const UiElementInstanceID initialModalTextBoxElementInstID = uiManager.getElementByName("ChooseClassQuestionsInitialModalTextBox");
+	uiManager.setTextBoxText(initialModalTextBoxElementInstID, ChooseClassQuestionsUiModel::getInitialModalText(game).c_str());
+	uiManager.shrinkTextBoxToFit(initialModalTextBoxElementInstID, renderer);
+	uiManager.setContextEnabled(state.initialModalContextInstID, false);
 
-	const UiContextDefinition &suggestedClassPopUpContextDef = uiLibrary.getDefinition(ContextName_SuggestedClassPopUp);
-	state.suggestedClassPopUpContextInstID = uiManager.createContext(suggestedClassPopUpContextDef, inputManager, textureManager, renderer);
-	uiManager.setContextEnabled(state.suggestedClassPopUpContextInstID, false);
+	const UiContextDefinition &suggestedClassModalContextDef = uiLibrary.getDefinition(ChooseClassQuestionsSuggestedClassModalUI::ContextName);
+	state.suggestedClassModalContextInstID = uiManager.createContext(suggestedClassModalContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.suggestedClassModalContextInstID, false);
 
 	Span<const CharacterQuestion> questions = TextAssetLibrary::getInstance().questionTxt;
 	Buffer<int> questionIndices(questions.getCount());
@@ -128,7 +125,7 @@ void ChooseClassQuestionsUI::create(Game &game)
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, true);
 
 	ChooseClassQuestionsUI::updateBackgroundTexture();
-	ChooseClassQuestionsUI::showInitialPopUp();
+	ChooseClassQuestionsInitialModalUI::show();
 }
 
 void ChooseClassQuestionsUI::destroy()
@@ -145,16 +142,16 @@ void ChooseClassQuestionsUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.initialPopUpContextInstID >= 0)
+	if (state.initialModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.initialPopUpContextInstID, inputManager, renderer);
-		state.initialPopUpContextInstID = -1;
+		uiManager.freeContext(state.initialModalContextInstID, inputManager, renderer);
+		state.initialModalContextInstID = -1;
 	}
 
-	if (state.suggestedClassPopUpContextInstID >= 0)
+	if (state.suggestedClassModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.suggestedClassPopUpContextInstID, inputManager, renderer);
-		state.suggestedClassPopUpContextInstID = -1;
+		uiManager.freeContext(state.suggestedClassModalContextInstID, inputManager, renderer);
+		state.suggestedClassModalContextInstID = -1;
 	}
 
 	state.bgImageTextureBuilderID = -1;
@@ -365,7 +362,7 @@ void ChooseClassQuestionsUI::onVfxFinished()
 		}
 
 		const CharacterClassDefinition &suggestedCharClassDef = charClassLibrary.getDefinition(state.suggestedCharClassDefID);
-		ChooseClassQuestionsUI::showSuggestedClassPopUp(suggestedCharClassDef);
+		ChooseClassQuestionsSuggestedClassModalUI::show(suggestedCharClassDef);
 	}
 }
 
@@ -448,29 +445,6 @@ void ChooseClassQuestionsUI::updateBackgroundTexture()
 	});
 
 	renderer.unlockUiTexture(state.bgImageTextureID);
-}
-
-void ChooseClassQuestionsUI::showInitialPopUp()
-{
-	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.setContextEnabled(state.initialPopUpContextInstID, true);
-}
-
-void ChooseClassQuestionsUI::showSuggestedClassPopUp(const CharacterClassDefinition &charClassDef)
-{
-	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const UiElementInstanceID suggestedClassPopUpMessageBoxElementInstID = uiManager.getElementByName("ChooseClassQuestionsSuggestedClassPopUpMessageBox");
-	uiManager.setMessageBoxTitleText(suggestedClassPopUpMessageBoxElementInstID, ChooseClassQuestionsUiModel::getSuggestedClassPopUpText(charClassDef).c_str());
-	uiManager.setMessageBoxButtonText(suggestedClassPopUpMessageBoxElementInstID, 0, exeData.travel.diseaseRiskOfDeathYes.c_str());
-	uiManager.setMessageBoxButtonText(suggestedClassPopUpMessageBoxElementInstID, 1, exeData.travel.diseaseRiskOfDeathNo.c_str());
-
-	uiManager.setContextEnabled(state.suggestedClassPopUpContextInstID, true);
 }
 
 void ChooseClassQuestionsUI::onMouseButtonHeld(Game &game, MouseButtonType type, Int2 position, double dt)
@@ -568,7 +542,15 @@ void ChooseClassQuestionsUI::onCInputAction(const InputActionCallbackValues &val
 	}
 }
 
-void ChooseClassQuestionsUI::onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseClassQuestionsInitialModalUI::show()
+{
+	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.setContextEnabled(state.initialModalContextInstID, true);
+}
+
+void ChooseClassQuestionsInitialModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
 	Game &game = *state.game;
@@ -578,15 +560,30 @@ void ChooseClassQuestionsUI::onInitialPopUpBackButtonSelected(MouseButtonType mo
 	ChooseClassQuestionsUI::setQuestionsPresentationVisible(true);
 }
 
-void ChooseClassQuestionsUI::onInitialPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseClassQuestionsInitialModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseClassQuestionsUI::onInitialPopUpBackButtonSelected(MouseButtonType::Left);
+		ChooseClassQuestionsInitialModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseClassQuestionsUI::onSuggestedClassPopUpYesButtonSelected(MouseButtonType mouseButtonType)
+void ChooseClassQuestionsSuggestedClassModalUI::show(const CharacterClassDefinition &charClassDef)
+{
+	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const UiElementInstanceID suggestedClassModalMessageBoxElementInstID = uiManager.getElementByName("ChooseClassQuestionsSuggestedClassModalMessageBox");
+	uiManager.setMessageBoxTitleText(suggestedClassModalMessageBoxElementInstID, ChooseClassQuestionsUiModel::getSuggestedClassModalText(charClassDef).c_str());
+	uiManager.setMessageBoxButtonText(suggestedClassModalMessageBoxElementInstID, 0, exeData.travel.diseaseRiskOfDeathYes.c_str());
+	uiManager.setMessageBoxButtonText(suggestedClassModalMessageBoxElementInstID, 1, exeData.travel.diseaseRiskOfDeathNo.c_str());
+
+	uiManager.setContextEnabled(state.suggestedClassModalContextInstID, true);
+}
+
+void ChooseClassQuestionsSuggestedClassModalUI::onYesButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
 	Game &game = *state.game;
@@ -598,7 +595,7 @@ void ChooseClassQuestionsUI::onSuggestedClassPopUpYesButtonSelected(MouseButtonT
 	game.charCreationState->charClassDefID = state.suggestedCharClassDefID;
 }
 
-void ChooseClassQuestionsUI::onSuggestedClassPopUpNoButtonSelected(MouseButtonType mouseButtonType)
+void ChooseClassQuestionsSuggestedClassModalUI::onNoButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseClassQuestionsUiState &state = ChooseClassQuestionsUI::state;
 	Game &game = *state.game;
@@ -607,10 +604,10 @@ void ChooseClassQuestionsUI::onSuggestedClassPopUpNoButtonSelected(MouseButtonTy
 	game.setNextContext(ChooseClassUI::ContextName);
 }
 
-void ChooseClassQuestionsUI::onSuggestedClassPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseClassQuestionsSuggestedClassModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseClassQuestionsUI::onSuggestedClassPopUpNoButtonSelected(MouseButtonType::Left);
+		ChooseClassQuestionsSuggestedClassModalUI::onNoButtonSelected(MouseButtonType::Left);
 	}
 }

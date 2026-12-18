@@ -44,8 +44,8 @@ namespace ChooseClassCreationUiModel
 
 namespace ChooseClassQuestionsUiModel
 {
-	std::string getInitialPopUpText(Game &game);
-	std::string getSuggestedClassPopUpText(const CharacterClassDefinition &charClassDef);
+	std::string getInitialModalText(Game &game);
+	std::string getSuggestedClassModalText(const CharacterClassDefinition &charClassDef);
 }
 
 namespace ChooseClassUiModel
