@@ -11,8 +11,6 @@
 
 namespace
 {
-	constexpr char ContextName_PopUp[] = "LoadSave_PopUp";
-
 	std::string GetEntryTextBoxElementName(int index)
 	{
 		return String::format("LoadSaveEntryTextBox%d", index);
@@ -28,7 +26,7 @@ LoadSaveUiState::LoadSaveUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->popUpContextInstID = -1;
+	this->modalContextInstID = -1;
 	this->type = LoadSaveType::Load;
 }
 
@@ -51,9 +49,9 @@ void LoadSaveUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(LoadSaveUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	const UiContextDefinition &popUpContextDef = uiLibrary.getDefinition(ContextName_PopUp);
-	state.popUpContextInstID = uiManager.createContext(popUpContextDef, inputManager, textureManager, renderer);
-	uiManager.setContextEnabled(state.popUpContextInstID, false);
+	const UiContextDefinition &modalContextDef = uiLibrary.getDefinition(LoadSaveModalUI::ContextName);
+	state.modalContextInstID = uiManager.createContext(modalContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.modalContextInstID, false);
 
 	for (int i = 0; i < LoadSaveUiModel::SlotCount; i++)
 	{
@@ -106,10 +104,10 @@ void LoadSaveUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.popUpContextInstID >= 0)
+	if (state.modalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.popUpContextInstID, inputManager, renderer);
-		state.popUpContextInstID = -1;
+		uiManager.freeContext(state.modalContextInstID, inputManager, renderer);
+		state.modalContextInstID = -1;
 	}
 }
 
@@ -127,62 +125,46 @@ void LoadSaveUI::onEntrySelected(int index)
 	TextureManager &textureManager = game.textureManager;
 	Renderer &renderer = game.renderer;
 
-	uiManager.clearContextElements(state.popUpContextInstID, inputManager, renderer);
-	uiManager.setContextEnabled(state.popUpContextInstID, true);
+	uiManager.clearContextElements(state.modalContextInstID, inputManager, renderer);
+	uiManager.setContextEnabled(state.modalContextInstID, true);
 
-	UiElementInitInfo popUpTextBoxElementInitInfo;
-	popUpTextBoxElementInitInfo.name = "LoadSavePopUpTextBox";
-	popUpTextBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
-	popUpTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
-	popUpTextBoxElementInitInfo.drawOrder = 1;
+	UiElementInitInfo modalTextBoxElementInitInfo;
+	modalTextBoxElementInitInfo.name = "LoadSaveModalTextBox";
+	modalTextBoxElementInitInfo.position = ArenaRenderUtils::SCREEN_CENTER;
+	modalTextBoxElementInitInfo.pivotType = UiPivotType::Middle;
+	modalTextBoxElementInitInfo.drawOrder = 1;
 
-	UiTextBoxInitInfo popUpTextBoxInitInfo;
-	popUpTextBoxInitInfo.text = "Not implemented\n(save slot " + std::to_string(index) + ")";
-	popUpTextBoxInitInfo.fontName = ArenaFontName::Arena;
-	popUpTextBoxInitInfo.defaultColor = Color(150, 97, 0);
-	popUpTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-	popUpTextBoxInitInfo.lineSpacing = 1;
-	const UiElementInstanceID popUpTextBoxElementInstID = uiManager.createTextBox(popUpTextBoxElementInitInfo, popUpTextBoxInitInfo, state.popUpContextInstID, renderer);
-	const Rect popUpTextBoxRect = uiManager.getTransformGlobalRect(popUpTextBoxElementInstID);
+	UiTextBoxInitInfo modalTextBoxInitInfo;
+	modalTextBoxInitInfo.text = "Not implemented\n(save slot " + std::to_string(index) + ")";
+	modalTextBoxInitInfo.fontName = ArenaFontName::Arena;
+	modalTextBoxInitInfo.defaultColor = Color(150, 97, 0);
+	modalTextBoxInitInfo.alignment = TextAlignment::MiddleCenter;
+	modalTextBoxInitInfo.lineSpacing = 1;
+	const UiElementInstanceID modalTextBoxElementInstID = uiManager.createTextBox(modalTextBoxElementInitInfo, modalTextBoxInitInfo, state.modalContextInstID, renderer);
+	const Rect modalTextBoxRect = uiManager.getTransformGlobalRect(modalTextBoxElementInstID);
 
-	UiElementInitInfo popUpImageElementInitInfo;
-	popUpImageElementInitInfo.name = "LoadSavePopUpImage";
-	popUpImageElementInitInfo.position = popUpTextBoxElementInitInfo.position;
-	popUpImageElementInitInfo.pivotType = popUpTextBoxElementInitInfo.pivotType;
-	popUpImageElementInitInfo.drawOrder = 0;
+	UiElementInitInfo modalImageElementInitInfo;
+	modalImageElementInitInfo.name = "LoadSaveModalImage";
+	modalImageElementInitInfo.position = modalTextBoxElementInitInfo.position;
+	modalImageElementInitInfo.pivotType = modalTextBoxElementInitInfo.pivotType;
+	modalImageElementInitInfo.drawOrder = 0;
 
-	const int popUpTextureWidth = popUpTextBoxRect.width + 10;
-	const int popUpTextureHeight = popUpTextBoxRect.height + 10;
-	const UiTextureID popUpTextureID = uiManager.getOrAddTexture(UiTexturePatternType::Dark, popUpTextureWidth, popUpTextureHeight, textureManager, renderer);
-	uiManager.createImage(popUpImageElementInitInfo, popUpTextureID, state.popUpContextInstID, renderer);
+	const int modalTextureWidth = modalTextBoxRect.width + 10;
+	const int modalTextureHeight = modalTextBoxRect.height + 10;
+	const UiTextureID modalTextureID = uiManager.getOrAddTexture(UiTexturePatternType::Dark, modalTextureWidth, modalTextureHeight, textureManager, renderer);
+	uiManager.createImage(modalImageElementInitInfo, modalTextureID, state.modalContextInstID, renderer);
 
-	UiElementInitInfo popUpBackButtonElementInitInfo;
-	popUpBackButtonElementInitInfo.name = "LoadSavePopUpBackButton";
-	popUpBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	popUpBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
+	UiElementInitInfo modalBackButtonElementInitInfo;
+	modalBackButtonElementInitInfo.name = "LoadSaveModalBackButton";
+	modalBackButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
+	modalBackButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
 
-	UiButtonCallback popUpBackButtonCallback = [](MouseButtonType)
-	{
-		LoadSaveUiState &state = LoadSaveUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.setContextEnabled(state.popUpContextInstID, false);
-	};
+	UiButtonInitInfo modalBackButtonInitInfo;
+	modalBackButtonInitInfo.callback = LoadSaveModalUI::onBackButtonSelected;
+	modalBackButtonInitInfo.mouseButtonFlags = CommonUiView::ModalMouseButtonTypeFlags;
+	uiManager.createButton(modalBackButtonElementInitInfo, modalBackButtonInitInfo, state.modalContextInstID);
 
-	UiButtonInitInfo popUpBackButtonInitInfo;
-	popUpBackButtonInitInfo.callback = popUpBackButtonCallback;
-	popUpBackButtonInitInfo.mouseButtonFlags = CommonUiView::PopUpMouseButtonTypeFlags;
-	uiManager.createButton(popUpBackButtonElementInitInfo, popUpBackButtonInitInfo, state.popUpContextInstID);
-
-	InputActionCallback popUpBackInputActionCallback = [popUpBackButtonCallback](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			popUpBackButtonCallback(MouseButtonType::Left);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, popUpBackInputActionCallback, ContextName_PopUp, inputManager);
+	uiManager.addInputActionListener(InputActionName::Back, LoadSaveModalUI::onBackInputAction, LoadSaveModalUI::ContextName, inputManager);
 }
 
 void LoadSaveUI::onBackInputAction(const InputActionCallbackValues &values)
@@ -199,5 +181,21 @@ void LoadSaveUI::onBackInputAction(const InputActionCallbackValues &values)
 		{
 			game.setNextContext(MainMenuUI::ContextName);
 		}
+	}
+}
+
+void LoadSaveModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	LoadSaveUiState &state = LoadSaveUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.setContextEnabled(state.modalContextInstID, false);
+}
+
+void LoadSaveModalUI::onBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		LoadSaveModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
