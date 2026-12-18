@@ -12,12 +12,12 @@ struct ChooseRaceUiState
 {
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID initialPopUpContextInstID;
-	UiContextInstanceID provinceConfirmContextInstID;
-	UiContextInstanceID provinceConfirmed1ContextInstID;
-	UiContextInstanceID provinceConfirmed2ContextInstID;
-	UiContextInstanceID provinceConfirmed3ContextInstID;
-	UiContextInstanceID provinceConfirmed4ContextInstID;
+	UiContextInstanceID initialModalContextInstID;
+	UiContextInstanceID provinceConfirmModalContextInstID;
+	UiContextInstanceID provinceConfirmed1ModalContextInstID;
+	UiContextInstanceID provinceConfirmed2ModalContextInstID;
+	UiContextInstanceID provinceConfirmed3ModalContextInstID;
+	UiContextInstanceID provinceConfirmed4ModalContextInstID;
 
 	double openingScrollCurrentSeconds;
 
@@ -37,46 +37,129 @@ namespace ChooseRaceUI
 
 	void onBackInputAction(const InputActionCallbackValues &values);
 
-	void onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onInitialPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onProvinceConfirmPopUpAcceptButtonSelected(MouseButtonType mouseButtonType);
-	void onProvinceConfirmPopUpCancelButtonSelected(MouseButtonType mouseButtonType);
-	void onProvinceConfirmPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onProvinceConfirmed1PopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onProvinceConfirmed2PopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onProvinceConfirmed3PopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onProvinceConfirmed4PopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onProvinceConfirmed1PopUpBackInputAction(const InputActionCallbackValues &values);
-	void onProvinceConfirmed2PopUpBackInputAction(const InputActionCallbackValues &values);
-	void onProvinceConfirmed3PopUpBackInputAction(const InputActionCallbackValues &values);
-	void onProvinceConfirmed4PopUpBackInputAction(const InputActionCallbackValues &values);
-
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ChooseRaceUI, onInitialPopUpBackButtonSelected),
-		
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmPopUpAcceptButtonSelected),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmPopUpCancelButtonSelected),
-
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed1PopUpBackButtonSelected),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed2PopUpBackButtonSelected),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed3PopUpBackButtonSelected),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed4PopUpBackButtonSelected)
+		{ "", UiButtonDefinitionCallback() }
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ChooseRaceUI, onBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseRaceUI, onInitialPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed1PopUpBackInputAction),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed2PopUpBackInputAction),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed3PopUpBackInputAction),
-		DECLARE_UI_FUNC(ChooseRaceUI, onProvinceConfirmed4PopUpBackInputAction)
+		DECLARE_UI_FUNC(ChooseRaceUI, onBackInputAction)
+	};
+}
+
+namespace ChooseRaceInitialModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseRace, InitialModal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceInitialModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceInitialModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseRaceProvinceConfirmModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseRace, ProvinceConfirmModal);
+
+	void onAcceptButtonSelected(MouseButtonType mouseButtonType);
+	void onCancelButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmModalUI, onAcceptButtonSelected),
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmModalUI, onCancelButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseRaceProvinceConfirmed1ModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseRace, ProvinceConfirmed1Modal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed1ModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed1ModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseRaceProvinceConfirmed2ModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseRace, ProvinceConfirmed2Modal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed2ModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed2ModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseRaceProvinceConfirmed3ModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseRace, ProvinceConfirmed3Modal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed3ModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed3ModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseRaceProvinceConfirmed4ModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseRace, ProvinceConfirmed4Modal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed4ModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseRaceProvinceConfirmed4ModalUI, onBackInputAction)
 	};
 }

@@ -1,22 +1,22 @@
 [Context]
-ContextName=ChooseRace_ProvinceConfirmed3PopUp
+ContextName=ChooseRace_ProvinceConfirmed4Modal
 DrawOrder=1
 
 ##################################
 
-[ChooseRaceProvinceConfirmed3PopUpImage]
+[ChooseRaceProvinceConfirmed4ModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Parchment
-ContentElementName=ChooseRaceProvinceConfirmed3PopUpTextBox
+ContentElementName=ChooseRaceProvinceConfirmed4ModalTextBox
 MinimumWidth=40
 MinimumHeight=40
 PaddingWidth=10
 PaddingHeight=7
 
-[ChooseRaceProvinceConfirmed3PopUpTextBox]
+[ChooseRaceProvinceConfirmed4ModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,17 +26,17 @@ TextColor=48,12,12,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[ChooseRaceProvinceConfirmed3PopUpButton]
+[ChooseRaceProvinceConfirmed4ModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=ChooseRaceUI.onProvinceConfirmed3PopUpBackButtonSelected
+Callback=ChooseRaceProvinceConfirmed4ModalUI.onBackButtonSelected
 
 ##################################
 
 # Hotkeys
 
-[ChooseRaceProvinceConfirmed3PopUpBackInputListener]
+[ChooseRaceProvinceConfirmed4ModalBackInputListener]
 Type=InputListener
 InputActionName=Back
-Callback=ChooseRaceUI.onProvinceConfirmed3PopUpBackInputAction
+Callback=ChooseRaceProvinceConfirmed4ModalUI.onBackInputAction

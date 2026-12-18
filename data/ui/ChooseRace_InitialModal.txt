@@ -1,22 +1,22 @@
 [Context]
-ContextName=ChooseRace_InitialPopUp
+ContextName=ChooseRace_InitialModal
 DrawOrder=1
 
 ##################################
 
-[ChooseRaceInitialPopUpImage]
+[ChooseRaceInitialModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Parchment
-ContentElementName=ChooseRaceInitialPopUpTextBox
+ContentElementName=ChooseRaceInitialModalTextBox
 MinimumWidth=40
 MinimumHeight=40
 PaddingWidth=16
 PaddingHeight=7
 
-[ChooseRaceInitialPopUpTextBox]
+[ChooseRaceInitialModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,17 +26,17 @@ TextColor=48,12,12,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[ChooseRaceInitialPopUpButton]
+[ChooseRaceInitialModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=ChooseRaceUI.onInitialPopUpBackButtonSelected
+Callback=ChooseRaceInitialModalUI.onBackButtonSelected
 
 ##################################
 
 # Hotkeys
 
-[ChooseRaceInitialPopUpBackInputListener]
+[ChooseRaceInitialModalBackInputListener]
 Type=InputListener
 InputActionName=Back
-Callback=ChooseRaceUI.onInitialPopUpBackInputAction
+Callback=ChooseRaceInitialModalUI.onBackInputAction
