@@ -14,7 +14,7 @@ struct LevelUpUiState
 {
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID remainingPointsPopUpContextInstID;
+	UiContextInstanceID remainingPointsModalContextInstID;
 
 	int selectedAttributeIndex;
 
@@ -61,9 +61,6 @@ namespace LevelUpUI
 	void onBackInputAction(const InputActionCallbackValues &values);
 	void onCharacterSheetInputAction(const InputActionCallbackValues &values);
 
-	void onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onRemainingPointsPopUpBackInputAction(const InputActionCallbackValues &values);
-
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
 		DECLARE_UI_FUNC(LevelUpUI, onStrengthButtonSelected),
@@ -90,16 +87,31 @@ namespace LevelUpUI
 		DECLARE_UI_FUNC(LevelUpUI, onPersonalityDownButtonSelected),
 		DECLARE_UI_FUNC(LevelUpUI, onLuckUpButtonSelected),
 		DECLARE_UI_FUNC(LevelUpUI, onLuckDownButtonSelected),
-		DECLARE_UI_FUNC(LevelUpUI, onDoneButtonSelected),
-		
-		DECLARE_UI_FUNC(LevelUpUI, onRemainingPointsPopUpBackButtonSelected)
+		DECLARE_UI_FUNC(LevelUpUI, onDoneButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
 		DECLARE_UI_FUNC(LevelUpUI, onBackInputAction),
-		DECLARE_UI_FUNC(LevelUpUI, onCharacterSheetInputAction),
-		
-		DECLARE_UI_FUNC(LevelUpUI, onRemainingPointsPopUpBackInputAction)
+		DECLARE_UI_FUNC(LevelUpUI, onCharacterSheetInputAction)
+	};
+}
+
+namespace LevelUpRemainingPointsModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(LevelUp, RemainingPointsModal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(LevelUpRemainingPointsModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(LevelUpRemainingPointsModalUI, onBackInputAction)
 	};
 }

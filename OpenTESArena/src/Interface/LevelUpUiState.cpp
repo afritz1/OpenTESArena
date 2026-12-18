@@ -14,8 +14,6 @@
 
 namespace
 {
-	constexpr char ContextName_RemainingPointsPopUp[] = "LevelUp_RemainingPointsPopUp";
-
 	constexpr char ElementName_PlayerHealthTextBox[] = "LevelUpHealthTextBox";
 	constexpr char ElementName_PlayerStaminaTextBox[] = "LevelUpStaminaTextBox";
 	constexpr char ElementName_PlayerSpellPointsTextBox[] = "LevelUpSpellPointsTextBox";
@@ -124,7 +122,7 @@ LevelUpUiState::LevelUpUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->remainingPointsPopUpContextInstID = -1;
+	this->remainingPointsModalContextInstID = -1;
 	this->selectedAttributeIndex = -1;
 }
 
@@ -176,15 +174,15 @@ void LevelUpUI::create(Game &game)
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(LevelUpUI::ContextName, state.contextInstID, game);
 
 	// Remaining points popup.
-	const UiContextDefinition &remainingPointsContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
-	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsContextDef, inputManager, textureManager, renderer);
-	const UiElementInstanceID remainingPointsPopUpTextBoxElementInstID = uiManager.getElementByName("LevelUpRemainingPointsPopUpTextBox");
-	uiManager.setTextBoxText(remainingPointsPopUpTextBoxElementInstID, LevelUpUiModel::getBonusPointsRemainingText(game).c_str());
-	uiManager.shrinkTextBoxToFit(remainingPointsPopUpTextBoxElementInstID, renderer);
+	const UiContextDefinition &remainingPointsContextDef = uiLibrary.getDefinition(LevelUpRemainingPointsModalUI::ContextName);
+	state.remainingPointsModalContextInstID = uiManager.createContext(remainingPointsContextDef, inputManager, textureManager, renderer);
+	const UiElementInstanceID remainingPointsModalTextBoxElementInstID = uiManager.getElementByName("LevelUpRemainingPointsModalTextBox");
+	uiManager.setTextBoxText(remainingPointsModalTextBoxElementInstID, LevelUpUiModel::getBonusPointsRemainingText(game).c_str());
+	uiManager.shrinkTextBoxToFit(remainingPointsModalTextBoxElementInstID, renderer);
 
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterSheet, true);
 
-	uiManager.setContextEnabled(state.remainingPointsPopUpContextInstID, false);
+	uiManager.setContextEnabled(state.remainingPointsModalContextInstID, false);
 
 	// Default to first attribute.
 	OnPrimaryAttributeButtonSelected(0);
@@ -204,10 +202,10 @@ void LevelUpUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.remainingPointsPopUpContextInstID >= 0)
+	if (state.remainingPointsModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.remainingPointsPopUpContextInstID, inputManager, renderer);
-		state.remainingPointsPopUpContextInstID = -1;
+		uiManager.freeContext(state.remainingPointsModalContextInstID, inputManager, renderer);
+		state.remainingPointsModalContextInstID = -1;
 	}
 
 	state.selectedAttributeIndex = -1;
@@ -430,7 +428,7 @@ void LevelUpUI::onDoneButtonSelected(MouseButtonType mouseButtonType)
 	if (anyBonusPointsRemaining)
 	{
 		UiManager &uiManager = game.uiManager;
-		uiManager.setContextEnabled(state.remainingPointsPopUpContextInstID, true);
+		uiManager.setContextEnabled(state.remainingPointsModalContextInstID, true);
 	}
 	else
 	{
@@ -468,7 +466,7 @@ void LevelUpUI::onCharacterSheetInputAction(const InputActionCallbackValues &val
 	}
 }
 
-void LevelUpUI::onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void LevelUpRemainingPointsModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	LevelUpUiState &state = LevelUpUI::state;
 	Game &game = *state.game;
@@ -476,10 +474,10 @@ void LevelUpUI::onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseBu
 	uiManager.disableTopMostContext();
 }
 
-void LevelUpUI::onRemainingPointsPopUpBackInputAction(const InputActionCallbackValues &values)
+void LevelUpRemainingPointsModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		LevelUpUI::onRemainingPointsPopUpBackButtonSelected(MouseButtonType::Left);
+		LevelUpRemainingPointsModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }

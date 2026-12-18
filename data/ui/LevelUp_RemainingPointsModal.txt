@@ -1,22 +1,22 @@
 [Context]
-ContextName=LevelUp_RemainingPointsPopUp
+ContextName=LevelUp_RemainingPointsModal
 DrawOrder=1
 
 ##################################
 
-[LevelUpRemainingPointsPopUpImage]
+[LevelUpRemainingPointsModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Dark
-ContentElementName=LevelUpRemainingPointsPopUpTextBox
+ContentElementName=LevelUpRemainingPointsModalTextBox
 MinimumWidth=4
 MinimumHeight=4
 PaddingWidth=6
 PaddingHeight=6
 
-[LevelUpRemainingPointsPopUpTextBox]
+[LevelUpRemainingPointsModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,15 +26,15 @@ TextColor=199,199,199,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[LevelUpRemainingPointsPopUpButton]
+[LevelUpRemainingPointsModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=LevelUpUI.onRemainingPointsPopUpBackButtonSelected
+Callback=LevelUpRemainingPointsModalUI.onBackButtonSelected
 
 ##################################
 
-[LevelUpRemainingPointsPopUpBackInputAction]
+[LevelUpRemainingPointsModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=LevelUpUI.onRemainingPointsPopUpBackInputAction
+Callback=LevelUpRemainingPointsModalUI.onBackInputAction
