@@ -1,22 +1,22 @@
 [Context]
-ContextName=ProvinceMap_TextPopUp
+ContextName=ProvinceMap_TextModal
 DrawOrder=1
 
 ##################################
 
-[ProvinceMapTextPopUpImage]
+[ProvinceMapTextModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Parchment
-ContentElementName=ProvinceMapTextPopUpTextBox
+ContentElementName=ProvinceMapTextModalTextBox
 MinimumWidth=40
 MinimumHeight=40
 PaddingWidth=10
 PaddingHeight=8
 
-[ProvinceMapTextPopUpTextBox]
+[ProvinceMapTextModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,17 +26,17 @@ TextColor=48,12,12,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[ProvinceMapTextPopUpButton]
+[ProvinceMapTextModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=ProvinceMapUI.onTextPopUpBackButtonSelected
+Callback=ProvinceMapTextModalUI.onBackButtonSelected
 
 ##################################
 
 # Hotkeys
 
-[ProvinceMapTextPopUpBackInputListener]
+[ProvinceMapTextModalBackInputListener]
 Type=InputListener
 InputActionName=Back
-Callback=ProvinceMapUI.onTextPopUpBackInputAction
+Callback=ProvinceMapTextModalUI.onBackInputAction

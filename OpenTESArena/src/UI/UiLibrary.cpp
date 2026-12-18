@@ -257,6 +257,10 @@ namespace
 		DEFINE_CALLBACK_TUPLE(OptionsUI),
 		DEFINE_CALLBACK_TUPLE(PauseMenuUI),
 		DEFINE_CALLBACK_TUPLE(ProvinceMapUI),
+		DEFINE_CALLBACK_TUPLE(ProvinceMapTextModalUI),
+		DEFINE_CALLBACK_TUPLE(ProvinceMapSearchInputModalUI),
+		DEFINE_CALLBACK_TUPLE(ProvinceMapSearchResultsModalUI),
+		DEFINE_CALLBACK_TUPLE(ProvinceMapDiseaseWarningModalUI),
 		DEFINE_CALLBACK_TUPLE(TextCinematicUI),
 		DEFINE_CALLBACK_TUPLE(WorldMapUI)
 	};

@@ -1,5 +1,5 @@
 [Context]
-ContextName=ProvinceMap_SearchInputPopUp
+ContextName=ProvinceMap_SearchInputModal
 DrawOrder=1
 
 ##################################
@@ -32,21 +32,21 @@ HasCursor=true
 Type=Button
 Size=320,200
 MouseButtons=Right
-Callback=ProvinceMapUI.onSearchInputBackButtonSelected
+Callback=ProvinceMapSearchInputModalUI.onBackButtonSelected
 
 ##################################
 
 [ProvinceMapSearchInputAcceptInputAction]
 Type=InputListener
 InputActionName=Accept
-Callback=ProvinceMapUI.onSearchInputAcceptInputAction
+Callback=ProvinceMapSearchInputModalUI.onAcceptInputAction
 
 [ProvinceMapSearchInputBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=ProvinceMapUI.onSearchInputBackInputAction
+Callback=ProvinceMapSearchInputModalUI.onBackInputAction
 
 [ProvinceMapSearchInputBackspaceInputAction]
 Type=InputListener
 InputActionName=Backspace
-Callback=ProvinceMapUI.onSearchInputBackspaceInputAction
+Callback=ProvinceMapSearchInputModalUI.onBackspaceInputAction

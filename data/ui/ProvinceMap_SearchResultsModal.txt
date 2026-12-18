@@ -1,5 +1,5 @@
 [Context]
-ContextName=ProvinceMap_SearchResultsPopUp
+ContextName=ProvinceMap_SearchResultsModal
 DrawOrder=1
 
 ##################################
@@ -25,24 +25,24 @@ Type=Button
 Position=70,24
 Size=8,8
 Pivot=Middle
-Callback=ProvinceMapUI.onSearchResultsListBoxUpButtonSelected
+Callback=ProvinceMapSearchResultsModalUI.onListBoxUpButtonSelected
 
 [ProvinceMapSearchResultsListBoxDownButton]
 Type=Button
 Position=70,97
 Size=8,8
 Pivot=Middle
-Callback=ProvinceMapUI.onSearchResultsListBoxDownButtonSelected
+Callback=ProvinceMapSearchResultsModalUI.onListBoxDownButtonSelected
 
 [ProvinceMapSearchResultsBackButton]
 Type=Button
 Size=320,200
 MouseButtons=Right
-Callback=ProvinceMapUI.onSearchResultsBackButtonSelected
+Callback=ProvinceMapSearchResultsModalUI.onBackButtonSelected
 
 ##################################
 
 [ProvinceMapSearchResultsBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=ProvinceMapUI.onSearchResultsBackInputAction
+Callback=ProvinceMapSearchResultsModalUI.onBackInputAction

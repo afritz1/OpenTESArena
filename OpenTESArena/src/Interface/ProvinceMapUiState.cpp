@@ -17,11 +17,6 @@
 
 namespace
 {
-	constexpr char ContextName_TextPopUp[] = "ProvinceMap_TextPopUp";
-	constexpr char ContextName_SearchInputPopUp[] = "ProvinceMap_SearchInputPopUp";
-	constexpr char ContextName_SearchResultsPopUp[] = "ProvinceMap_SearchResultsPopUp";
-	constexpr char ContextName_DiseaseWarningPopUp[] = "ProvinceMap_DiseaseWarningPopUp";
-
 	constexpr char ElementName_LocationTextBox[] = "ProvinceMapLocationTextBox";
 
 	constexpr char ElementName_SearchInputTextEntryTextBox[] = "ProvinceMapSearchInputTextEntryTextBox";
@@ -77,10 +72,10 @@ ProvinceMapUiState::ProvinceMapUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->textPopUpContextInstID = -1;
-	this->searchInputPopUpContextInstID = -1;
-	this->searchResultsPopUpContextInstID = -1;
-	this->diseaseWarningPopUpContextInstID = -1;
+	this->textModalContextInstID = -1;
+	this->searchInputModalContextInstID = -1;
+	this->searchResultsModalContextInstID = -1;
+	this->diseaseWarningModalContextInstID = -1;
 	this->backgroundTextureID = -1;
 	this->provinceDefID = -1;
 	this->hoveredLocationID = -1;
@@ -136,27 +131,27 @@ void ProvinceMapUI::create(Game &game)
 
 	uiManager.addMouseMotionListener(ProvinceMapUI::onMouseMotion, ProvinceMapUI::ContextName, inputManager);
 
-	const UiContextDefinition &textContextDef = uiLibrary.getDefinition(ContextName_TextPopUp);
-	state.textPopUpContextInstID = uiManager.createContext(textContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &textContextDef = uiLibrary.getDefinition(ProvinceMapTextModalUI::ContextName);
+	state.textModalContextInstID = uiManager.createContext(textContextDef, inputManager, textureManager, renderer);
 
-	const UiContextDefinition &searchInputContextDef = uiLibrary.getDefinition(ContextName_SearchInputPopUp);
-	state.searchInputPopUpContextInstID = uiManager.createContext(searchInputContextDef, inputManager, textureManager, renderer);
-	uiManager.addTextInputListener(ProvinceMapUI::onSearchInputTextInput, ContextName_SearchInputPopUp, inputManager);
+	const UiContextDefinition &searchInputContextDef = uiLibrary.getDefinition(ProvinceMapSearchInputModalUI::ContextName);
+	state.searchInputModalContextInstID = uiManager.createContext(searchInputContextDef, inputManager, textureManager, renderer);
+	uiManager.addTextInputListener(ProvinceMapSearchInputModalUI::onTextInput, ProvinceMapSearchInputModalUI::ContextName, inputManager);
 
-	const UiContextDefinition &searchResultsContextDef = uiLibrary.getDefinition(ContextName_SearchResultsPopUp);
-	state.searchResultsPopUpContextInstID = uiManager.createContext(searchResultsContextDef, inputManager, textureManager, renderer);
-	uiManager.addMouseScrollChangedListener(ProvinceMapUI::onSearchResultsMouseScrollChanged, ContextName_SearchResultsPopUp, inputManager);
+	const UiContextDefinition &searchResultsContextDef = uiLibrary.getDefinition(ProvinceMapSearchResultsModalUI::ContextName);
+	state.searchResultsModalContextInstID = uiManager.createContext(searchResultsContextDef, inputManager, textureManager, renderer);
+	uiManager.addMouseScrollChangedListener(ProvinceMapSearchResultsModalUI::onMouseScrollChanged, ProvinceMapSearchResultsModalUI::ContextName, inputManager);
 
-	const UiContextDefinition &diseaseWarningContextDef = uiLibrary.getDefinition(ContextName_DiseaseWarningPopUp);
-	state.diseaseWarningPopUpContextInstID = uiManager.createContext(diseaseWarningContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &diseaseWarningContextDef = uiLibrary.getDefinition(ProvinceMapDiseaseWarningModalUI::ContextName);
+	state.diseaseWarningModalContextInstID = uiManager.createContext(diseaseWarningContextDef, inputManager, textureManager, renderer);
 
 	const UiElementInstanceID searchInputTitleTextBoxElementInstID = uiManager.getElementByName("ProvinceMapSearchInputTitleTextBox");
 	uiManager.setTextBoxText(searchInputTitleTextBoxElementInstID, ProvinceSearchUiModel::getTitleText(game).c_str());
 
-	uiManager.setContextEnabled(state.textPopUpContextInstID, false);
-	uiManager.setContextEnabled(state.searchInputPopUpContextInstID, false);
-	uiManager.setContextEnabled(state.searchResultsPopUpContextInstID, false);
-	uiManager.setContextEnabled(state.diseaseWarningPopUpContextInstID, false);
+	uiManager.setContextEnabled(state.textModalContextInstID, false);
+	uiManager.setContextEnabled(state.searchInputModalContextInstID, false);
+	uiManager.setContextEnabled(state.searchResultsModalContextInstID, false);
+	uiManager.setContextEnabled(state.diseaseWarningModalContextInstID, false);
 
 	ProvinceMapUI::initLocationIconUI(state.provinceDefID);
 
@@ -182,28 +177,28 @@ void ProvinceMapUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.textPopUpContextInstID >= 0)
+	if (state.textModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.textPopUpContextInstID, inputManager, renderer);
-		state.textPopUpContextInstID = -1;
+		uiManager.freeContext(state.textModalContextInstID, inputManager, renderer);
+		state.textModalContextInstID = -1;
 	}
 
-	if (state.searchInputPopUpContextInstID >= 0)
+	if (state.searchInputModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.searchInputPopUpContextInstID, inputManager, renderer);
-		state.searchInputPopUpContextInstID = -1;
+		uiManager.freeContext(state.searchInputModalContextInstID, inputManager, renderer);
+		state.searchInputModalContextInstID = -1;
 	}
 
-	if (state.searchResultsPopUpContextInstID >= 0)
+	if (state.searchResultsModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.searchResultsPopUpContextInstID, inputManager, renderer);
-		state.searchResultsPopUpContextInstID = -1;
+		uiManager.freeContext(state.searchResultsModalContextInstID, inputManager, renderer);
+		state.searchResultsModalContextInstID = -1;
 	}
 
-	if (state.diseaseWarningPopUpContextInstID >= 0)
+	if (state.diseaseWarningModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.diseaseWarningPopUpContextInstID, inputManager, renderer);
-		state.diseaseWarningPopUpContextInstID = -1;
+		uiManager.freeContext(state.diseaseWarningModalContextInstID, inputManager, renderer);
+		state.diseaseWarningModalContextInstID = -1;
 	}
 
 	state.freeTextures(renderer);
@@ -543,7 +538,7 @@ void ProvinceMapUI::trySelectLocation(int selectedLocationID)
 		const LocationInstance &playerLocationInst = gameState.getLocationInstance();
 		const std::string &currentLocationName = playerLocationInst.getName(playerLocationDef);
 		const std::string errorText = ProvinceMapUiModel::makeAlreadyAtLocationText(game, currentLocationName);
-		ProvinceMapUI::showTextPopUp(errorText.c_str());
+		ProvinceMapTextModalUI::show(errorText.c_str());
 		return;
 	}
 
@@ -567,7 +562,7 @@ void ProvinceMapUI::trySelectLocation(int selectedLocationID)
 	ProvinceMapUI::updateLocationHighlights();
 
 	const std::string travelText = ProvinceMapUiModel::makeTravelText(game, playerProvinceDefID, playerLocationDef, state.provinceDefID, selectedLocationID);
-	ProvinceMapUI::showTextPopUp(travelText.c_str());
+	ProvinceMapTextModalUI::show(travelText.c_str());
 }
 
 void ProvinceMapUI::beginFastTravel()
@@ -577,42 +572,6 @@ void ProvinceMapUI::beginFastTravel()
 
 	WorldMapUI::state.isFastTravelling = true;
 	game.setNextContext(WorldMapUI::ContextName);
-}
-
-void ProvinceMapUI::showTextPopUp(const char *str)
-{
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	Renderer &renderer = game.renderer;
-
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ProvinceMapTextPopUpTextBox");
-	uiManager.setTextBoxText(textBoxElementInstID, str);
-	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
-
-	uiManager.setContextEnabled(state.textPopUpContextInstID, true);
-
-	ProvinceMapUI::onPauseChanged(true);
-}
-
-void ProvinceMapUI::showDiseaseWarningPopUp()
-{
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	std::string descriptionStr = String::replace(exeData.travel.diseaseRiskOfDeath, '\r', '\n');
-	descriptionStr.pop_back(); // Remove newline
-	
-	const UiElementInstanceID descriptionTextBoxElementInstID = uiManager.getElementByName("ProvinceMapDiseaseWarningPopUpMessageBox");
-	uiManager.setMessageBoxTitleText(descriptionTextBoxElementInstID, descriptionStr.c_str());
-	uiManager.setMessageBoxButtonText(descriptionTextBoxElementInstID, 0, exeData.travel.diseaseRiskOfDeathYes.c_str());
-	uiManager.setMessageBoxButtonText(descriptionTextBoxElementInstID, 1, exeData.travel.diseaseRiskOfDeathNo.c_str());
-
-	uiManager.setContextEnabled(state.diseaseWarningPopUpContextInstID, true);
-
-	ProvinceMapUI::onPauseChanged(true);
 }
 
 void ProvinceMapUI::onPauseChanged(bool paused)
@@ -634,15 +593,6 @@ void ProvinceMapUI::onPauseChanged(bool paused)
 
 	const UiElementInstanceID locationTextBoxElementInstID = uiManager.getElementByName(ElementName_LocationTextBox);
 	uiManager.setElementActive(locationTextBoxElementInstID, !paused);
-}
-
-void ProvinceMapUI::onSearchResultsListLocationSelected(int locationID)
-{
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.setContextEnabled(state.searchResultsPopUpContextInstID, false);
-	ProvinceMapUI::trySelectLocation(locationID);
 }
 
 void ProvinceMapUI::onMouseMotion(Game &game, int dx, int dy)
@@ -669,7 +619,7 @@ void ProvinceMapUI::onFullscreenButtonSelected(MouseButtonType mouseButtonType)
 
 	if (searchButtonRect.contains(classicPosition))
 	{
-		uiManager.setContextEnabled(state.searchInputPopUpContextInstID, true);
+		uiManager.setContextEnabled(state.searchInputModalContextInstID, true);
 
 		const UiElementInstanceID textEntryTextBoxElementInstID = uiManager.getElementByName(ElementName_SearchInputTextEntryTextBox);
 		uiManager.setTextBoxText(textEntryTextBoxElementInstID, "");
@@ -687,7 +637,7 @@ void ProvinceMapUI::onFullscreenButtonSelected(MouseButtonType mouseButtonType)
 			const Player &player = game.player;
 			if (player.effectsState.isDiseased())
 			{
-				ProvinceMapUI::showDiseaseWarningPopUp();
+				ProvinceMapDiseaseWarningModalUI::show();
 			}
 			else
 			{
@@ -703,7 +653,7 @@ void ProvinceMapUI::onFullscreenButtonSelected(MouseButtonType mouseButtonType)
 			noDestinationText.pop_back();
 			noDestinationText = String::replace(noDestinationText, '\r', '\n');
 
-			ProvinceMapUI::showTextPopUp(noDestinationText.c_str());
+			ProvinceMapTextModalUI::show(noDestinationText.c_str());
 		}
 	}
 	else if (backButtonRect.contains(classicPosition))
@@ -728,7 +678,23 @@ void ProvinceMapUI::onBackInputAction(const InputActionCallbackValues &values)
 	}
 }
 
-void ProvinceMapUI::onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapTextModalUI::show(const char *str)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	Renderer &renderer = game.renderer;
+
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ProvinceMapTextModalTextBox");
+	uiManager.setTextBoxText(textBoxElementInstID, str);
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
+
+	uiManager.setContextEnabled(state.textModalContextInstID, true);
+
+	ProvinceMapUI::onPauseChanged(true);
+}
+
+void ProvinceMapTextModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -737,47 +703,32 @@ void ProvinceMapUI::onTextPopUpBackButtonSelected(MouseButtonType mouseButtonTyp
 	ProvinceMapUI::onPauseChanged(false);
 }
 
-void ProvinceMapUI::onTextPopUpBackInputAction(const InputActionCallbackValues &values)
+void ProvinceMapTextModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ProvinceMapUI::onTextPopUpBackButtonSelected(MouseButtonType::Left);
+		ProvinceMapTextModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ProvinceMapUI::onSearchInputBackButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapSearchInputModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
 	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	uiManager.setContextEnabled(state.searchInputPopUpContextInstID, false);
+	uiManager.setContextEnabled(state.searchInputModalContextInstID, false);
 	inputManager.setTextInputMode(false);
 	ProvinceMapUI::onPauseChanged(false);
 }
 
-void ProvinceMapUI::onSearchInputTextInput(const std::string_view text)
-{
-	ProvinceMapUiState &state = ProvinceMapUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID textEntryTextBoxElementInstID = uiManager.getElementByName(ElementName_SearchInputTextEntryTextBox);
-	std::string searchInputText = uiManager.getTextBoxText(textEntryTextBoxElementInstID);
-	const bool textChanged = TextEntry::append(searchInputText, text, ProvinceSearchUiModel::isCharAllowed, ProvinceSearchUiModel::MaxNameLength);
-
-	if (textChanged)
-	{
-		uiManager.setTextBoxText(textEntryTextBoxElementInstID, searchInputText.c_str());
-	}
-}
-
-void ProvinceMapUI::onSearchInputAcceptInputAction(const InputActionCallbackValues &values)
+void ProvinceMapSearchInputModalUI::onAcceptInputAction(const InputActionCallbackValues &values)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
 	InputManager &inputManager = game.inputManager;
 	UiManager &uiManager = game.uiManager;
-	uiManager.setContextEnabled(state.searchInputPopUpContextInstID, false);
+	uiManager.setContextEnabled(state.searchInputModalContextInstID, false);
 
 	const UiElementInstanceID textEntryTextBoxElementInstID = uiManager.getElementByName(ElementName_SearchInputTextEntryTextBox);
 	std::string searchInputText = uiManager.getTextBoxText(textEntryTextBoxElementInstID);
@@ -792,7 +743,7 @@ void ProvinceMapUI::onSearchInputAcceptInputAction(const InputActionCallbackValu
 	}
 	else
 	{
-		uiManager.setContextEnabled(state.searchResultsPopUpContextInstID, true);
+		uiManager.setContextEnabled(state.searchResultsModalContextInstID, true);
 
 		GameState &gameState = game.gameState;
 		const ProvinceDefinitionID provinceDefID = state.provinceDefID;
@@ -810,7 +761,7 @@ void ProvinceMapUI::onSearchInputAcceptInputAction(const InputActionCallbackValu
 
 			UiListBoxItemCallback listBoxItemCallback = [locationIndex](MouseButtonType)
 			{
-				ProvinceMapUI::onSearchResultsListLocationSelected(locationIndex);
+				ProvinceMapSearchResultsModalUI::onListLocationSelected(locationIndex);
 			};
 
 			UiListBoxItem listBoxItem;
@@ -823,15 +774,15 @@ void ProvinceMapUI::onSearchInputAcceptInputAction(const InputActionCallbackValu
 	inputManager.setTextInputMode(false);
 }
 
-void ProvinceMapUI::onSearchInputBackInputAction(const InputActionCallbackValues &values)
+void ProvinceMapSearchInputModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ProvinceMapUI::onSearchInputBackButtonSelected(MouseButtonType::Left);
+		ProvinceMapSearchInputModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ProvinceMapUI::onSearchInputBackspaceInputAction(const InputActionCallbackValues &values)
+void ProvinceMapSearchInputModalUI::onBackspaceInputAction(const InputActionCallbackValues &values)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -850,7 +801,31 @@ void ProvinceMapUI::onSearchInputBackspaceInputAction(const InputActionCallbackV
 	}
 }
 
-void ProvinceMapUI::onSearchResultsListBoxUpButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapSearchInputModalUI::onTextInput(const std::string_view text)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID textEntryTextBoxElementInstID = uiManager.getElementByName(ElementName_SearchInputTextEntryTextBox);
+	std::string searchInputText = uiManager.getTextBoxText(textEntryTextBoxElementInstID);
+	const bool textChanged = TextEntry::append(searchInputText, text, ProvinceSearchUiModel::isCharAllowed, ProvinceSearchUiModel::MaxNameLength);
+
+	if (textChanged)
+	{
+		uiManager.setTextBoxText(textEntryTextBoxElementInstID, searchInputText.c_str());
+	}
+}
+
+void ProvinceMapSearchResultsModalUI::onListLocationSelected(int locationID)
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.setContextEnabled(state.searchResultsModalContextInstID, false);
+	ProvinceMapUI::trySelectLocation(locationID);
+}
+
+void ProvinceMapSearchResultsModalUI::onListBoxUpButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -859,7 +834,7 @@ void ProvinceMapUI::onSearchResultsListBoxUpButtonSelected(MouseButtonType mouse
 	uiManager.scrollListBoxUp(listBoxElementInstID);
 }
 
-void ProvinceMapUI::onSearchResultsListBoxDownButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapSearchResultsModalUI::onListBoxDownButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -868,7 +843,7 @@ void ProvinceMapUI::onSearchResultsListBoxDownButtonSelected(MouseButtonType mou
 	uiManager.scrollListBoxDown(listBoxElementInstID);
 }
 
-void ProvinceMapUI::onSearchResultsBackButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapSearchResultsModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -877,7 +852,7 @@ void ProvinceMapUI::onSearchResultsBackButtonSelected(MouseButtonType mouseButto
 	ProvinceMapUI::onPauseChanged(false);
 }
 
-void ProvinceMapUI::onSearchResultsMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
+void ProvinceMapSearchResultsModalUI::onMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
 {
 	UiManager &uiManager = game.uiManager;
 	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_SearchResultsListBox);
@@ -888,24 +863,44 @@ void ProvinceMapUI::onSearchResultsMouseScrollChanged(Game &game, MouseWheelScro
 	{
 		if (type == MouseWheelScrollType::Up)
 		{
-			ProvinceMapUI::onSearchResultsListBoxUpButtonSelected(MouseButtonType::Left);
+			ProvinceMapSearchResultsModalUI::onListBoxUpButtonSelected(MouseButtonType::Left);
 		}
 		else if (type == MouseWheelScrollType::Down)
 		{
-			ProvinceMapUI::onSearchResultsListBoxDownButtonSelected(MouseButtonType::Left);
+			ProvinceMapSearchResultsModalUI::onListBoxDownButtonSelected(MouseButtonType::Left);
 		}
 	}
 }
 
-void ProvinceMapUI::onSearchResultsBackInputAction(const InputActionCallbackValues &values)
+void ProvinceMapSearchResultsModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ProvinceMapUI::onSearchResultsBackButtonSelected(MouseButtonType::Left);
+		ProvinceMapSearchResultsModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ProvinceMapUI::onDiseaseWarningYesButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapDiseaseWarningModalUI::show()
+{
+	ProvinceMapUiState &state = ProvinceMapUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	std::string descriptionStr = String::replace(exeData.travel.diseaseRiskOfDeath, '\r', '\n');
+	descriptionStr.pop_back(); // Remove newline
+
+	const UiElementInstanceID descriptionTextBoxElementInstID = uiManager.getElementByName("ProvinceMapDiseaseWarningModalMessageBox");
+	uiManager.setMessageBoxTitleText(descriptionTextBoxElementInstID, descriptionStr.c_str());
+	uiManager.setMessageBoxButtonText(descriptionTextBoxElementInstID, 0, exeData.travel.diseaseRiskOfDeathYes.c_str());
+	uiManager.setMessageBoxButtonText(descriptionTextBoxElementInstID, 1, exeData.travel.diseaseRiskOfDeathNo.c_str());
+
+	uiManager.setContextEnabled(state.diseaseWarningModalContextInstID, true);
+
+	ProvinceMapUI::onPauseChanged(true);
+}
+
+void ProvinceMapDiseaseWarningModalUI::onYesButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -915,7 +910,7 @@ void ProvinceMapUI::onDiseaseWarningYesButtonSelected(MouseButtonType mouseButto
 	ProvinceMapUI::beginFastTravel();
 }
 
-void ProvinceMapUI::onDiseaseWarningNoButtonSelected(MouseButtonType mouseButtonType)
+void ProvinceMapDiseaseWarningModalUI::onNoButtonSelected(MouseButtonType mouseButtonType)
 {
 	ProvinceMapUiState &state = ProvinceMapUI::state;
 	Game &game = *state.game;
@@ -924,10 +919,10 @@ void ProvinceMapUI::onDiseaseWarningNoButtonSelected(MouseButtonType mouseButton
 	ProvinceMapUI::onPauseChanged(false);
 }
 
-void ProvinceMapUI::onDiseaseWarningBackInputAction(const InputActionCallbackValues &values)
+void ProvinceMapDiseaseWarningModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ProvinceMapUI::onDiseaseWarningNoButtonSelected(MouseButtonType::Left);
+		ProvinceMapDiseaseWarningModalUI::onNoButtonSelected(MouseButtonType::Left);
 	}
 }
