@@ -1,22 +1,22 @@
 [Context]
-ContextName=ChooseAttributes_InitialPopUp
+ContextName=ChooseAttributes_PortraitModal
 DrawOrder=1
 
 ##################################
 
-[ChooseAttributesInitialPopUpImage]
+[ChooseAttributesPortraitModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Dark
-ContentElementName=ChooseAttributesInitialPopUpTextBox
+ContentElementName=ChooseAttributesPortraitModalTextBox
 MinimumWidth=4
 MinimumHeight=4
 PaddingWidth=6
 PaddingHeight=6
 
-[ChooseAttributesInitialPopUpTextBox]
+[ChooseAttributesPortraitModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,15 +26,15 @@ TextColor=199,199,199,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[ChooseAttributesInitialPopUpButton]
+[ChooseAttributesPortraitModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=ChooseAttributesUI.onInitialPopUpBackButtonSelected
+Callback=ChooseAttributesPortraitModalUI.onBackButtonSelected
 
 ##################################
 
-[ChooseAttributesInitialPopUpBackInputAction]
+[ChooseAttributesPortraitModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=ChooseAttributesUI.onInitialPopUpBackInputAction
+Callback=ChooseAttributesPortraitModalUI.onBackInputAction
