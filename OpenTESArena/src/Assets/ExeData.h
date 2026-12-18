@@ -159,7 +159,7 @@ struct ExeDataDialogue
 
 	std::string directionIsCityOnly; // When a wilderness NPC says a building is only in the city.
 
-	// TEMPLATE.DAT entry letters for seasonal/weather-specific popups.
+	// TEMPLATE.DAT entry letters for seasonal/weather-specific modals.
 	char dayLetters[32];
 	char nightLetters[4];
 
@@ -676,7 +676,7 @@ struct ExeDataStatus
 	std::string disease; // With %s token.
 	std::string diseaseNames[17];
 	std::string effect; // With %s token.
-	std::string effectsList[23]; // Healthy, diseased, etc.. For status popup.
+	std::string effectsList[23]; // Healthy, diseased, etc.. For status modal.
 	std::string effectNames[8]; // For effect text box. Each is capitalized.
 
 	std::string keyNames[12];
@@ -751,7 +751,7 @@ struct ExeDataTravel
 	// Pop-up when no destination is selected.
 	std::string noDestination;
 
-	// Popup when trying to fast travel while diseased.
+	// Modal when trying to fast travel while diseased.
 	std::string diseaseRiskOfDeath;
 	std::string diseaseRiskOfDeathYes;
 	std::string diseaseRiskOfDeathNo;
@@ -771,7 +771,7 @@ struct ExeDataTravel
 	// Province indices into the staff dungeon splash filenames.
 	uint8_t staffDungeonSplashIndices[8];
 
-	// Popup warnings when opening world map.
+	// Modal warnings when opening world map.
 	std::string notAllowedToTravel;
 	std::string notAllowedToTravelInBoat;
 	std::string notSafeToTravel;

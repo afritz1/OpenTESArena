@@ -1197,7 +1197,7 @@ void GameWorldUiController::onModalSelected(Game &game)
 {
 	UiManager &uiManager = game.uiManager;
 	uiManager.disableTopMostContext();
-	GameWorldUI::onPauseChanged(false); // Assumes there are no other popups underneath.
+	GameWorldUI::onPauseChanged(false); // Assumes there are no other modals underneath.
 }
 
 void GameWorldUiController::onEnemyAliveInspected(Game &game, EntityInstanceID entityInstID, const EntityDefinition &entityDef)

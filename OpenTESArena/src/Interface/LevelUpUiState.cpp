@@ -173,7 +173,7 @@ void LevelUpUI::create(Game &game)
 
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(LevelUpUI::ContextName, state.contextInstID, game);
 
-	// Remaining points popup.
+	// Remaining points modal.
 	const UiContextDefinition &remainingPointsContextDef = uiLibrary.getDefinition(LevelUpRemainingPointsModalUI::ContextName);
 	state.remainingPointsModalContextInstID = uiManager.createContext(remainingPointsContextDef, inputManager, textureManager, renderer);
 	const UiElementInstanceID remainingPointsModalTextBoxElementInstID = uiManager.getElementByName("LevelUpRemainingPointsModalTextBox");

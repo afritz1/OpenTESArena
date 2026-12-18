@@ -199,7 +199,7 @@ WorldDouble2 DialogueManager::getEntityPosition() const
 {
 	if (this->entityInstID < 0)
 	{
-		// For building entrance popups.
+		// For building entrance modals.
 		return this->game->player.getFeetPosition().getXZ();
 	}
 
