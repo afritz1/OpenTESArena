@@ -16,7 +16,7 @@ struct LoadSaveUiState
 {
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID popUpContextInstID;
+	UiContextInstanceID modalContextInstID;
 
 	LoadSaveType type;
 
@@ -41,5 +41,25 @@ namespace LoadSaveUI
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
 		DECLARE_UI_FUNC(LoadSaveUI, onBackInputAction)
+	};
+}
+
+
+namespace LoadSaveModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(LoadSave, Modal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(LoadSaveModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(LoadSaveModalUI, onBackInputAction)
 	};
 }

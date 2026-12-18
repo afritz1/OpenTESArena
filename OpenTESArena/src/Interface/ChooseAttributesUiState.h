@@ -17,10 +17,10 @@ struct ChooseAttributesUiState
 {
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID initialPopUpContextInstID;
-	UiContextInstanceID saveRerollContextInstID;
-	UiContextInstanceID remainingPointsPopUpContextInstID;
-	UiContextInstanceID portraitPopUpContextInstID;
+	UiContextInstanceID initialModalContextInstID;
+	UiContextInstanceID saveRerollModalContextInstID;
+	UiContextInstanceID remainingPointsModalContextInstID;
+	UiContextInstanceID portraitModalContextInstID;
 
 	Buffer<UiTextureID> headTextureIDs; // Owned by UI manager.
 	
@@ -71,21 +71,6 @@ namespace ChooseAttributesUI
 
 	void onBackInputAction(const InputActionCallbackValues &values);
 
-	void onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onInitialPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onSaveRerollPopUpSaveButtonSelected(MouseButtonType mouseButtonType);
-	void onSaveRerollPopUpSaveInputAction(const InputActionCallbackValues &values);
-	void onSaveRerollPopUpRerollButtonSelected(MouseButtonType mouseButtonType);
-	void onSaveRerollPopUpRerollInputAction(const InputActionCallbackValues &values);
-	void onSaveRerollPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onRemainingPointsPopUpBackInputAction(const InputActionCallbackValues &values);
-	
-	void onPortraitPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onPortraitPopUpBackInputAction(const InputActionCallbackValues &values);
-
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
 		DECLARE_UI_FUNC(ChooseAttributesUI, onStrengthButtonSelected),
@@ -113,30 +98,93 @@ namespace ChooseAttributesUI
 		DECLARE_UI_FUNC(ChooseAttributesUI, onLuckUpButtonSelected),
 		DECLARE_UI_FUNC(ChooseAttributesUI, onLuckDownButtonSelected),
 		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitButtonSelected),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onDoneButtonSelected),
-		
-		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackButtonSelected),
-
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpSaveButtonSelected),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpRerollButtonSelected),
-
-		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackButtonSelected),
-
-		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitPopUpBackButtonSelected)
+		DECLARE_UI_FUNC(ChooseAttributesUI, onDoneButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ChooseAttributesUI, onBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseAttributesUI, onInitialPopUpBackInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesUI, onBackInputAction)
+	};
+}
 
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpSaveInputAction),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpRerollInputAction),
-		DECLARE_UI_FUNC(ChooseAttributesUI, onSaveRerollPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseAttributesUI, onRemainingPointsPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(ChooseAttributesUI, onPortraitPopUpBackInputAction)
+namespace ChooseAttributesInitialModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseAttributes, InitialModal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesInitialModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesInitialModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseAttributesSaveRerollModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseAttributes, SaveRerollModal);
+
+	void onSaveButtonSelected(MouseButtonType mouseButtonType);
+	void onRerollButtonSelected(MouseButtonType mouseButtonType);
+
+	void onSaveInputAction(const InputActionCallbackValues &values);
+	void onRerollInputAction(const InputActionCallbackValues &values);
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesSaveRerollModalUI, onSaveButtonSelected),
+		DECLARE_UI_FUNC(ChooseAttributesSaveRerollModalUI, onRerollButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesSaveRerollModalUI, onSaveInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesSaveRerollModalUI, onRerollInputAction),
+		DECLARE_UI_FUNC(ChooseAttributesSaveRerollModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseAttributesRemainingPointsModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseAttributes, RemainingPointsModal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesRemainingPointsModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesRemainingPointsModalUI, onBackInputAction)
+	};
+}
+
+namespace ChooseAttributesPortraitModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ChooseAttributes, PortraitModal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesPortraitModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ChooseAttributesPortraitModalUI, onBackInputAction)
 	};
 }

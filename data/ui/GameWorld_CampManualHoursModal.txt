@@ -1,5 +1,5 @@
 [Context]
-ContextName=GameWorld_CampManualHoursModalPopUp
+ContextName=GameWorld_CampManualHoursModal
 DrawOrder=1
 
 ##################################
@@ -35,21 +35,21 @@ HasCursor=true
 Type=Button
 Size=320,200
 MouseButtons=Right
-Callback=GameWorldUI.onCampManualHoursModalBackButtonSelected
+Callback=GameWorldCampManualHoursModalUI.onBackButtonSelected
 
 ##################################
 
 [GameWorldCampManualHoursModalAcceptInputAction]
 Type=InputListener
 InputActionName=Accept
-Callback=GameWorldUI.onCampManualHoursModalAcceptInputAction
+Callback=GameWorldCampManualHoursModalUI.onAcceptInputAction
 
 [GameWorldCampManualHoursModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=GameWorldUI.onCampManualHoursModalBackInputAction
+Callback=GameWorldCampManualHoursModalUI.onBackInputAction
 
 [GameWorldCampManualHoursModalBackspaceInputAction]
 Type=InputListener
 InputActionName=Backspace
-Callback=GameWorldUI.onCampManualHoursModalBackspaceInputAction
+Callback=GameWorldCampManualHoursModalUI.onBackspaceInputAction

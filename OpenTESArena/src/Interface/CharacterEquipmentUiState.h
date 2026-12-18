@@ -33,9 +33,6 @@ namespace CharacterEquipmentUI
 
 	void updateArmorRatingTextBoxes();
 
-	void showItemDetail(const char *text, Color textColor);
-	void showDropItemMessageBox(const char *titleText, const std::function<void()> &confirmCallback);
-
 	void onMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
 
 	void onInventoryListBoxUpButtonSelected(MouseButtonType mouseButtonType);
@@ -45,13 +42,6 @@ namespace CharacterEquipmentUI
 	void onDropButtonSelected(MouseButtonType mouseButtonType);
 
 	void onBackInputAction(const InputActionCallbackValues &values);
-	
-	void onItemDetailBackButtonSelected(MouseButtonType mouseButtonType);
-	void onItemDetailBackInputAction(const InputActionCallbackValues &values);
-
-	void onDropItemModalYesButtonSelected(MouseButtonType mouseButtonType);
-	void onDropItemModalNoButtonSelected(MouseButtonType mouseButtonType);
-	void onDropItemModalBackInputAction(const InputActionCallbackValues &values);
 
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
@@ -59,20 +49,55 @@ namespace CharacterEquipmentUI
 		DECLARE_UI_FUNC(CharacterEquipmentUI, onInventoryListBoxDownButtonSelected),
 		DECLARE_UI_FUNC(CharacterEquipmentUI, onExitButtonSelected),
 		DECLARE_UI_FUNC(CharacterEquipmentUI, onSpellbookButtonSelected),
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onDropButtonSelected),
-
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onItemDetailBackButtonSelected),
-		
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onDropItemModalYesButtonSelected),
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onDropItemModalNoButtonSelected)
+		DECLARE_UI_FUNC(CharacterEquipmentUI, onDropButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onBackInputAction),
-		
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onItemDetailBackInputAction),
+		DECLARE_UI_FUNC(CharacterEquipmentUI, onBackInputAction)
+	};
+}
 
-		DECLARE_UI_FUNC(CharacterEquipmentUI, onDropItemModalBackInputAction)
+namespace CharacterEquipmentItemDetailModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(CharacterEquipment, ItemDetailModal);
+
+	void show(const char *text, Color textColor);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(CharacterEquipmentItemDetailModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(CharacterEquipmentItemDetailModalUI, onBackInputAction)
+	};
+}
+
+namespace CharacterEquipmentDropItemModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(CharacterEquipment, DropItemModal);
+
+	void show(const char *titleText, const std::function<void()> &confirmCallback);
+
+	void onYesButtonSelected(MouseButtonType mouseButtonType);
+	void onNoButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(CharacterEquipmentDropItemModalUI, onYesButtonSelected),
+		DECLARE_UI_FUNC(CharacterEquipmentDropItemModalUI, onNoButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(CharacterEquipmentDropItemModalUI, onBackInputAction)
 	};
 }

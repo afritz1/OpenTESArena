@@ -1,40 +1,40 @@
 [Context]
-ContextName=GameWorld_TextPopUp
+ContextName=ChooseAttributes_InitialModal
 DrawOrder=1
 
 ##################################
 
-[GameWorldTextPopUpImage]
+[ChooseAttributesInitialModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Dark
-ContentElementName=GameWorldTextPopUpTextBox
+ContentElementName=ChooseAttributesInitialModalTextBox
 MinimumWidth=4
 MinimumHeight=4
 PaddingWidth=6
 PaddingHeight=6
 
-[GameWorldTextPopUpTextBox]
+[ChooseAttributesInitialModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
 DrawOrder=1
 FontName=ARENAFNT.DAT
-TextColor=251,239,77,255
+TextColor=199,199,199,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[GameWorldTextPopUpButton]
+[ChooseAttributesInitialModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=GameWorldUI.onTextPopUpBackButtonSelected
+Callback=ChooseAttributesInitialModalUI.onBackButtonSelected
 
 ##################################
 
-[GameWorldTextPopUpBackInputAction]
+[ChooseAttributesInitialModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=GameWorldUI.onTextPopUpBackInputAction
+Callback=ChooseAttributesInitialModalUI.onBackInputAction

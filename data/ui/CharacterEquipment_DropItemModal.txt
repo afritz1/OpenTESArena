@@ -1,5 +1,5 @@
 [Context]
-ContextName=CharacterEquipment_DropItemModalPopUp
+ContextName=CharacterEquipment_DropItemModal
 DrawOrder=2
 
 ##################################
@@ -14,8 +14,8 @@ TitleTextColor=199,199,199,255
 TitleMinWidth=4
 TitleMinHeight=30
 TitleLineSpacing=1
-ButtonCallback_0=CharacterEquipmentUI.onDropItemModalYesButtonSelected
-ButtonCallback_1=CharacterEquipmentUI.onDropItemModalNoButtonSelected
+ButtonCallback_0=CharacterEquipmentDropItemModalUI.onYesButtonSelected
+ButtonCallback_1=CharacterEquipmentDropItemModalUI.onNoButtonSelected
 ButtonFontName=ARENAFNT.DAT
 ButtonTextColor=199,199,199,255
 ButtonMinHeight=30
@@ -27,11 +27,11 @@ PaddingHeight=0
 Type=Button
 Size=320,200
 MouseButtons=Right
-Callback=CharacterEquipmentUI.onDropItemModalNoButtonSelected
+Callback=CharacterEquipmentDropItemModalUI.onNoButtonSelected
 
 ##################################
 
-[CharacterEquipmentDropItemBackInputListener]
+[CharacterEquipmentDropItemModalBackInputListener]
 Type=InputListener
 InputActionName=Back
-Callback=CharacterEquipmentUI.onDropItemModalBackInputAction
+Callback=CharacterEquipmentDropItemModalUI.onBackInputAction

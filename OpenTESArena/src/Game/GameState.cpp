@@ -1358,7 +1358,7 @@ void GameState::tickGameClock(double dt, Game &game)
 
 				if (this->campingState.manualHoursRemaining == 0)
 				{
-					GameWorldUI::showTextPopUp(exeData.camping.doneRestingWakeUp.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
+					GameWorldTextModalUI::show(exeData.camping.doneRestingWakeUp.c_str(), ArenaFontName::A, GameWorldUiView::StatusModalTextAlignment);
 					this->campingState.clear();
 				}
 			}
@@ -1397,7 +1397,7 @@ void GameState::tickGameClock(double dt, Game &game)
 
 			if (this->isCamping() && entityChunkManager.anyEnemiesNearby(playerPosition))
 			{
-				GameWorldUI::showTextPopUp(exeData.camping.enemiesNearbyAfterResting.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
+				GameWorldTextModalUI::show(exeData.camping.enemiesNearbyAfterResting.c_str(), ArenaFontName::A, GameWorldUiView::StatusModalTextAlignment);
 				this->campingState.clear();
 			}
 		}
@@ -1659,7 +1659,7 @@ void GameState::tickPlayerEffects(double dt, Game &game)
 		{
 			if (!player.canRestUntilHealed())
 			{
-				GameWorldUI::showTextPopUp(exeData.camping.doneRestingHealed.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
+				GameWorldTextModalUI::show(exeData.camping.doneRestingHealed.c_str(), ArenaFontName::A, GameWorldUiView::StatusModalTextAlignment);
 				this->campingState.clear();
 			}
 		}
@@ -1794,7 +1794,7 @@ void GameState::tickPlayerLevel(Game &game)
 
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	const std::string &readyToLevelUpStr = exeData.status.readyToLevelUp;
-	GameWorldUI::showTextPopUp(readyToLevelUpStr.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::MiddleCenter,
+	GameWorldTextModalUI::show(readyToLevelUpStr.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::MiddleCenter,
 		[&game, bonusPoints, maxHealthIncrease]()
 	{
 		Player &player = game.player;

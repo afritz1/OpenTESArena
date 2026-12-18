@@ -93,13 +93,13 @@ std::string ChooseClassCreationUiModel::getSelectButtonText(Game &game)
 	return exeData.charCreation.chooseClassCreationSelect;
 }
 
-std::string ChooseClassQuestionsUiModel::getInitialPopUpText(Game &game)
+std::string ChooseClassQuestionsUiModel::getInitialModalText(Game &game)
 {
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	return String::replace(exeData.charCreation.classQuestionsIntro, '\r', '\n');
 }
 
-std::string ChooseClassQuestionsUiModel::getSuggestedClassPopUpText(const CharacterClassDefinition &charClassDef)
+std::string ChooseClassQuestionsUiModel::getSuggestedClassModalText(const CharacterClassDefinition &charClassDef)
 {
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	const std::string suggestedClassStr = String::format(exeData.charCreation.suggestedClass.c_str(), charClassDef.name);

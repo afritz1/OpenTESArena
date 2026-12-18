@@ -21,7 +21,7 @@ namespace CommonUiView
 
 	UiTextureID allocDefaultCursorTexture(TextureManager &textureManager, Renderer &renderer);
 
-	constexpr MouseButtonTypeFlags PopUpMouseButtonTypeFlags = MouseButtonType::Left | MouseButtonType::Right;
+	constexpr MouseButtonTypeFlags ModalMouseButtonTypeFlags = MouseButtonType::Left | MouseButtonType::Right;
 
 	const std::string DebugInfoFontName = ArenaFontName::Arena;
 	Color getDebugInfoTextBoxColor();

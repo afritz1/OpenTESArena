@@ -17,9 +17,6 @@
 
 namespace
 {
-	constexpr char ContextName_ItemDetailPopUp[] = "CharacterEquipment_ItemDetailPopUp";
-	constexpr char ContextName_DropItemModalPopUp[] = "CharacterEquipment_DropItemModalPopUp";
-
 	constexpr char ElementName_InventoryListBox[] = "CharacterEquipmentInventoryListBox";
 	constexpr char ElementName_InventoryListBoxHighlight[] = "CharacterEquipmentInventoryListBoxHighlight";
 
@@ -72,7 +69,7 @@ namespace
 				{
 					std::string unequippableItemStr = exeData.equipment.unequippableItem;
 					unequippableItemStr.pop_back(); // Clean up newline
-					CharacterEquipmentUI::showItemDetail(unequippableItemStr.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
+					CharacterEquipmentItemDetailModalUI::show(unequippableItemStr.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
 					return;
 				}
 
@@ -81,7 +78,7 @@ namespace
 				{
 					std::string forbiddenByClassStr = String::replace(exeData.equipment.classForbiddenItem, "%s", charClassDef.name);
 					forbiddenByClassStr.pop_back(); // Clean up newline
-					CharacterEquipmentUI::showItemDetail(forbiddenByClassStr.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
+					CharacterEquipmentItemDetailModalUI::show(forbiddenByClassStr.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
 					return;
 				}
 
@@ -133,7 +130,7 @@ namespace
 				{
 					std::string alreadyEquippedStr = String::replace(exeData.equipment.alreadyEquippedItem, "%s", similarItemBaseName.c_str());
 					alreadyEquippedStr.pop_back(); // Clean up newline
-					CharacterEquipmentUI::showItemDetail(alreadyEquippedStr.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
+					CharacterEquipmentItemDetailModalUI::show(alreadyEquippedStr.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
 					return;
 				}
 
@@ -320,7 +317,7 @@ namespace
 					break;
 				}
 
-				CharacterEquipmentUI::showItemDetail(itemDetailText.c_str(), CharacterEquipmentUiView::ItemDetailDefaultTextColor);
+				CharacterEquipmentItemDetailModalUI::show(itemDetailText.c_str(), CharacterEquipmentUiView::ItemDetailDefaultTextColor);
 			}
 		};
 	}
@@ -354,11 +351,11 @@ void CharacterEquipmentUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(CharacterEquipmentUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	const UiContextDefinition &itemDetailContextDef = uiLibrary.getDefinition(ContextName_ItemDetailPopUp);
+	const UiContextDefinition &itemDetailContextDef = uiLibrary.getDefinition(CharacterEquipmentItemDetailModalUI::ContextName);
 	state.itemDetailContextInstID = uiManager.createContext(itemDetailContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.itemDetailContextInstID, false);
 
-	const UiContextDefinition &dropItemModalContextDef = uiLibrary.getDefinition(ContextName_DropItemModalPopUp);
+	const UiContextDefinition &dropItemModalContextDef = uiLibrary.getDefinition(CharacterEquipmentDropItemModalUI::ContextName);
 	state.dropItemModalContextInstID = uiManager.createContext(dropItemModalContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, false);
 
@@ -561,43 +558,6 @@ void CharacterEquipmentUI::updateArmorRatingTextBoxes()
 	}
 }
 
-void CharacterEquipmentUI::showItemDetail(const char *text, Color textColor)
-{
-	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("CharacterEquipmentItemDetailTextBox");
-	uiManager.setTextBoxText(textBoxElementInstID, text);
-	uiManager.setTextBoxColor(textBoxElementInstID, textColor);
-	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
-
-	uiManager.setContextEnabled(state.itemDetailContextInstID, true);
-}
-
-void CharacterEquipmentUI::showDropItemMessageBox(const char *titleText, const std::function<void()> &confirmCallback)
-{
-	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const char *messageBoxButtonTexts[] =
-	{
-		exeData.travel.diseaseRiskOfDeathYes.c_str(),
-		exeData.travel.diseaseRiskOfDeathNo.c_str()
-	};
-
-	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("CharacterEquipmentDropItemModalMessageBox");
-	uiManager.setMessageBoxTitleText(messageBoxElementInstID, titleText);
-	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 0, messageBoxButtonTexts[0]);
-	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 1, messageBoxButtonTexts[1]);
-
-	state.dropItemCallback = confirmCallback;
-
-	uiManager.setContextEnabled(state.dropItemModalContextInstID, true);
-}
-
 void CharacterEquipmentUI::onMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
 {
 	if (type == MouseWheelScrollType::Down)
@@ -687,7 +647,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 	const bool canItemTypeBeDropped = highlightedItemType != ItemType::Misc;
 	if (!canItemTypeBeDropped)
 	{
-		CharacterEquipmentUI::showItemDetail(exeData.equipment.dropItemNotDroppable.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
+		CharacterEquipmentItemDetailModalUI::show(exeData.equipment.dropItemNotDroppable.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
 		return;
 	}
 
@@ -724,7 +684,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 	{
 		std::string text = String::replace(exeData.equipment.dropItemPermanent, '\r', '\n');
 		text.pop_back(); // Clean up newline
-		CharacterEquipmentUI::showDropItemMessageBox(text.c_str(), removeItemFromInventoryCallback);
+		CharacterEquipmentDropItemModalUI::show(text.c_str(), removeItemFromInventoryCallback);
 		return;
 	}
 
@@ -750,7 +710,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 
 	if (!isVoxelTypeValidForItemDrop)
 	{
-		CharacterEquipmentUI::showItemDetail(exeData.equipment.dropItemNoRoom.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
+		CharacterEquipmentItemDetailModalUI::show(exeData.equipment.dropItemNoRoom.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
 		return;
 	}
 
@@ -775,7 +735,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 
 	if (occupyingEntityInstID >= 0 && !isOccupyingEntityValidContainer)
 	{
-		CharacterEquipmentUI::showItemDetail(exeData.equipment.dropItemNoRoom.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
+		CharacterEquipmentItemDetailModalUI::show(exeData.equipment.dropItemNoRoom.c_str(), CharacterEquipmentUiView::ItemDetailErrorTextColor);
 		return;
 	}
 
@@ -825,7 +785,7 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 	std::string text = String::replace(exeData.equipment.dropItem, "%s", highlightedItemDisplayName.c_str());
 	text = String::replace(text, '\r', '\n');
 	text.pop_back(); // Clean up newline
-	CharacterEquipmentUI::showDropItemMessageBox(text.c_str(), dropItemIntoContainerCallback);
+	CharacterEquipmentDropItemModalUI::show(text.c_str(), dropItemIntoContainerCallback);
 }
 
 void CharacterEquipmentUI::onBackInputAction(const InputActionCallbackValues &values)
@@ -836,7 +796,21 @@ void CharacterEquipmentUI::onBackInputAction(const InputActionCallbackValues &va
 	}
 }
 
-void CharacterEquipmentUI::onItemDetailBackButtonSelected(MouseButtonType mouseButtonType)
+void CharacterEquipmentItemDetailModalUI::show(const char *text, Color textColor)
+{
+	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("CharacterEquipmentItemDetailModalTextBox");
+	uiManager.setTextBoxText(textBoxElementInstID, text);
+	uiManager.setTextBoxColor(textBoxElementInstID, textColor);
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
+
+	uiManager.setContextEnabled(state.itemDetailContextInstID, true);
+}
+
+void CharacterEquipmentItemDetailModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
 	Game &game = *state.game;
@@ -844,15 +818,38 @@ void CharacterEquipmentUI::onItemDetailBackButtonSelected(MouseButtonType mouseB
 	uiManager.disableTopMostContext();
 }
 
-void CharacterEquipmentUI::onItemDetailBackInputAction(const InputActionCallbackValues &values)
+void CharacterEquipmentItemDetailModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		CharacterEquipmentUI::onItemDetailBackButtonSelected(MouseButtonType::Left);
+		CharacterEquipmentItemDetailModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void CharacterEquipmentUI::onDropItemModalYesButtonSelected(MouseButtonType mouseButtonType)
+void CharacterEquipmentDropItemModalUI::show(const char *titleText, const std::function<void()> &confirmCallback)
+{
+	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const char *messageBoxButtonTexts[] =
+	{
+		exeData.travel.diseaseRiskOfDeathYes.c_str(),
+		exeData.travel.diseaseRiskOfDeathNo.c_str()
+	};
+
+	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("CharacterEquipmentDropItemModalMessageBox");
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, titleText);
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 0, messageBoxButtonTexts[0]);
+	uiManager.setMessageBoxButtonText(messageBoxElementInstID, 1, messageBoxButtonTexts[1]);
+
+	state.dropItemCallback = confirmCallback;
+
+	uiManager.setContextEnabled(state.dropItemModalContextInstID, true);
+}
+
+void CharacterEquipmentDropItemModalUI::onYesButtonSelected(MouseButtonType mouseButtonType)
 {
 	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
 	Game &game = *state.game;
@@ -863,7 +860,7 @@ void CharacterEquipmentUI::onDropItemModalYesButtonSelected(MouseButtonType mous
 	state.dropItemCallback = std::function<void()>();
 }
 
-void CharacterEquipmentUI::onDropItemModalNoButtonSelected(MouseButtonType mouseButtonType)
+void CharacterEquipmentDropItemModalUI::onNoButtonSelected(MouseButtonType mouseButtonType)
 {
 	CharacterEquipmentUiState &state = CharacterEquipmentUI::state;
 	Game &game = *state.game;
@@ -871,10 +868,10 @@ void CharacterEquipmentUI::onDropItemModalNoButtonSelected(MouseButtonType mouse
 	uiManager.disableTopMostContext();
 }
 
-void CharacterEquipmentUI::onDropItemModalBackInputAction(const InputActionCallbackValues &values)
+void CharacterEquipmentDropItemModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		CharacterEquipmentUI::onDropItemModalNoButtonSelected(MouseButtonType::Left);
+		CharacterEquipmentDropItemModalUI::onNoButtonSelected(MouseButtonType::Left);
 	}
 }

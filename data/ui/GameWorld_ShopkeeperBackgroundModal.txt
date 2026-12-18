@@ -1,5 +1,5 @@
 [Context]
-ContextName=GameWorld_ShopkeeperBackgroundPopUp
+ContextName=GameWorld_ShopkeeperBackgroundModal
 DrawOrder=1
 
 ##################################

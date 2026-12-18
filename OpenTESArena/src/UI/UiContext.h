@@ -17,6 +17,10 @@ void create(Game &game); \
 void destroy(); \
 void update(double dt)
 
+#define DECLARE_UI_CONTEXT_MODAL(parentName, modalName) \
+static constexpr const char ContextName[] = #parentName "_" #modalName; \
+static constexpr const char NamespaceString[] = #parentName #modalName "UI"
+
 // For buttons and input actions.
 #define DECLARE_UI_FUNC(contextName, functionName) { #functionName, contextName::functionName }
 

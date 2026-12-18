@@ -21,11 +21,6 @@
 
 namespace
 {
-	constexpr char ContextName_InitialPopUp[] = "ChooseAttributes_InitialPopUp";
-	constexpr char ContextName_SaveRerollPopUp[] = "ChooseAttributes_SaveRerollPopUp";
-	constexpr char ContextName_RemainingPointsPopUp[] = "ChooseAttributes_RemainingPointsPopUp";
-	constexpr char ContextName_PortraitPopUp[] = "ChooseAttributes_PortraitPopUp";
-
 	constexpr char ElementName_PlayerHeadImage[] = "ChooseAttributesPlayerHeadImage";
 	constexpr char ElementName_PlayerHealthTextBox[] = "ChooseAttributesHealthTextBox";
 	constexpr char ElementName_PlayerStaminaTextBox[] = "ChooseAttributesStaminaTextBox";
@@ -146,10 +141,10 @@ ChooseAttributesUiState::ChooseAttributesUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->initialPopUpContextInstID = -1;
-	this->saveRerollContextInstID = -1;
-	this->remainingPointsPopUpContextInstID = -1;
-	this->portraitPopUpContextInstID = -1;
+	this->initialModalContextInstID = -1;
+	this->saveRerollModalContextInstID = -1;
+	this->remainingPointsModalContextInstID = -1;
+	this->portraitModalContextInstID = -1;
 	this->selectedAttributeIndex = -1;
 	this->attributesAreSaved = false;
 }
@@ -235,43 +230,43 @@ void ChooseAttributesUI::create(Game &game)
 	ChooseAttributesUI::updateGold();
 	ChooseAttributesUI::updateBonusPoints();
 	
-	// Initial popup.
-	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopUp);
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
+	// Initial modal.
+	const UiContextDefinition &initialModalContextDef = uiLibrary.getDefinition(ChooseAttributesInitialModalUI::ContextName);
+	state.initialModalContextInstID = uiManager.createContext(initialModalContextDef, inputManager, textureManager, renderer);
 	
-	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesInitialPopUpTextBox");
-	uiManager.setTextBoxText(initialPopUpTextBoxElementInstID, ChooseAttributesUiModel::getInitialText(game).c_str());
-	uiManager.shrinkTextBoxToFit(initialPopUpTextBoxElementInstID, renderer);
+	const UiElementInstanceID initialModalTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesInitialModalTextBox");
+	uiManager.setTextBoxText(initialModalTextBoxElementInstID, ChooseAttributesUiModel::getInitialText(game).c_str());
+	uiManager.shrinkTextBoxToFit(initialModalTextBoxElementInstID, renderer);
 
-	// Save/Reroll popup.
-	const UiContextDefinition &saveRerollPopUpContextDef = uiLibrary.getDefinition(ContextName_SaveRerollPopUp);
-	state.saveRerollContextInstID = uiManager.createContext(saveRerollPopUpContextDef, inputManager, textureManager, renderer);
+	// Save/Reroll modal.
+	const UiContextDefinition &saveRerollModalContextDef = uiLibrary.getDefinition(ChooseAttributesSaveRerollModalUI::ContextName);
+	state.saveRerollModalContextInstID = uiManager.createContext(saveRerollModalContextDef, inputManager, textureManager, renderer);
 
-	const UiElementInstanceID saveRerollMessageBoxElementInstID = uiManager.getElementByName("ChooseAttributesSaveRerollPopUpMessageBox");
+	const UiElementInstanceID saveRerollMessageBoxElementInstID = uiManager.getElementByName("ChooseAttributesSaveRerollModalMessageBox");
 	uiManager.setMessageBoxTitleText(saveRerollMessageBoxElementInstID, ChooseAttributesUiModel::getMessageBoxTitleText(game).c_str());
 	uiManager.setMessageBoxButtonText(saveRerollMessageBoxElementInstID, 0, ChooseAttributesUiModel::getMessageBoxSaveText(game).c_str());
 	uiManager.setMessageBoxButtonText(saveRerollMessageBoxElementInstID, 1, ChooseAttributesUiModel::getMessageBoxRerollText(game).c_str());
 
-	// Remaining points popup.
-	const UiContextDefinition &remainingPointsPopUpContextDef = uiLibrary.getDefinition(ContextName_RemainingPointsPopUp);
-	state.remainingPointsPopUpContextInstID = uiManager.createContext(remainingPointsPopUpContextDef, inputManager, textureManager, renderer);
+	// Remaining points modal.
+	const UiContextDefinition &remainingPointsModalContextDef = uiLibrary.getDefinition(ChooseAttributesRemainingPointsModalUI::ContextName);
+	state.remainingPointsModalContextInstID = uiManager.createContext(remainingPointsModalContextDef, inputManager, textureManager, renderer);
 
-	const UiElementInstanceID remainingPointsTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesRemainingPointsPopUpTextBox");
+	const UiElementInstanceID remainingPointsTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesRemainingPointsModalTextBox");
 	uiManager.setTextBoxText(remainingPointsTextBoxElementInstID, ChooseAttributesUiModel::getBonusPointsRemainingText(game).c_str());
 	uiManager.shrinkTextBoxToFit(remainingPointsTextBoxElementInstID, renderer);
 
-	// Attributes saved popup.
-	const UiContextDefinition &portraitPopUpContextDef = uiLibrary.getDefinition(ContextName_PortraitPopUp);
-	state.portraitPopUpContextInstID = uiManager.createContext(portraitPopUpContextDef, inputManager, textureManager, renderer);
+	// Attributes saved modal.
+	const UiContextDefinition &portraitModalContextDef = uiLibrary.getDefinition(ChooseAttributesPortraitModalUI::ContextName);
+	state.portraitModalContextInstID = uiManager.createContext(portraitModalContextDef, inputManager, textureManager, renderer);
 
-	const UiElementInstanceID portraitTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesPortraitPopUpTextBox");
+	const UiElementInstanceID portraitTextBoxElementInstID = uiManager.getElementByName("ChooseAttributesPortraitModalTextBox");
 	uiManager.setTextBoxText(portraitTextBoxElementInstID, ChooseAttributesUiModel::getAppearanceText(game).c_str());
 	uiManager.shrinkTextBoxToFit(portraitTextBoxElementInstID, renderer);
 
-	// Only enable initial popup at start.
-	uiManager.setContextEnabled(state.saveRerollContextInstID, false);
-	uiManager.setContextEnabled(state.remainingPointsPopUpContextInstID, false);
-	uiManager.setContextEnabled(state.portraitPopUpContextInstID, false);
+	// Only enable initial modal at start.
+	uiManager.setContextEnabled(state.saveRerollModalContextInstID, false);
+	uiManager.setContextEnabled(state.remainingPointsModalContextInstID, false);
+	uiManager.setContextEnabled(state.portraitModalContextInstID, false);
 
 	// Default to first attribute.
 	OnPrimaryAttributeButtonSelected(0);
@@ -289,28 +284,28 @@ void ChooseAttributesUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.initialPopUpContextInstID >= 0)
+	if (state.initialModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.initialPopUpContextInstID, game.inputManager, game.renderer);
-		state.initialPopUpContextInstID = -1;
+		uiManager.freeContext(state.initialModalContextInstID, game.inputManager, game.renderer);
+		state.initialModalContextInstID = -1;
 	}
 
-	if (state.saveRerollContextInstID >= 0)
+	if (state.saveRerollModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.saveRerollContextInstID, game.inputManager, game.renderer);
-		state.saveRerollContextInstID = -1;
+		uiManager.freeContext(state.saveRerollModalContextInstID, game.inputManager, game.renderer);
+		state.saveRerollModalContextInstID = -1;
 	}
 
-	if (state.remainingPointsPopUpContextInstID >= 0)
+	if (state.remainingPointsModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.remainingPointsPopUpContextInstID, game.inputManager, game.renderer);
-		state.remainingPointsPopUpContextInstID = -1;
+		uiManager.freeContext(state.remainingPointsModalContextInstID, game.inputManager, game.renderer);
+		state.remainingPointsModalContextInstID = -1;
 	}
 
-	if (state.portraitPopUpContextInstID >= 0)
+	if (state.portraitModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.portraitPopUpContextInstID, game.inputManager, game.renderer);
-		state.portraitPopUpContextInstID = -1;
+		uiManager.freeContext(state.portraitModalContextInstID, game.inputManager, game.renderer);
+		state.portraitModalContextInstID = -1;
 	}
 
 	state.attributesAreSaved = false;
@@ -721,7 +716,7 @@ void ChooseAttributesUI::onDoneButtonSelected(MouseButtonType mouseButtonType)
 	{
 		// Show save/reroll message box.
 		UiManager &uiManager = game.uiManager;
-		uiManager.setContextEnabled(state.saveRerollContextInstID, true);
+		uiManager.setContextEnabled(state.saveRerollModalContextInstID, true);
 
 		InputManager &inputManager = game.inputManager;
 		inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, true);
@@ -737,7 +732,7 @@ void ChooseAttributesUI::onBackInputAction(const InputActionCallbackValues &valu
 	}
 }
 
-void ChooseAttributesUI::onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesInitialModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -745,15 +740,15 @@ void ChooseAttributesUI::onInitialPopUpBackButtonSelected(MouseButtonType mouseB
 	uiManager.disableTopMostContext();
 }
 
-void ChooseAttributesUI::onInitialPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesInitialModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onInitialPopUpBackButtonSelected(MouseButtonType::Left);
+		ChooseAttributesInitialModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesSaveRerollModalUI::onSaveButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -767,27 +762,27 @@ void ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType mou
 		state.attributesAreSaved = true;
 
 		// Show portrait selection pop-up.
-		uiManager.setContextEnabled(state.portraitPopUpContextInstID, true);
+		uiManager.setContextEnabled(state.portraitModalContextInstID, true);
 	}
 	else
 	{
 		// Tell the player to spend remaining points.
-		uiManager.setContextEnabled(state.remainingPointsPopUpContextInstID, true);
+		uiManager.setContextEnabled(state.remainingPointsModalContextInstID, true);
 	}
 
 	InputManager &inputManager = game.inputManager;
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, false);
 }
 
-void ChooseAttributesUI::onSaveRerollPopUpSaveInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesSaveRerollModalUI::onSaveInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollPopUpSaveButtonSelected(MouseButtonType::Left);
+		ChooseAttributesSaveRerollModalUI::onSaveButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesSaveRerollModalUI::onRerollButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -800,21 +795,21 @@ void ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType m
 	ChooseAttributesUI::updateDerivedAttributes();
 	ChooseAttributesUI::updateGold();
 	ChooseAttributesUI::updateBonusPoints();
-	uiManager.setContextEnabled(state.initialPopUpContextInstID, true);
+	uiManager.setContextEnabled(state.initialModalContextInstID, true);
 
 	InputManager &inputManager = game.inputManager;
 	inputManager.setInputActionMapActive(InputActionMapName::CharacterCreation, false);
 }
 
-void ChooseAttributesUI::onSaveRerollPopUpRerollInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesSaveRerollModalUI::onRerollInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onSaveRerollPopUpRerollButtonSelected(MouseButtonType::Left);
+		ChooseAttributesSaveRerollModalUI::onRerollButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onSaveRerollPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesSaveRerollModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
@@ -825,7 +820,7 @@ void ChooseAttributesUI::onSaveRerollPopUpBackInputAction(const InputActionCallb
 	}
 }
 
-void ChooseAttributesUI::onRemainingPointsPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesRemainingPointsModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -833,15 +828,15 @@ void ChooseAttributesUI::onRemainingPointsPopUpBackButtonSelected(MouseButtonTyp
 	uiManager.disableTopMostContext();
 }
 
-void ChooseAttributesUI::onRemainingPointsPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesRemainingPointsModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onRemainingPointsPopUpBackButtonSelected(MouseButtonType::Left);
+		ChooseAttributesRemainingPointsModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseAttributesUI::onPortraitPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseAttributesPortraitModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseAttributesUiState &state = ChooseAttributesUI::state;
 	Game &game = *state.game;
@@ -849,10 +844,10 @@ void ChooseAttributesUI::onPortraitPopUpBackButtonSelected(MouseButtonType mouse
 	uiManager.disableTopMostContext();
 }
 
-void ChooseAttributesUI::onPortraitPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseAttributesPortraitModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseAttributesUI::onPortraitPopUpBackButtonSelected(MouseButtonType::Left);
+		ChooseAttributesPortraitModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }

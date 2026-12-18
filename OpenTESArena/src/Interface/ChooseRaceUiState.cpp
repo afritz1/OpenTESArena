@@ -11,13 +11,6 @@
 
 namespace
 {
-	constexpr char ContextName_InitialPopup[] = "ChooseRace_InitialPopUp";
-	constexpr char ContextName_ProvinceConfirm[] = "ChooseRace_ProvinceConfirmPopUp";
-	constexpr char ContextName_ProvinceConfirmed1[] = "ChooseRace_ProvinceConfirmed1PopUp";
-	constexpr char ContextName_ProvinceConfirmed2[] = "ChooseRace_ProvinceConfirmed2PopUp";
-	constexpr char ContextName_ProvinceConfirmed3[] = "ChooseRace_ProvinceConfirmed3PopUp";
-	constexpr char ContextName_ProvinceConfirmed4[] = "ChooseRace_ProvinceConfirmed4PopUp";
-
 	constexpr char ElementName_Background[] = "ChooseRaceBackground";
 	constexpr char ElementName_NoExitImage[] = "ChooseRaceNoExitImage";
 	constexpr char ElementName_OpeningScrollImage[] = "ChooseRaceOpeningScrollImage";
@@ -30,12 +23,12 @@ ChooseRaceUiState::ChooseRaceUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->initialPopUpContextInstID = -1;
-	this->provinceConfirmContextInstID = -1;
-	this->provinceConfirmed1ContextInstID = -1;
-	this->provinceConfirmed2ContextInstID = -1;
-	this->provinceConfirmed3ContextInstID = -1;
-	this->provinceConfirmed4ContextInstID = -1;
+	this->initialModalContextInstID = -1;
+	this->provinceConfirmModalContextInstID = -1;
+	this->provinceConfirmed1ModalContextInstID = -1;
+	this->provinceConfirmed2ModalContextInstID = -1;
+	this->provinceConfirmed3ModalContextInstID = -1;
+	this->provinceConfirmed4ModalContextInstID = -1;
 	this->openingScrollCurrentSeconds = 0.0;
 }
 
@@ -61,30 +54,30 @@ void ChooseRaceUI::create(Game &game)
 
 	uiManager.addMouseButtonChangedListener(ChooseRaceUI::onMouseButtonChanged, contextDef.name.c_str(), inputManager);
 
-	const UiContextDefinition &initialPopUpContextDef = uiLibrary.getDefinition(ContextName_InitialPopup);
-	state.initialPopUpContextInstID = uiManager.createContext(initialPopUpContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &initialModalContextDef = uiLibrary.getDefinition(ChooseRaceInitialModalUI::ContextName);
+	state.initialModalContextInstID = uiManager.createContext(initialModalContextDef, inputManager, textureManager, renderer);
 
-	const UiElementInstanceID initialPopUpTextBoxElementInstID = uiManager.getElementByName("ChooseRaceInitialPopUpTextBox");
-	uiManager.setTextBoxText(initialPopUpTextBoxElementInstID, ChooseRaceUiModel::getTitleText(game).c_str());
-	uiManager.shrinkTextBoxToFit(initialPopUpTextBoxElementInstID, renderer);
+	const UiElementInstanceID initialModalTextBoxElementInstID = uiManager.getElementByName("ChooseRaceInitialModalTextBox");
+	uiManager.setTextBoxText(initialModalTextBoxElementInstID, ChooseRaceUiModel::getTitleText(game).c_str());
+	uiManager.shrinkTextBoxToFit(initialModalTextBoxElementInstID, renderer);
 
-	const UiContextDefinition &provinceConfirmPopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirm);
-	const UiContextDefinition &provinceConfirmed1PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed1);
-	const UiContextDefinition &provinceConfirmed2PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed2);
-	const UiContextDefinition &provinceConfirmed3PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed3);
-	const UiContextDefinition &provinceConfirmed4PopUpContextDef = uiLibrary.getDefinition(ContextName_ProvinceConfirmed4);
-	state.provinceConfirmContextInstID = uiManager.createContext(provinceConfirmPopUpContextDef, inputManager, textureManager, renderer);
-	state.provinceConfirmed1ContextInstID = uiManager.createContext(provinceConfirmed1PopUpContextDef, inputManager, textureManager, renderer);
-	state.provinceConfirmed2ContextInstID = uiManager.createContext(provinceConfirmed2PopUpContextDef, inputManager, textureManager, renderer);
-	state.provinceConfirmed3ContextInstID = uiManager.createContext(provinceConfirmed3PopUpContextDef, inputManager, textureManager, renderer);
-	state.provinceConfirmed4ContextInstID = uiManager.createContext(provinceConfirmed4PopUpContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &provinceConfirmModalContextDef = uiLibrary.getDefinition(ChooseRaceProvinceConfirmModalUI::ContextName);
+	const UiContextDefinition &provinceConfirmed1ModalContextDef = uiLibrary.getDefinition(ChooseRaceProvinceConfirmed1ModalUI::ContextName);
+	const UiContextDefinition &provinceConfirmed2ModalContextDef = uiLibrary.getDefinition(ChooseRaceProvinceConfirmed2ModalUI::ContextName);
+	const UiContextDefinition &provinceConfirmed3ModalContextDef = uiLibrary.getDefinition(ChooseRaceProvinceConfirmed3ModalUI::ContextName);
+	const UiContextDefinition &provinceConfirmed4ModalContextDef = uiLibrary.getDefinition(ChooseRaceProvinceConfirmed4ModalUI::ContextName);
+	state.provinceConfirmModalContextInstID = uiManager.createContext(provinceConfirmModalContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed1ModalContextInstID = uiManager.createContext(provinceConfirmed1ModalContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed2ModalContextInstID = uiManager.createContext(provinceConfirmed2ModalContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed3ModalContextInstID = uiManager.createContext(provinceConfirmed3ModalContextDef, inputManager, textureManager, renderer);
+	state.provinceConfirmed4ModalContextInstID = uiManager.createContext(provinceConfirmed4ModalContextDef, inputManager, textureManager, renderer);
 
-	uiManager.setContextEnabled(state.initialPopUpContextInstID, false);
-	uiManager.setContextEnabled(state.provinceConfirmContextInstID, false);
-	uiManager.setContextEnabled(state.provinceConfirmed1ContextInstID, false);
-	uiManager.setContextEnabled(state.provinceConfirmed2ContextInstID, false);
-	uiManager.setContextEnabled(state.provinceConfirmed3ContextInstID, false);
-	uiManager.setContextEnabled(state.provinceConfirmed4ContextInstID, false);
+	uiManager.setContextEnabled(state.initialModalContextInstID, false);
+	uiManager.setContextEnabled(state.provinceConfirmModalContextInstID, false);
+	uiManager.setContextEnabled(state.provinceConfirmed1ModalContextInstID, false);
+	uiManager.setContextEnabled(state.provinceConfirmed2ModalContextInstID, false);
+	uiManager.setContextEnabled(state.provinceConfirmed3ModalContextInstID, false);
+	uiManager.setContextEnabled(state.provinceConfirmed4ModalContextInstID, false);
 }
 
 void ChooseRaceUI::destroy()
@@ -101,40 +94,40 @@ void ChooseRaceUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.initialPopUpContextInstID >= 0)
+	if (state.initialModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.initialPopUpContextInstID, inputManager, renderer);
-		state.initialPopUpContextInstID = -1;
+		uiManager.freeContext(state.initialModalContextInstID, inputManager, renderer);
+		state.initialModalContextInstID = -1;
 	}
 
-	if (state.provinceConfirmContextInstID >= 0)
+	if (state.provinceConfirmModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.provinceConfirmContextInstID, inputManager, renderer);
-		state.provinceConfirmContextInstID = -1;
+		uiManager.freeContext(state.provinceConfirmModalContextInstID, inputManager, renderer);
+		state.provinceConfirmModalContextInstID = -1;
 	}
 
-	if (state.provinceConfirmed1ContextInstID >= 0)
+	if (state.provinceConfirmed1ModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.provinceConfirmed1ContextInstID, inputManager, renderer);
-		state.provinceConfirmed1ContextInstID = -1;
+		uiManager.freeContext(state.provinceConfirmed1ModalContextInstID, inputManager, renderer);
+		state.provinceConfirmed1ModalContextInstID = -1;
 	}
 
-	if (state.provinceConfirmed2ContextInstID >= 0)
+	if (state.provinceConfirmed2ModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.provinceConfirmed2ContextInstID, inputManager, renderer);
-		state.provinceConfirmed2ContextInstID = -1;
+		uiManager.freeContext(state.provinceConfirmed2ModalContextInstID, inputManager, renderer);
+		state.provinceConfirmed2ModalContextInstID = -1;
 	}
 
-	if (state.provinceConfirmed3ContextInstID >= 0)
+	if (state.provinceConfirmed3ModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.provinceConfirmed3ContextInstID, inputManager, renderer);
-		state.provinceConfirmed3ContextInstID = -1;
+		uiManager.freeContext(state.provinceConfirmed3ModalContextInstID, inputManager, renderer);
+		state.provinceConfirmed3ModalContextInstID = -1;
 	}
 
-	if (state.provinceConfirmed4ContextInstID >= 0)
+	if (state.provinceConfirmed4ModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.provinceConfirmed4ContextInstID, inputManager, renderer);
-		state.provinceConfirmed4ContextInstID = -1;
+		uiManager.freeContext(state.provinceConfirmed4ModalContextInstID, inputManager, renderer);
+		state.provinceConfirmed4ModalContextInstID = -1;
 	}
 }
 
@@ -190,7 +183,7 @@ void ChooseRaceUI::update(double dt)
 		if (!ChooseRaceUI::isOpeningScrollAnimating())
 		{
 			uiManager.setElementActive(openingScrollImageElementInstID, false);
-			uiManager.setContextEnabled(state.initialPopUpContextInstID, true);
+			uiManager.setContextEnabled(state.initialModalContextInstID, true);
 			uiManager.setElementClipRect(bgImageElementInstID, Rect());
 			uiManager.setElementClipRect(noExitImageElementInstID, Rect());
 		}
@@ -230,12 +223,12 @@ void ChooseRaceUI::onMouseButtonChanged(Game &game, MouseButtonType mouseButtonT
 			ChooseRaceUiState &state = ChooseRaceUI::state;
 			UiManager &uiManager = game.uiManager;
 
-			const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmPopUpMessageBox");
+			const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmModalMessageBox");
 			uiManager.setMessageBoxTitleText(messageBoxElementInstID, ChooseRaceUiModel::getProvinceConfirmTitleText(game).c_str());
 			uiManager.setMessageBoxButtonText(messageBoxElementInstID, 0, ChooseRaceUiModel::getProvinceConfirmYesText(game).c_str());
 			uiManager.setMessageBoxButtonText(messageBoxElementInstID, 1, ChooseRaceUiModel::getProvinceConfirmNoText(game).c_str());
 
-			uiManager.setContextEnabled(state.provinceConfirmContextInstID, true);
+			uiManager.setContextEnabled(state.provinceConfirmModalContextInstID, true);
 		}
 	}
 }
@@ -254,7 +247,7 @@ void ChooseRaceUI::onBackInputAction(const InputActionCallbackValues &values)
 	}
 }
 
-void ChooseRaceUI::onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceInitialModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
@@ -262,88 +255,112 @@ void ChooseRaceUI::onInitialPopUpBackButtonSelected(MouseButtonType mouseButtonT
 	uiManager.disableTopMostContext();
 }
 
-void ChooseRaceUI::onInitialPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseRaceInitialModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseRaceUI::onInitialPopUpBackButtonSelected(MouseButtonType::Left);
+		ChooseRaceInitialModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseRaceUI::onProvinceConfirmPopUpAcceptButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceProvinceConfirmModalUI::onAcceptButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
 	uiManager.disableTopMostContext();
 
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed1PopUpTextBox");
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed1ModalTextBox");
 	uiManager.setTextBoxText(textBoxElementInstID, ChooseRaceUiModel::getProvinceConfirmedFirstText(game).c_str());
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
-	uiManager.setContextEnabled(state.provinceConfirmed1ContextInstID, true);
+	uiManager.setContextEnabled(state.provinceConfirmed1ModalContextInstID, true);
 }
 
-void ChooseRaceUI::onProvinceConfirmPopUpCancelButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceProvinceConfirmModalUI::onCancelButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
 	uiManager.disableTopMostContext();
-	uiManager.setContextEnabled(state.initialPopUpContextInstID, true);
+	uiManager.setContextEnabled(state.initialModalContextInstID, true);
 }
 
-void ChooseRaceUI::onProvinceConfirmPopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseRaceProvinceConfirmModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseRaceUI::onProvinceConfirmPopUpCancelButtonSelected(MouseButtonType::Left);
+		ChooseRaceProvinceConfirmModalUI::onCancelButtonSelected(MouseButtonType::Left);
 	}
 }
 
-void ChooseRaceUI::onProvinceConfirmed1PopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceProvinceConfirmed1ModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
 	uiManager.disableTopMostContext();
 
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed2PopUpTextBox");
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed2ModalTextBox");
 	uiManager.setTextBoxText(textBoxElementInstID, ChooseRaceUiModel::getProvinceConfirmedSecondText(game).c_str());
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
-	uiManager.setContextEnabled(state.provinceConfirmed2ContextInstID, true);
+	uiManager.setContextEnabled(state.provinceConfirmed2ModalContextInstID, true);
 }
 
-void ChooseRaceUI::onProvinceConfirmed2PopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceProvinceConfirmed1ModalUI::onBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		ChooseRaceProvinceConfirmed1ModalUI::onBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void ChooseRaceProvinceConfirmed2ModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
 	uiManager.disableTopMostContext();
 
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed3PopUpTextBox");
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed3ModalTextBox");
 	uiManager.setTextBoxText(textBoxElementInstID, ChooseRaceUiModel::getProvinceConfirmedThirdText(game).c_str());
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
-	uiManager.setContextEnabled(state.provinceConfirmed3ContextInstID, true);
+	uiManager.setContextEnabled(state.provinceConfirmed3ModalContextInstID, true);
 }
 
-void ChooseRaceUI::onProvinceConfirmed3PopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceProvinceConfirmed2ModalUI::onBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		ChooseRaceProvinceConfirmed2ModalUI::onBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void ChooseRaceProvinceConfirmed3ModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
 	uiManager.disableTopMostContext();
 
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed4PopUpTextBox");
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("ChooseRaceProvinceConfirmed4ModalTextBox");
 	uiManager.setTextBoxText(textBoxElementInstID, ChooseRaceUiModel::getProvinceConfirmedFourthText(game).c_str());
 	uiManager.shrinkTextBoxToFit(textBoxElementInstID, game.renderer);
 
-	uiManager.setContextEnabled(state.provinceConfirmed4ContextInstID, true);
+	uiManager.setContextEnabled(state.provinceConfirmed4ModalContextInstID, true);
 }
 
-void ChooseRaceUI::onProvinceConfirmed4PopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void ChooseRaceProvinceConfirmed3ModalUI::onBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		ChooseRaceProvinceConfirmed3ModalUI::onBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void ChooseRaceProvinceConfirmed4ModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	ChooseRaceUiState &state = ChooseRaceUI::state;
 	Game &game = *state.game;
@@ -353,34 +370,10 @@ void ChooseRaceUI::onProvinceConfirmed4PopUpBackButtonSelected(MouseButtonType m
 	game.setNextContext(ChooseAttributesUI::ContextName);
 }
 
-void ChooseRaceUI::onProvinceConfirmed1PopUpBackInputAction(const InputActionCallbackValues &values)
+void ChooseRaceProvinceConfirmed4ModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		ChooseRaceUI::onProvinceConfirmed1PopUpBackButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void ChooseRaceUI::onProvinceConfirmed2PopUpBackInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		ChooseRaceUI::onProvinceConfirmed2PopUpBackButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void ChooseRaceUI::onProvinceConfirmed3PopUpBackInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		ChooseRaceUI::onProvinceConfirmed3PopUpBackButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void ChooseRaceUI::onProvinceConfirmed4PopUpBackInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		ChooseRaceUI::onProvinceConfirmed4PopUpBackButtonSelected(MouseButtonType::Left);
+		ChooseRaceProvinceConfirmed4ModalUI::onBackButtonSelected(MouseButtonType::Left);
 	}
 }

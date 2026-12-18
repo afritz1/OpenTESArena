@@ -1,5 +1,5 @@
 [Context]
-ContextName=GameWorld_ConversationTopicsModalPopUp
+ContextName=GameWorld_ConversationTopicsModal
 DrawOrder=2
 
 ##################################
@@ -25,7 +25,7 @@ PaddingHeight=0
 Type=Button
 Size=320,200
 MouseButtons=Right
-Callback=GameWorldUI.onCloseConversationButtonSelected
+Callback=GameWorldConversationTopicsModalUI.onCloseButtonSelected
 
 ##################################
 

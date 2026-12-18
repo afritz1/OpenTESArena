@@ -1,22 +1,22 @@
 [Context]
-ContextName=ProvinceMap_TextPopUp
+ContextName=ChooseRace_ProvinceConfirmed4Modal
 DrawOrder=1
 
 ##################################
 
-[ProvinceMapTextPopUpImage]
+[ChooseRaceProvinceConfirmed4ModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Parchment
-ContentElementName=ProvinceMapTextPopUpTextBox
+ContentElementName=ChooseRaceProvinceConfirmed4ModalTextBox
 MinimumWidth=40
 MinimumHeight=40
 PaddingWidth=10
-PaddingHeight=8
+PaddingHeight=7
 
-[ProvinceMapTextPopUpTextBox]
+[ChooseRaceProvinceConfirmed4ModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,17 +26,17 @@ TextColor=48,12,12,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[ProvinceMapTextPopUpButton]
+[ChooseRaceProvinceConfirmed4ModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=ProvinceMapUI.onTextPopUpBackButtonSelected
+Callback=ChooseRaceProvinceConfirmed4ModalUI.onBackButtonSelected
 
 ##################################
 
 # Hotkeys
 
-[ProvinceMapTextPopUpBackInputListener]
+[ChooseRaceProvinceConfirmed4ModalBackInputListener]
 Type=InputListener
 InputActionName=Back
-Callback=ProvinceMapUI.onTextPopUpBackInputAction
+Callback=ChooseRaceProvinceConfirmed4ModalUI.onBackInputAction

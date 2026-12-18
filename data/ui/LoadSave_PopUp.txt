@@ -1,3 +1,0 @@
-[Context]
-ContextName=LoadSave_PopUp
-DrawOrder=1

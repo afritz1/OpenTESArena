@@ -390,8 +390,8 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 			gameState.queueMapDefChange(std::move(mapDefinition), std::nullopt, returnCoord, playerStartOffset, std::nullopt, false, overrideWeather);
 			gameState.queueMusicOnSceneChange(musicFunc);
 
-			// Order of interiors matters for pop-up lookup.
-			constexpr ArenaInteriorType interiorsWithEntrancePopUps[] =
+			// Order of interiors matters for modal lookup.
+			constexpr ArenaInteriorType interiorsWithEntranceModals[] =
 			{
 				ArenaInteriorType::Palace,
 				ArenaInteriorType::MagesGuild,
@@ -400,14 +400,14 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 				ArenaInteriorType::Equipment
 			};
 
-			const auto storeEntranceIter = std::find(std::begin(interiorsWithEntrancePopUps), std::end(interiorsWithEntrancePopUps), interiorGenInfo.interiorType);
-			const bool isInteriorValidForEntrancePopUp = storeEntranceIter != std::end(interiorsWithEntrancePopUps);
-			if (isInteriorValidForEntrancePopUp)
+			const auto storeEntranceIter = std::find(std::begin(interiorsWithEntranceModals), std::end(interiorsWithEntranceModals), interiorGenInfo.interiorType);
+			const bool isInteriorValidForEntranceModal = storeEntranceIter != std::end(interiorsWithEntranceModals);
+			if (isInteriorValidForEntranceModal)
 			{
 				const ArenaBuildingType buildingType = ArenaTypes::interiorTypeToBuildingType(*storeEntranceIter);
 				const bool isNight = ArenaClockUtils::isNightForEncounters(dateTime.toClock().hours);
-				const bool isEntrancePopUpAllowed = !ArenaInteriorUtils::isPlayerTrespassing(buildingType, isNight);
-				if (isEntrancePopUpAllowed)
+				const bool isEntranceModalAllowed = !ArenaInteriorUtils::isPlayerTrespassing(buildingType, isNight);
+				if (isEntranceModalAllowed)
 				{
 					const ArenaTemplateDat &templateDat = TextAssetLibrary::getInstance().templateDat;
 					const bool isDaytime = !isNight;
@@ -415,7 +415,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 					const WeatherType weatherType = gameState.getWeatherDefinition().type;
 
 					const int tilesetIndex = static_cast<int>(cityDef.climateType);
-					const int entryIndex = static_cast<int>(std::distance(std::begin(interiorsWithEntrancePopUps), storeEntranceIter));
+					const int entryIndex = static_cast<int>(std::distance(std::begin(interiorsWithEntranceModals), storeEntranceIter));
 					const char entryLetter = ArenaInteriorUtils::getTemplateDatVariantLetter(isDaytime, seasonIndex, weatherType);
 
 					// Lookup might fail due to no night entries defined.
@@ -425,7 +425,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 						Span<const std::string> entryTexts = templateDatEntry->values;
 						const std::string &entryText = entryTexts[game.random.next(entryTexts.getCount())];
 						const std::string entrySubstitutedText = game.dialogueManager.getSubstitutedText(entryText.c_str());
-						GameWorldUI::showTextPopUp(entrySubstitutedText.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft);
+						GameWorldTextModalUI::show(entrySubstitutedText.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft);
 					}
 				}
 			}

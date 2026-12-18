@@ -384,7 +384,7 @@ namespace PlayerLogic
 						const bool isPalace = interiorType == ArenaInteriorType::Palace;
 						if (isPalace && isNight)
 						{
-							GameWorldUI::showTextPopUp(exeData.services.palaceClosedAtNight.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment);
+							GameWorldTextModalUI::show(exeData.services.palaceClosedAtNight.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment);
 							return;
 						}
 
@@ -671,7 +671,7 @@ namespace PlayerLogic
 							DebugAssertIndex(pickpocketResultTemplateDatEntry->values, entryVariantIndex);
 							std::string pickpocketResultString = pickpocketResultTemplateDatEntry->values[entryVariantIndex];
 							pickpocketResultString = String::distributeNewlines(pickpocketResultString, 60);
-							GameWorldUI::showTextPopUp(pickpocketResultString.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft);
+							GameWorldTextModalUI::show(pickpocketResultString.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft);
 						}
 					}
 				}
@@ -718,7 +718,7 @@ namespace PlayerLogic
 									const int keyID = triggerKeyDef.keyID;
 									player.addToKeyInventory(keyID);
 
-									// Destroy entity after popup to avoid using freed transform buffer ID in RenderEntityManager draw calls due to skipping scene simulation.
+									// Destroy entity after modal to avoid using freed transform buffer ID in RenderEntityManager draw calls due to skipping scene simulation.
 									const auto callback = [&entityChunkManager, entityChunkPos, entityInstID]()
 									{
 										entityChunkManager.queueEntityDestroy(entityInstID, &entityChunkPos);

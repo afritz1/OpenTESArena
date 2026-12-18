@@ -24,10 +24,10 @@ struct ProvinceMapUiState
 {
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID textPopUpContextInstID;
-	UiContextInstanceID searchInputPopUpContextInstID;
-	UiContextInstanceID searchResultsPopUpContextInstID;
-	UiContextInstanceID diseaseWarningPopUpContextInstID;
+	UiContextInstanceID textModalContextInstID;
+	UiContextInstanceID searchInputModalContextInstID;
+	UiContextInstanceID searchResultsModalContextInstID;
+	UiContextInstanceID diseaseWarningModalContextInstID;
 
 	UiTextureID backgroundTextureID;
 
@@ -51,11 +51,7 @@ namespace ProvinceMapUI
 	void updateLocationHighlights();
 	void trySelectLocation(int selectedLocationID);
 	void beginFastTravel();
-	void showTextPopUp(const char *str);
-	void showDiseaseWarningPopUp();
 	void onPauseChanged(bool paused);
-
-	void onSearchResultsListLocationSelected(int locationID);
 
 	void onMouseMotion(Game &game, int dx, int dy);
 
@@ -63,53 +59,108 @@ namespace ProvinceMapUI
 
 	void onBackInputAction(const InputActionCallbackValues &values);
 
-	void onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onTextPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onSearchInputBackButtonSelected(MouseButtonType mouseButtonType);
-	void onSearchInputTextInput(const std::string_view text);
-	void onSearchInputAcceptInputAction(const InputActionCallbackValues &values);
-	void onSearchInputBackInputAction(const InputActionCallbackValues &values);
-	void onSearchInputBackspaceInputAction(const InputActionCallbackValues &values);
-
-	void onSearchResultsListBoxUpButtonSelected(MouseButtonType mouseButtonType);
-	void onSearchResultsListBoxDownButtonSelected(MouseButtonType mouseButtonType);
-	void onSearchResultsBackButtonSelected(MouseButtonType mouseButtonType);
-	void onSearchResultsMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
-	void onSearchResultsBackInputAction(const InputActionCallbackValues &values);
-
-	void onDiseaseWarningYesButtonSelected(MouseButtonType mouseButtonType);
-	void onDiseaseWarningNoButtonSelected(MouseButtonType mouseButtonType);
-	void onDiseaseWarningBackInputAction(const InputActionCallbackValues &values);
-
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ProvinceMapUI, onFullscreenButtonSelected),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onTextPopUpBackButtonSelected),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputBackButtonSelected),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsListBoxUpButtonSelected),
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsListBoxDownButtonSelected),
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsBackButtonSelected),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onDiseaseWarningYesButtonSelected),
-		DECLARE_UI_FUNC(ProvinceMapUI, onDiseaseWarningNoButtonSelected)
+		DECLARE_UI_FUNC(ProvinceMapUI, onFullscreenButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(ProvinceMapUI, onBackInputAction),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onTextPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputAcceptInputAction),
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputBackInputAction),
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchInputBackspaceInputAction),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onSearchResultsBackInputAction),
-		
-		DECLARE_UI_FUNC(ProvinceMapUI, onDiseaseWarningBackInputAction)
+		DECLARE_UI_FUNC(ProvinceMapUI, onBackInputAction)
+	};
+}
+
+namespace ProvinceMapTextModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ProvinceMap, TextModal);
+
+	void show(const char *str);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapTextModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapTextModalUI, onBackInputAction)
+	};
+}
+
+namespace ProvinceMapSearchInputModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ProvinceMap, SearchInputModal);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onAcceptInputAction(const InputActionCallbackValues &values);
+	void onBackInputAction(const InputActionCallbackValues &values);
+	void onBackspaceInputAction(const InputActionCallbackValues &values);
+
+	void onTextInput(const std::string_view text);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapSearchInputModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapSearchInputModalUI, onAcceptInputAction),
+		DECLARE_UI_FUNC(ProvinceMapSearchInputModalUI, onBackInputAction),
+		DECLARE_UI_FUNC(ProvinceMapSearchInputModalUI, onBackspaceInputAction)
+	};
+}
+
+namespace ProvinceMapSearchResultsModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ProvinceMap, SearchResultsModal);
+
+	void onListLocationSelected(int locationID);
+
+	void onListBoxUpButtonSelected(MouseButtonType mouseButtonType);
+	void onListBoxDownButtonSelected(MouseButtonType mouseButtonType);
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	void onMouseScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapSearchResultsModalUI, onListBoxUpButtonSelected),
+		DECLARE_UI_FUNC(ProvinceMapSearchResultsModalUI, onListBoxDownButtonSelected),
+		DECLARE_UI_FUNC(ProvinceMapSearchResultsModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapSearchResultsModalUI, onBackInputAction)
+	};
+}
+
+namespace ProvinceMapDiseaseWarningModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(ProvinceMap, DiseaseWarningModal);
+
+	void show();
+
+	void onYesButtonSelected(MouseButtonType mouseButtonType);
+	void onNoButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapDiseaseWarningModalUI, onYesButtonSelected),
+		DECLARE_UI_FUNC(ProvinceMapDiseaseWarningModalUI, onNoButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(ProvinceMapDiseaseWarningModalUI, onBackInputAction)
 	};
 }

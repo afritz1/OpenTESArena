@@ -1,40 +1,40 @@
 [Context]
-ContextName=LevelUp_RemainingPointsPopUp
+ContextName=GameWorld_TextModal
 DrawOrder=1
 
 ##################################
 
-[LevelUpRemainingPointsPopUpImage]
+[GameWorldTextModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Dark
-ContentElementName=LevelUpRemainingPointsPopUpTextBox
+ContentElementName=GameWorldTextModalTextBox
 MinimumWidth=4
 MinimumHeight=4
 PaddingWidth=6
 PaddingHeight=6
 
-[LevelUpRemainingPointsPopUpTextBox]
+[GameWorldTextModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
 DrawOrder=1
 FontName=ARENAFNT.DAT
-TextColor=199,199,199,255
+TextColor=251,239,77,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[LevelUpRemainingPointsPopUpButton]
+[GameWorldTextModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=LevelUpUI.onRemainingPointsPopUpBackButtonSelected
+Callback=GameWorldTextModalUI.onBackButtonSelected
 
 ##################################
 
-[LevelUpRemainingPointsPopUpBackInputAction]
+[GameWorldTextModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=LevelUpUI.onRemainingPointsPopUpBackInputAction
+Callback=GameWorldTextModalUI.onBackInputAction

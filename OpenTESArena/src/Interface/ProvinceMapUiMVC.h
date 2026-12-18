@@ -84,10 +84,6 @@ namespace ProvinceMapUiView
 	constexpr int LocationTextShadowOffsetY = 0;
 	Int2 getLocationTextClampedCenter(const Rect &unclampedRect);
 
-	const Int2 DiseaseWarningPopUpCenterPoint(ArenaRenderUtils::SCREEN_CENTER.x, 80);
-
-	constexpr UiTexturePatternType TextPopUpTexturePatternType = UiTexturePatternType::Parchment;
-
 	constexpr double BlinkPeriodSeconds = 1.0 / 5.0; // Duration of entire blink period in seconds.
 	constexpr double BlinkPeriodPercentOn = 0.75; // Percentage of each period spent "on".
 
