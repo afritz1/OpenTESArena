@@ -215,6 +215,8 @@ namespace
 		DEFINE_CALLBACK_TUPLE(AutomapUI),
 		DEFINE_CALLBACK_TUPLE(CharacterUI),
 		DEFINE_CALLBACK_TUPLE(CharacterEquipmentUI),
+		DEFINE_CALLBACK_TUPLE(CharacterEquipmentItemDetailModalUI),
+		DEFINE_CALLBACK_TUPLE(CharacterEquipmentDropItemModalUI),
 		DEFINE_CALLBACK_TUPLE(ChooseAttributesUI),
 		DEFINE_CALLBACK_TUPLE(ChooseClassUI),
 		DEFINE_CALLBACK_TUPLE(ChooseClassCreationUI),
