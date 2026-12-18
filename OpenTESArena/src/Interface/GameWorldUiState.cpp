@@ -471,6 +471,17 @@ namespace
 	}
 }
 
+ConversationVendorPersonality::ConversationVendorPersonality()
+{
+	this->clear();
+}
+
+void ConversationVendorPersonality::clear()
+{
+	this->value1 = -1;
+	this->value2 = -1;
+}
+
 void GameWorldUiInitInfo::init(const std::string &textPopUpMessage)
 {
 	this->textPopUpMessage = textPopUpMessage;
@@ -1223,7 +1234,7 @@ void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, Te
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;	
+	UiManager &uiManager = game.uiManager;
 	Renderer &renderer = game.renderer;
 
 	state.textPopUpClosedCallback = callback;
@@ -1237,7 +1248,7 @@ void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, Te
 
 	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldTextPopUpImage");
 	uiManager.setTransformPosition(imageElementInstID, center);
-	
+
 	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldTextPopUpTextBox");
 	uiManager.setTransformPosition(textBoxElementInstID, center);
 	uiManager.setTextBoxText(textBoxElementInstID, str);
@@ -2124,6 +2135,44 @@ int GameWorldUI::getCurrentServiceQuality(ArenaRandom &arenaRandom)
 
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 	return ArenaInteriorUtils::getServiceQuality(doorVoxelOffsetForServiceQuality, cityType, exeData, arenaRandom);
+}
+
+ConversationVendorPersonality GameWorldUI::getCurrentVendorPersonality(int serviceQuality)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	const GameState &gameState = game.gameState;
+	const MapDefinition &mapDef = gameState.getActiveMapDef();
+
+	ConversationVendorPersonality personality;
+	if (gameState.getActiveMapType() == MapType::Interior)
+	{
+		const MapDefinitionInterior &mapDefinitionInterior = mapDef.getSubDefinition().interior;
+		const ArenaInteriorType interiorType = mapDefinitionInterior.interiorType;
+
+		Random &random = game.random;
+
+		if (interiorType == ArenaInteriorType::Tavern)
+		{
+			personality.value1 = 40 + random.next(21);
+			personality.value2 = 1 + random.next(100);
+		}
+		else if (interiorType == ArenaInteriorType::MagesGuild)
+		{
+			personality.value1 = 40 + random.next(41);
+			personality.value2 = 50 + random.next(51);
+		}
+		else
+		{
+			personality.value1 = 30 + random.next(41);
+			personality.value2 = 1 + random.next(100);
+		}
+
+		personality.value1 += serviceQuality;
+		personality.value2 += serviceQuality;
+	}
+
+	return personality;
 }
 
 GameWorldPopUpClosedCallback GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType messageBoxType)

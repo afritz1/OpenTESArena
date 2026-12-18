@@ -56,6 +56,17 @@ enum class ConversationListBoxType
 	TempleCuring
 };
 
+// Used with shopkeeper barter strings.
+struct ConversationVendorPersonality
+{
+	int value1;
+	int value2;
+
+	ConversationVendorPersonality();
+
+	void clear();
+};
+
 struct GameWorldUiInitInfo
 {
 	std::string textPopUpMessage; // For city arrival.
@@ -146,6 +157,7 @@ namespace GameWorldUI
 	void showConversationListBox(ConversationListBoxType listBoxType);
 	void showShopkeeperBackground(const char *titleText);
 	int getCurrentServiceQuality(ArenaRandom &arenaRandom);
+	ConversationVendorPersonality getCurrentVendorPersonality(int serviceQuality);
 	GameWorldPopUpClosedCallback makeReturnToMessageBoxCallback(ConversationMessageBoxType messageBoxType);
 	void setShopkeeperPlayerGoldVisible(bool visible);
 	UiButtonCallback makeDirectionsEntryCallback(const DialogueDirectionsEntry &entry);
