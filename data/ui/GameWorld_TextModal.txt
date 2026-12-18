@@ -1,22 +1,22 @@
 [Context]
-ContextName=GameWorld_TextPopUp
+ContextName=GameWorld_TextModal
 DrawOrder=1
 
 ##################################
 
-[GameWorldTextPopUpImage]
+[GameWorldTextModalImage]
 Type=ImageSliced
 Position=160,100
 Pivot=Middle
 DrawOrder=0
 PatternType=Dark
-ContentElementName=GameWorldTextPopUpTextBox
+ContentElementName=GameWorldTextModalTextBox
 MinimumWidth=4
 MinimumHeight=4
 PaddingWidth=6
 PaddingHeight=6
 
-[GameWorldTextPopUpTextBox]
+[GameWorldTextModalTextBox]
 Type=TextBox
 Position=160,100
 Pivot=Middle
@@ -26,15 +26,15 @@ TextColor=251,239,77,255
 TextAlignment=MiddleCenter
 LineSpacing=1
 
-[GameWorldTextPopUpButton]
+[GameWorldTextModalButton]
 Type=Button
 Size=320,200
 MouseButtons=Both
-Callback=GameWorldUI.onTextPopUpBackButtonSelected
+Callback=GameWorldTextModalUI.onBackButtonSelected
 
 ##################################
 
-[GameWorldTextPopUpBackInputAction]
+[GameWorldTextModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=GameWorldUI.onTextPopUpBackInputAction
+Callback=GameWorldTextModalUI.onBackInputAction

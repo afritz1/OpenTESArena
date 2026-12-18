@@ -1,10 +1,10 @@
 [Context]
-ContextName=ChooseRace_ProvinceConfirmPopUp
+ContextName=ChooseRace_ProvinceConfirmModal
 DrawOrder=1
 
 ##################################
 
-[ChooseRaceProvinceConfirmPopUpMessageBox]
+[ChooseRaceProvinceConfirmModalMessageBox]
 Type=MessageBox
 Position=160,118
 Pivot=Middle
@@ -14,8 +14,8 @@ TitleTextColor=52,24,8,255
 TitleMinWidth=40
 TitleMinHeight=60
 TitleLineSpacing=1
-ButtonCallback_0=ChooseRaceUI.onProvinceConfirmPopUpAcceptButtonSelected
-ButtonCallback_1=ChooseRaceUI.onProvinceConfirmPopUpCancelButtonSelected
+ButtonCallback_0=ChooseRaceProvinceConfirmModalUI.onAcceptButtonSelected
+ButtonCallback_1=ChooseRaceProvinceConfirmModalUI.onCancelButtonSelected
 ButtonFontName=FONT_A.DAT
 ButtonTextColor=48,12,12,255
 ButtonMinHeight=40
@@ -25,7 +25,7 @@ PaddingHeight=0
 
 ##################################
 
-[ChooseRaceProvinceConfirmPopUpBackInputAction]
+[ChooseRaceProvinceConfirmModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=ChooseRaceUI.onProvinceConfirmPopUpBackInputAction
+Callback=ChooseRaceProvinceConfirmModalUI.onBackInputAction

@@ -19,7 +19,7 @@
 class Game;
 class ItemInventory;
 
-using GameWorldPopUpClosedCallback = std::function<void()>;
+using GameWorldModalClosedCallback = std::function<void()>;
 
 enum class GameWorldInteractionType
 {
@@ -69,9 +69,9 @@ struct ConversationVendorPersonality
 
 struct GameWorldUiInitInfo
 {
-	std::string textPopUpMessage; // For city arrival.
+	std::string textModalMessage; // For city arrival.
 
-	void init(const std::string &textPopUpMessage);
+	void init(const std::string &textModalMessage);
 };
 
 struct GameWorldUiState
@@ -80,14 +80,14 @@ struct GameWorldUiState
 
 	Game *game;
 	UiContextInstanceID contextInstID;
-	UiContextInstanceID textPopUpContextInstID;
-	UiContextInstanceID lootPopUpContextInstID;
+	UiContextInstanceID textModalContextInstID;
+	UiContextInstanceID lootModalContextInstID;
 	UiContextInstanceID campModalContextInstID;
 	UiContextInstanceID campManualHoursModalContextInstID;
 	UiContextInstanceID conversationTopicsModalContextInstID;
 	UiContextInstanceID conversationListModalContextInstID;
 	// @todo conversation barter context
-	UiContextInstanceID shopkeeperBgContextInstID; // Just decoration, no interaction.
+	UiContextInstanceID shopkeeperBgModalContextInstID; // Just decoration, no interaction.
 
 	UiTextureID statusBarsTextureID; // Health + stamina + spell points.
 	Buffer<UiTextureID> keyTextureIDs;
@@ -116,8 +116,8 @@ struct GameWorldUiState
 
 	double playerHurtRemainingSeconds;
 
-	GameWorldPopUpClosedCallback textPopUpClosedCallback;
-	std::function<void()> lootPopUpClosedCallback;
+	GameWorldModalClosedCallback textModalClosedCallback;
+	std::function<void()> lootModalClosedCallback;
 
 	std::string campManualHoursInputText; // Number of hours to manually rest.
 
@@ -142,35 +142,10 @@ namespace GameWorldUI
 	void setInteractionType(GameWorldInteractionType type);
 	void onPauseChanged(bool paused);
 
-	void showTextPopUp(const char *str, const std::string &fontName, TextAlignment alignment, const GameWorldPopUpClosedCallback &callback);
-	void showTextPopUp(const char *str, const std::string &fontName, TextAlignment alignment);
-	void showLootPopUp(ItemInventory &itemInventory, const GameWorldPopUpClosedCallback &callback);
-	void showCampModal();
-	void showCampManualHoursModal();
 	void showPlayerHurt();
 
-	// Sets only the given map active and other conversation maps inactive.
-	void setConversationMessageBoxInputActionMapActive(const char *mapName);
-	void addConversationMessageBoxInputActionListeners(const char *mapName);
-
-	void showConversationMessageBox(ConversationMessageBoxType messageBoxType);
-	void showConversationListBox(ConversationListBoxType listBoxType);
-	void showShopkeeperBackground(const char *titleText);
 	int getCurrentServiceQuality(ArenaRandom &arenaRandom);
 	ConversationVendorPersonality getCurrentVendorPersonality(int serviceQuality);
-	GameWorldPopUpClosedCallback makeReturnToMessageBoxCallback(ConversationMessageBoxType messageBoxType);
-	void setShopkeeperPlayerGoldVisible(bool visible);
-	UiButtonCallback makeDirectionsEntryCallback(const DialogueDirectionsEntry &entry);
-	UiButtonCallback makeDirectionsDetailEntryCallback(const DialogueDirectionsDetailEntry &detailEntry);
-	UiButtonCallback makeShopkeeperItemPurchaseCallback(ItemDefinitionID itemDefID, int itemGoldPrice, ConversationMessageBoxType returnMessageBoxType);
-	UiButtonCallback makeShopkeeperItemSellCallback(int playerInventorySlotIndex);
-	UiButtonCallback makeShopkeeperItemRepairCallback(int playerInventorySlotIndex);
-	UiButtonCallback makeMagesGuildSpellPurchaseCallback(const std::string &spellName);
-	UiButtonCallback makeTavernDrinkPurchaseCallback(const std::string &drinkName, int drinkGoldPrice);
-	UiButtonCallback makeTavernRoomPurchaseCallback(int roomType, int goldPrice);
-	UiButtonCallback makeTempleCurePurchaseCallback();
-	void onPlayerStealItemSuccess(const ItemLibraryPredicate &stealableItemsPredicate, ConversationMessageBoxType mainMessageBoxType);
-	void onPlayerStealItemFailure();
 
 	bool isTriggerTextVisible();
 	bool isActionTextVisible();
@@ -203,37 +178,6 @@ namespace GameWorldUI
 	void onScrollUpButtonSelected(MouseButtonType mouseButtonType);
 	void onScrollDownButtonSelected(MouseButtonType mouseButtonType);
 
-	void onCloseConversationButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcWhoAreYouButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcWhereIsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcRumorsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcRumorsGeneralButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcRumorsWorkButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcEquipmentBuyButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcEquipmentSellButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcEquipmentRepairButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcEquipmentStealButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcEquipmentBuyWeaponsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcEquipmentBuyArmorButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildBuyButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildDetectMagicButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildSpellmakerButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildStealButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildBuyPotionsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildBuyMagicItemsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildBuySpellsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildStealPotionsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcMagesGuildStealMagicItemsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTavernBuyDrinksButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTavernGetARoomButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTavernSneakIntoARoomButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTavernRumorsButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTavernRumorsGeneralButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTavernRumorsWorkButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTempleBlessButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTempleCureButtonSelected(MouseButtonType mouseButtonType);
-	void onNpcTempleHealButtonSelected(MouseButtonType mouseButtonType);
-
 	void onActivateInputAction(const InputActionCallbackValues &values);
 	void onInspectInputAction(const InputActionCallbackValues &values);
 	void onCharacterSheetInputAction(const InputActionCallbackValues &values);
@@ -250,7 +194,202 @@ namespace GameWorldUI
 	void onPlayerPositionInputAction(const InputActionCallbackValues &values);
 	void onPauseMenuInputAction(const InputActionCallbackValues &values);
 
-	void onCloseConversationInputAction(const InputActionCallbackValues &values);
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldUI, onCharacterSheetButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onWeaponToggleButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onMapButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onStealButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onStatusButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onMagicButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onLogbookButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onUseItemButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onCampButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onScrollUpButtonSelected),
+		DECLARE_UI_FUNC(GameWorldUI, onScrollDownButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldUI, onActivateInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onInspectInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCharacterSheetInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onToggleWeaponInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onAutomapInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onWorldMapInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onStealInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onStatusInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCastMagicInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onLogbookInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onUseItemInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onCampInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onToggleCompassInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onPlayerPositionInputAction),
+		DECLARE_UI_FUNC(GameWorldUI, onPauseMenuInputAction)
+	};
+}
+
+namespace GameWorldTextModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, TextModal);
+
+	void show(const char *str, const std::string &fontName, TextAlignment alignment, const GameWorldModalClosedCallback &callback);
+	void show(const char *str, const std::string &fontName, TextAlignment alignment);
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldTextModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldTextModalUI, onBackInputAction)
+	};
+}
+
+namespace GameWorldLootModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, LootModal);
+
+	void show(ItemInventory &itemInventory, const GameWorldModalClosedCallback &callback);
+
+	void onListBoxUpButtonSelected(MouseButtonType mouseButtonType);
+	void onListBoxDownButtonSelected(MouseButtonType mouseButtonType);
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	void onMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldLootModalUI, onListBoxUpButtonSelected),
+		DECLARE_UI_FUNC(GameWorldLootModalUI, onListBoxDownButtonSelected),
+		DECLARE_UI_FUNC(GameWorldLootModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldLootModalUI, onBackInputAction)
+	};
+}
+
+namespace GameWorldCampModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, CampModal);
+
+	void show();
+
+	void onManualHoursButtonSelected(MouseButtonType mouseButtonType);
+	void onUntilHealedButtonSelected(MouseButtonType mouseButtonType);
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onManualHoursInputAction(const InputActionCallbackValues &values);
+	void onUntilHealedInputAction(const InputActionCallbackValues &values);
+	void onBackInputAction(const InputActionCallbackValues &values);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldCampModalUI, onManualHoursButtonSelected),
+		DECLARE_UI_FUNC(GameWorldCampModalUI, onUntilHealedButtonSelected),
+		DECLARE_UI_FUNC(GameWorldCampModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldCampModalUI, onBackInputAction),
+		DECLARE_UI_FUNC(GameWorldCampModalUI, onManualHoursInputAction),
+		DECLARE_UI_FUNC(GameWorldCampModalUI, onUntilHealedInputAction)
+	};
+}
+
+namespace GameWorldCampManualHoursModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, CampManualHoursModal);
+
+	void show();
+
+	void onBackButtonSelected(MouseButtonType mouseButtonType);
+
+	void onAcceptInputAction(const InputActionCallbackValues &values);
+	void onBackInputAction(const InputActionCallbackValues &values);
+	void onBackspaceInputAction(const InputActionCallbackValues &values);
+
+	void onTextInput(const std::string_view text);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldCampManualHoursModalUI, onBackButtonSelected)
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		DECLARE_UI_FUNC(GameWorldCampManualHoursModalUI, onAcceptInputAction),
+		DECLARE_UI_FUNC(GameWorldCampManualHoursModalUI, onBackInputAction),
+		DECLARE_UI_FUNC(GameWorldCampManualHoursModalUI, onBackspaceInputAction)
+	};
+}
+
+namespace GameWorldConversationTopicsModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, ConversationTopicsModal);
+
+	void show(ConversationMessageBoxType messageBoxType);
+	void setShopkeeperPlayerGoldVisible(bool visible);
+
+	// Sets only the given map active and other conversation maps inactive.
+	void setMessageBoxInputActionMapActive(const char *mapName);
+	void addMessageBoxInputActionListeners(const char *mapName);
+
+	GameWorldModalClosedCallback makeReturnToMessageBoxCallback(ConversationMessageBoxType messageBoxType);
+	UiButtonCallback makeDirectionsEntryCallback(const DialogueDirectionsEntry &entry);
+	UiButtonCallback makeDirectionsDetailEntryCallback(const DialogueDirectionsDetailEntry &detailEntry);
+	UiButtonCallback makeShopkeeperItemPurchaseCallback(ItemDefinitionID itemDefID, int itemGoldPrice, ConversationMessageBoxType returnMessageBoxType);
+	UiButtonCallback makeShopkeeperItemSellCallback(int playerInventorySlotIndex);
+	UiButtonCallback makeShopkeeperItemRepairCallback(int playerInventorySlotIndex);
+	UiButtonCallback makeMagesGuildSpellPurchaseCallback(const std::string &spellName);
+	UiButtonCallback makeTavernDrinkPurchaseCallback(const std::string &drinkName, int drinkGoldPrice);
+	UiButtonCallback makeTavernRoomPurchaseCallback(int roomType, int goldPrice);
+	UiButtonCallback makeTempleCurePurchaseCallback();
+	void onPlayerStealItemSuccess(const ItemLibraryPredicate &stealableItemsPredicate, ConversationMessageBoxType mainMessageBoxType);
+	void onPlayerStealItemFailure();
+
+	void onCloseButtonSelected(MouseButtonType mouseButtonType);
+	void onNpcWhoAreYouButtonSelected(MouseButtonType mouseButtonType);
+	void onNpcWhereIsButtonSelected(MouseButtonType mouseButtonType);
+	void onNpcRumorsButtonSelected(MouseButtonType mouseButtonType);
+	void onNpcRumorsGeneralButtonSelected(MouseButtonType mouseButtonType);
+	void onNpcRumorsWorkButtonSelected(MouseButtonType mouseButtonType);
+	void onEquipmentBuyButtonSelected(MouseButtonType mouseButtonType);
+	void onEquipmentSellButtonSelected(MouseButtonType mouseButtonType);
+	void onEquipmentRepairButtonSelected(MouseButtonType mouseButtonType);
+	void onEquipmentStealButtonSelected(MouseButtonType mouseButtonType);
+	void onEquipmentBuyWeaponsButtonSelected(MouseButtonType mouseButtonType);
+	void onEquipmentBuyArmorButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildBuyButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildDetectMagicButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildSpellmakerButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildStealButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildBuyPotionsButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildBuyMagicItemsButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildBuySpellsButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildStealPotionsButtonSelected(MouseButtonType mouseButtonType);
+	void onMagesGuildStealMagicItemsButtonSelected(MouseButtonType mouseButtonType);
+	void onTavernBuyDrinksButtonSelected(MouseButtonType mouseButtonType);
+	void onTavernGetARoomButtonSelected(MouseButtonType mouseButtonType);
+	void onTavernSneakIntoARoomButtonSelected(MouseButtonType mouseButtonType);
+	void onTavernRumorsButtonSelected(MouseButtonType mouseButtonType);
+	void onTavernRumorsGeneralButtonSelected(MouseButtonType mouseButtonType);
+	void onTavernRumorsWorkButtonSelected(MouseButtonType mouseButtonType);
+	void onTempleBlessButtonSelected(MouseButtonType mouseButtonType);
+	void onTempleCureButtonSelected(MouseButtonType mouseButtonType);
+	void onTempleHealButtonSelected(MouseButtonType mouseButtonType);
+
+	void onCloseInputAction(const InputActionCallbackValues &values);
 	void onNpcWhoAreYouInputAction(const InputActionCallbackValues &values);
 	void onNpcWhereIsInputAction(const InputActionCallbackValues &values);
 	void onNpcRumorsInputAction(const InputActionCallbackValues &values);
@@ -286,149 +425,109 @@ namespace GameWorldUI
 	void onTempleHealInputAction(const InputActionCallbackValues &values);
 	void onTempleExitInputAction(const InputActionCallbackValues &values);
 
-	void onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onTextPopUpBackInputAction(const InputActionCallbackValues &values);
-
-	void onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType);
-	void onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButtonType);
-	void onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType);
-	void onLootPopUpBackInputAction(const InputActionCallbackValues &values);
-	void onLootPopUpMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position);
-
-	void onCampModalManualHoursButtonSelected(MouseButtonType mouseButtonType);
-	void onCampModalUntilHealedButtonSelected(MouseButtonType mouseButtonType);
-	void onCampModalBackButtonSelected(MouseButtonType mouseButtonType);
-	void onCampModalManualHoursInputAction(const InputActionCallbackValues &values);
-	void onCampModalUntilHealedInputAction(const InputActionCallbackValues &values);
-	void onCampModalBackInputAction(const InputActionCallbackValues &values);
-
-	void onCampManualHoursModalBackButtonSelected(MouseButtonType mouseButtonType);
-	void onCampManualHoursModalAcceptInputAction(const InputActionCallbackValues &values);
-	void onCampManualHoursModalBackInputAction(const InputActionCallbackValues &values);
-	void onCampManualHoursModalBackspaceInputAction(const InputActionCallbackValues &values);
-	void onCampManualHoursModalTextInput(const std::string_view text);
-
 	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
 	{
-		DECLARE_UI_FUNC(GameWorldUI, onCharacterSheetButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onWeaponToggleButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onMapButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onStealButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onStatusButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onMagicButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onLogbookButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onUseItemButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onCampButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onScrollUpButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onScrollDownButtonSelected),
-
-		DECLARE_UI_FUNC(GameWorldUI, onCloseConversationButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcWhoAreYouButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcWhereIsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcRumorsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcRumorsGeneralButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcRumorsWorkButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcEquipmentBuyButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcEquipmentSellButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcEquipmentRepairButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcEquipmentStealButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcEquipmentBuyWeaponsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcEquipmentBuyArmorButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildBuyButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildDetectMagicButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildSpellmakerButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildStealButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildBuyPotionsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildBuyMagicItemsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildBuySpellsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildStealPotionsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcMagesGuildStealMagicItemsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernBuyDrinksButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernGetARoomButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernSneakIntoARoomButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernRumorsButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernRumorsGeneralButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTavernRumorsWorkButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleBlessButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleCureButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcTempleHealButtonSelected),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onTextPopUpBackButtonSelected),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxUpButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpListBoxDownButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackButtonSelected),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onCampModalManualHoursButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onCampModalUntilHealedButtonSelected),
-		DECLARE_UI_FUNC(GameWorldUI, onCampModalBackButtonSelected),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackButtonSelected)
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onCloseButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcWhoAreYouButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcWhereIsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcRumorsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcRumorsGeneralButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcRumorsWorkButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentBuyButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentSellButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentRepairButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStealButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentBuyWeaponsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentBuyArmorButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuyButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildDetectMagicButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildSpellmakerButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildStealButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuyPotionsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuyMagicItemsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuySpellsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildStealPotionsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildStealMagicItemsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernBuyDrinksButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernGetARoomButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernSneakIntoARoomButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernRumorsButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernRumorsGeneralButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernRumorsWorkButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleBlessButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleCureButtonSelected),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleHealButtonSelected)
 	};
 
 	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
 	{
-		DECLARE_UI_FUNC(GameWorldUI, onActivateInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onInspectInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCharacterSheetInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onToggleWeaponInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onAutomapInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onWorldMapInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onStealInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onStatusInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCastMagicInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onLogbookInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onUseItemInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCampInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onToggleCompassInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onPlayerPositionInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onPauseMenuInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcWhoAreYouInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcWhereIsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcRumorsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcExitInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcRumorsGeneralInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onNpcRumorsWorkInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreBuyInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreSellInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreRepairInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreStealInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreExitInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreBuyWeaponInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onEquipmentStoreBuyArmorInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuyInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildDetectMagicInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildSpellmakerInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildStealInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildExitInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuyPotionsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuyMagicItemsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildBuySpellsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildStealPotionsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onMagesGuildStealMagicItemsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernBuyDrinksInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernGetRoomInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernSneakIntoRoomInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernRumorsInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernExitInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernRumorsGeneralInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTavernRumorsWorkInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleBlessInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleCureInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleHealInputAction),
+		DECLARE_UI_FUNC(GameWorldConversationTopicsModalUI, onTempleExitInputAction)
+	};
+}
 
-		DECLARE_UI_FUNC(GameWorldUI, onNpcWhoAreYouInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcWhereIsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcRumorsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcExitInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcRumorsGeneralInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onNpcRumorsWorkInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreBuyInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreSellInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreRepairInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreStealInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreExitInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreBuyWeaponInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onEquipmentStoreBuyArmorInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildBuyInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildDetectMagicInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildSpellmakerInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildStealInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildExitInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildBuyPotionsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildBuyMagicItemsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildBuySpellsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildStealPotionsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onMagesGuildStealMagicItemsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernBuyDrinksInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernGetRoomInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernSneakIntoRoomInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernRumorsInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernExitInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernRumorsGeneralInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTavernRumorsWorkInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTempleBlessInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTempleCureInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTempleHealInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onTempleExitInputAction),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onTextPopUpBackInputAction),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onLootPopUpBackInputAction),
+namespace GameWorldConversationListModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, ConversationListModal);
 
-		DECLARE_UI_FUNC(GameWorldUI, onCampModalBackInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCampModalManualHoursInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCampModalUntilHealedInputAction),
-		
-		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalAcceptInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackInputAction),
-		DECLARE_UI_FUNC(GameWorldUI, onCampManualHoursModalBackspaceInputAction)
+	void show(ConversationListBoxType listBoxType);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		{ "", UiButtonDefinitionCallback() }
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		{ "", UiInputListenerDefinitionCallback() }
+	};
+}
+
+namespace GameWorldShopkeeperBackgroundModalUI
+{
+	DECLARE_UI_CONTEXT_MODAL(GameWorld, ShopkeeperBackgroundModal);
+
+	void show(const char *titleText);
+
+	constexpr std::pair<const char*, UiButtonDefinitionCallback> ButtonCallbacks[] =
+	{
+		{ "", UiButtonDefinitionCallback() }
+	};
+
+	constexpr std::pair<const char*, UiInputListenerDefinitionCallback> InputActionCallbacks[] =
+	{
+		{ "", UiInputListenerDefinitionCallback() }
 	};
 }

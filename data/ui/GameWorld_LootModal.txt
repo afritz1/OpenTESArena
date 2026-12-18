@@ -1,17 +1,17 @@
 [Context]
-ContextName=GameWorld_LootPopUp
+ContextName=GameWorld_LootModal
 DrawOrder=1
 
 ##################################
 
-[GameWorldLootPopUpImage]
+[GameWorldLootModalImage]
 Type=Image
 Position=56,10
 DrawOrder=0
 Texture=NEWPOP.IMG
 Palette=PAL.COL
 
-[GameWorldLootPopUpListBox]
+[GameWorldLootModalListBox]
 Type=ListBox
 Position=85,34
 DrawOrder=1
@@ -20,27 +20,27 @@ FontName=TEENYFNT.DAT
 TextColor=211,142,0,255
 HighlightedTextColor=235,199,52,255
 
-[GameWorldLootPopUpListBoxScrollUpButton]
+[GameWorldLootModalListBoxScrollUpButton]
 Type=Button
 Position=65,19
 Size=9,9
-Callback=GameWorldUI.onLootPopUpListBoxUpButtonSelected
+Callback=GameWorldLootModalUI.onListBoxUpButtonSelected
 
-[GameWorldLootPopUpListBoxScrollDownButton]
+[GameWorldLootModalListBoxScrollDownButton]
 Type=Button
 Position=65,92
 Size=9,9
-Callback=GameWorldUI.onLootPopUpListBoxDownButtonSelected
+Callback=GameWorldLootModalUI.onListBoxDownButtonSelected
 
-[GameWorldLootPopUpBackButton]
+[GameWorldLootModalBackButton]
 Type=Button
 Size=320,200
 MouseButtons=Right
-Callback=GameWorldUI.onLootPopUpBackButtonSelected
+Callback=GameWorldLootModalUI.onBackButtonSelected
 
 ##################################
 
-[GameWorldLootPopUpBackInputAction]
+[GameWorldLootModalBackInputAction]
 Type=InputListener
 InputActionName=Back
-Callback=GameWorldUI.onLootPopUpBackInputAction
+Callback=GameWorldLootModalUI.onBackInputAction

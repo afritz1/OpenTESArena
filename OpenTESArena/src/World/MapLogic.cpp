@@ -425,7 +425,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 						Span<const std::string> entryTexts = templateDatEntry->values;
 						const std::string &entryText = entryTexts[game.random.next(entryTexts.getCount())];
 						const std::string entrySubstitutedText = game.dialogueManager.getSubstitutedText(entryText.c_str());
-						GameWorldUI::showTextPopUp(entrySubstitutedText.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft);
+						GameWorldTextModalUI::show(entrySubstitutedText.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft);
 					}
 				}
 			}

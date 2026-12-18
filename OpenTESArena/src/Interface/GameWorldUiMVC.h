@@ -59,10 +59,6 @@ namespace GameWorldUiModel
 	OriginalInt2 getOriginalPlayerPositionArenaUnits(const WorldDouble3 &playerPos, MapType mapType);
 	std::string getPlayerPositionText(Game &game);
 
-	std::optional<GameWorldUiButtonType> getHoveredButtonType(Game &game);
-	bool isButtonTooltipAllowed(GameWorldUiButtonType buttonType, Game &game);
-	std::string getButtonTooltip(GameWorldUiButtonType buttonType);
-
 	void setFreeLookActive(Game &game, bool active);
 
 	// Converts a screen point to a 3D direction in the world.
@@ -172,30 +168,14 @@ namespace GameWorldUiView
 	const Color PlayerNameTextColor(215, 121, 8);
 	constexpr TextAlignment PlayerNameTextAlignment = TextAlignment::TopLeft;
 
-	Rect getCharacterSheetButtonRect();
-	Rect getPlayerPortraitRect();
-	Rect getWeaponSheathButtonRect();
-	Rect getMapButtonRect();
-	Rect getStealButtonRect();
-	Rect getStatusButtonRect();
-	Rect getMagicButtonRect();
-	Rect getLogbookButtonRect();
-	Rect getUseItemButtonRect();
-	Rect getCampButtonRect();
-	Rect getScrollUpButtonRect();
-	Rect getScrollDownButtonRect();
-	Rect getButtonRect(GameWorldUiButtonType buttonType);
+	const std::string StatusModalFontName = ArenaFontName::Arena;
+	const Color StatusModalTextColor(251, 239, 77);
+	constexpr TextAlignment StatusModalTextAlignment = TextAlignment::MiddleCenter;
+	constexpr int StatusModalTextLineSpacing = 1;
 
-	const std::string StatusPopUpFontName = ArenaFontName::Arena;
-	const Color StatusPopUpTextColor(251, 239, 77);
-	constexpr TextAlignment StatusPopUpTextAlignment = TextAlignment::MiddleCenter;
-	constexpr int StatusPopUpTextLineSpacing = 1;
+	constexpr UiTexturePatternType StatusModalTexturePatternType = UiTexturePatternType::Dark;
 
-	constexpr UiTexturePatternType StatusPopUpTexturePatternType = UiTexturePatternType::Dark;
-
-	Int2 getStatusPopUpTextCenterPoint(Game &game);
-	int getStatusPopUpTextureWidth(int textWidth);
-	int getStatusPopUpTextureHeight(int textHeight);
+	Int2 getStatusModalTextCenterPoint(Game &game);
 
 	Int2 getGameWorldInterfacePosition();
 
@@ -275,7 +255,6 @@ namespace GameWorldUiView
 	void updateStatusBarsTexture(UiTextureID textureID, const Player &player, Renderer &renderer);
 
 	UiTextureID allocWeaponAnimTexture(const std::string &weaponFilename, int index, TextureManager &textureManager, Renderer &renderer);
-	UiTextureID allocTooltipTexture(GameWorldUiButtonType buttonType, const FontLibrary &fontLibrary, Renderer &renderer);
 	UiTextureID allocArrowCursorTexture(int cursorIndex, TextureManager &textureManager, Renderer &renderer);
 	UiTextureID allocPlayerHurtTexture(double sceneViewAspectRatio, bool isFullGameWindow, Renderer &renderer);
 	UiTextureID allocModernModeReticleTexture(TextureManager &textureManager, Renderer &renderer);
@@ -289,7 +268,7 @@ namespace GameWorldUiView
 
 namespace GameWorldUiController
 {
-	void onPopUpSelected(Game &game);
+	void onModalSelected(Game &game);
 
 	void onEnemyAliveInspected(Game &game, EntityInstanceID entityInstID, const EntityDefinition &entityDef);
 	void onContainerInventoryOpened(Game &game, EntityInstanceID entityInstID, ItemInventory &itemInventory, bool destroyEntityIfEmpty);
@@ -297,7 +276,7 @@ namespace GameWorldUiController
 	void onEnemyCorpseInteractedFirstTime(Game &game, EntityInstanceID entityInstID, const EntityDefinition &entityDef);
 	void onEnemyCorpseEmptyInventoryOpened(Game &game, EntityInstanceID entityInstID, const EntityDefinition &entityDef);
 
-	void onKeyPickedUp(Game &game, int keyID, const ExeData &exeData, const std::function<void()> &postStatusPopUpCallback);
+	void onKeyPickedUp(Game &game, int keyID, const ExeData &exeData, const std::function<void()> &postStatusModalCallback);
 	void onDoorUnlockedWithKey(Game &game, int keyID, const std::string &soundFilename, const WorldDouble3 &soundPosition, const ExeData &exeData);
 
 	void onCitizenInteracted(Game &game, EntityInstanceID entityInstID);

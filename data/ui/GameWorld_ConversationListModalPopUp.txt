@@ -1,3 +1,0 @@
-[Context]
-ContextName=GameWorld_ConversationListModalPopUp
-DrawOrder=2

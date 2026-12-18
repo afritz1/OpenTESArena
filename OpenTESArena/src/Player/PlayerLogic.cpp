@@ -384,7 +384,7 @@ namespace PlayerLogic
 						const bool isPalace = interiorType == ArenaInteriorType::Palace;
 						if (isPalace && isNight)
 						{
-							GameWorldUI::showTextPopUp(exeData.services.palaceClosedAtNight.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment);
+							GameWorldTextModalUI::show(exeData.services.palaceClosedAtNight.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment);
 							return;
 						}
 
@@ -671,7 +671,7 @@ namespace PlayerLogic
 							DebugAssertIndex(pickpocketResultTemplateDatEntry->values, entryVariantIndex);
 							std::string pickpocketResultString = pickpocketResultTemplateDatEntry->values[entryVariantIndex];
 							pickpocketResultString = String::distributeNewlines(pickpocketResultString, 60);
-							GameWorldUI::showTextPopUp(pickpocketResultString.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft);
+							GameWorldTextModalUI::show(pickpocketResultString.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft);
 						}
 					}
 				}

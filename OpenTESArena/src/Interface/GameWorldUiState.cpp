@@ -34,14 +34,6 @@
 
 namespace
 {
-	constexpr char ContextName_TextPopUp[] = "GameWorld_TextPopUp";
-	constexpr char ContextName_LootPopUp[] = "GameWorld_LootPopUp";
-	constexpr char ContextName_CampModalPopUp[] = "GameWorld_CampModalPopUp";
-	constexpr char ContextName_CampManualHoursModalPopUp[] = "GameWorld_CampManualHoursModalPopUp";
-	constexpr char ContextName_ConversationTopicsModalPopUp[] = "GameWorld_ConversationTopicsModalPopUp";
-	constexpr char ContextName_ConversationListModalPopUp[] = "GameWorld_ConversationListModalPopUp";
-	constexpr char ContextName_ShopkeeperBackgroundPopUp[] = "GameWorld_ShopkeeperBackgroundPopUp";
-
 	constexpr char ElementName_InterfaceImage[] = "GameWorldInterfaceImage";
 	constexpr char ElementName_NoMagicImage[] = "GameWorldNoMagicImage";
 	constexpr char ElementName_StatusGradientImage[] = "GameWorldStatusGradientImage";
@@ -65,7 +57,7 @@ namespace
 	constexpr char ElementName_EffectTextBox[] = "GameWorldEffectTextBox";
 	constexpr char ElementName_CampingHoursTextBox[] = "GameWorldCampingHoursTextBox";
 
-	constexpr char ElementName_LootPopUpListBox[] = "GameWorldLootPopUpListBox";
+	constexpr char ElementName_LootModalListBox[] = "GameWorldLootModalListBox";
 
 	constexpr char ElementName_ConversationListModalListBox[] = "GameWorldConversationListModalListBox";
 	constexpr char ElementName_PlayerGoldTextBox[] = "GameWorldConversationModalPlayerGoldTextBox";
@@ -298,10 +290,10 @@ namespace
 		case ConversationMessageBoxType::Citizen:
 			initInfo.titleText = exeData.services.citizenModalTitle;
 			initInfo.buttonCount = 4;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcWhoAreYouButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcWhereIsButtonSelected;
-			initInfo.buttonCallbacks[2] = GameWorldUI::onNpcRumorsButtonSelected;
-			initInfo.buttonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onNpcWhoAreYouButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onNpcWhereIsButtonSelected;
+			initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onNpcRumorsButtonSelected;
+			initInfo.buttonCallbacks[3] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.citizenModalWhoAreYou;
 			initInfo.buttonTexts[1] = exeData.services.citizenModalWhereIs;
 			initInfo.buttonTexts[2] = exeData.services.citizenModalRumors;
@@ -311,8 +303,8 @@ namespace
 		case ConversationMessageBoxType::CitizenRumors:
 			initInfo.titleText = exeData.services.citizenRumorsModalTitle;
 			initInfo.buttonCount = 2;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcRumorsGeneralButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcRumorsWorkButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onNpcRumorsGeneralButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onNpcRumorsWorkButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.citizenRumorsModalGeneral;
 			initInfo.buttonTexts[1] = exeData.services.citizenRumorsModalWork;
 			initInfo.inputActionMapName = InputActionMapName::NpcRumors;
@@ -320,11 +312,11 @@ namespace
 		case ConversationMessageBoxType::Equipment:
 			initInfo.titleText = exeData.services.equipmentModalTitle;
 			initInfo.buttonCount = 5;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcEquipmentBuyButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcEquipmentSellButtonSelected;
-			initInfo.buttonCallbacks[2] = GameWorldUI::onNpcEquipmentRepairButtonSelected;
-			initInfo.buttonCallbacks[3] = GameWorldUI::onNpcEquipmentStealButtonSelected;
-			initInfo.buttonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onEquipmentBuyButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onEquipmentSellButtonSelected;
+			initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onEquipmentRepairButtonSelected;
+			initInfo.buttonCallbacks[3] = GameWorldConversationTopicsModalUI::onEquipmentStealButtonSelected;
+			initInfo.buttonCallbacks[4] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.equipmentModalBuy;
 			initInfo.buttonTexts[1] = exeData.services.equipmentModalSell;
 			initInfo.buttonTexts[2] = exeData.services.equipmentModalRepair;
@@ -335,8 +327,8 @@ namespace
 		case ConversationMessageBoxType::EquipmentBuyItem:
 			initInfo.titleText = exeData.services.equipmentBuyModalTitle;
 			initInfo.buttonCount = 2;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcEquipmentBuyWeaponsButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcEquipmentBuyArmorButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onEquipmentBuyWeaponsButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onEquipmentBuyArmorButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.equipmentBuyModalWeapons;
 			initInfo.buttonTexts[1] = exeData.services.equipmentBuyModalArmor;
 			initInfo.inputActionMapName = InputActionMapName::EquipmentStoreBuy;
@@ -347,11 +339,11 @@ namespace
 			if (canCastMagic)
 			{
 				initInfo.buttonCount = 5;
-				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyButtonSelected;
-				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected;
-				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcMagesGuildSpellmakerButtonSelected;
-				initInfo.buttonCallbacks[3] = GameWorldUI::onNpcMagesGuildStealButtonSelected;
-				initInfo.buttonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onMagesGuildBuyButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onMagesGuildDetectMagicButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onMagesGuildSpellmakerButtonSelected;
+				initInfo.buttonCallbacks[3] = GameWorldConversationTopicsModalUI::onMagesGuildStealButtonSelected;
+				initInfo.buttonCallbacks[4] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 				initInfo.buttonTexts[0] = exeData.services.magesGuildModalBuy;
 				initInfo.buttonTexts[1] = exeData.services.magesGuildModalDetectMagic;
 				initInfo.buttonTexts[2] = exeData.services.magesGuildModalSpellmaker;
@@ -361,10 +353,10 @@ namespace
 			else
 			{
 				initInfo.buttonCount = 4;
-				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyButtonSelected;
-				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected;
-				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcMagesGuildStealButtonSelected;
-				initInfo.buttonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onMagesGuildBuyButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onMagesGuildDetectMagicButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onMagesGuildStealButtonSelected;
+				initInfo.buttonCallbacks[3] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 				initInfo.buttonTexts[0] = exeData.services.magesGuildModalBuy;
 				initInfo.buttonTexts[1] = exeData.services.magesGuildModalDetectMagic;
 				initInfo.buttonTexts[2] = exeData.services.magesGuildModalSteal;
@@ -380,9 +372,9 @@ namespace
 			if (canCastMagic)
 			{
 				initInfo.buttonCount = 3;
-				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected;
-				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected;
-				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcMagesGuildBuySpellsButtonSelected;
+				initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onMagesGuildBuyPotionsButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onMagesGuildBuyMagicItemsButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onMagesGuildBuySpellsButtonSelected;
 				initInfo.buttonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
 				initInfo.buttonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
 				initInfo.buttonTexts[2] = exeData.services.magesGuildPickItemModalSpells;
@@ -390,8 +382,8 @@ namespace
 			else
 			{
 				initInfo.buttonCount = 2;
-				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected;
-				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected;
+				initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onMagesGuildBuyPotionsButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onMagesGuildBuyMagicItemsButtonSelected;
 				initInfo.buttonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
 				initInfo.buttonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
 			}
@@ -401,8 +393,8 @@ namespace
 		case ConversationMessageBoxType::MagesGuildSteal:
 			initInfo.titleText = exeData.services.magesGuildPickItemModalTitle;
 			initInfo.buttonCount = 2;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcMagesGuildStealPotionsButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcMagesGuildStealMagicItemsButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onMagesGuildStealPotionsButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onMagesGuildStealMagicItemsButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.magesGuildPickItemModalPotions;
 			initInfo.buttonTexts[1] = exeData.services.magesGuildPickItemModalMagicItems;
 			initInfo.inputActionMapName = InputActionMapName::MagesGuildSteal;
@@ -414,9 +406,9 @@ namespace
 			if (gameState.canUseTavernRentedRoomForCamping())
 			{
 				initInfo.buttonCount = 3;
-				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTavernBuyDrinksButtonSelected;
-				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTavernRumorsButtonSelected;
-				initInfo.buttonCallbacks[2] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onTavernBuyDrinksButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onTavernRumorsButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 				initInfo.buttonTexts[0] = exeData.services.tavernModalBuyDrinks;
 				initInfo.buttonTexts[1] = exeData.services.tavernModalRumors;
 				initInfo.buttonTexts[2] = exeData.services.tavernModalExit;
@@ -424,11 +416,11 @@ namespace
 			else
 			{
 				initInfo.buttonCount = 5;
-				initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTavernBuyDrinksButtonSelected;
-				initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTavernGetARoomButtonSelected;
-				initInfo.buttonCallbacks[2] = GameWorldUI::onNpcTavernSneakIntoARoomButtonSelected;
-				initInfo.buttonCallbacks[3] = GameWorldUI::onNpcTavernRumorsButtonSelected;
-				initInfo.buttonCallbacks[4] = GameWorldUI::onCloseConversationButtonSelected;
+				initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onTavernBuyDrinksButtonSelected;
+				initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onTavernGetARoomButtonSelected;
+				initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onTavernSneakIntoARoomButtonSelected;
+				initInfo.buttonCallbacks[3] = GameWorldConversationTopicsModalUI::onTavernRumorsButtonSelected;
+				initInfo.buttonCallbacks[4] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 				initInfo.buttonTexts[0] = exeData.services.tavernModalBuyDrinks;
 				initInfo.buttonTexts[1] = exeData.services.tavernModalGetARoom;
 				initInfo.buttonTexts[2] = exeData.services.tavernModalSneakIntoARoom;
@@ -443,8 +435,8 @@ namespace
 		case ConversationMessageBoxType::TavernRumors:
 			initInfo.titleText = exeData.services.citizenRumorsModalTitle;
 			initInfo.buttonCount = 2;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTavernRumorsGeneralButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTavernRumorsWorkButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onTavernRumorsGeneralButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onTavernRumorsWorkButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.citizenRumorsModalGeneral;
 			initInfo.buttonTexts[1] = exeData.services.citizenRumorsModalWork;
 			initInfo.inputActionMapName = InputActionMapName::TavernRumors;
@@ -452,10 +444,10 @@ namespace
 		case ConversationMessageBoxType::Temple:
 			initInfo.titleText = exeData.services.templeModalTitle;
 			initInfo.buttonCount = 4;
-			initInfo.buttonCallbacks[0] = GameWorldUI::onNpcTempleBlessButtonSelected;
-			initInfo.buttonCallbacks[1] = GameWorldUI::onNpcTempleCureButtonSelected;
-			initInfo.buttonCallbacks[2] = GameWorldUI::onNpcTempleHealButtonSelected;
-			initInfo.buttonCallbacks[3] = GameWorldUI::onCloseConversationButtonSelected;
+			initInfo.buttonCallbacks[0] = GameWorldConversationTopicsModalUI::onTempleBlessButtonSelected;
+			initInfo.buttonCallbacks[1] = GameWorldConversationTopicsModalUI::onTempleCureButtonSelected;
+			initInfo.buttonCallbacks[2] = GameWorldConversationTopicsModalUI::onTempleHealButtonSelected;
+			initInfo.buttonCallbacks[3] = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
 			initInfo.buttonTexts[0] = exeData.services.templeModalBless;
 			initInfo.buttonTexts[1] = exeData.services.templeModalCure;
 			initInfo.buttonTexts[2] = exeData.services.templeModalHeal;
@@ -482,17 +474,17 @@ void ConversationVendorPersonality::clear()
 	this->value2 = -1;
 }
 
-void GameWorldUiInitInfo::init(const std::string &textPopUpMessage)
+void GameWorldUiInitInfo::init(const std::string &textModalMessage)
 {
-	this->textPopUpMessage = textPopUpMessage;
+	this->textModalMessage = textModalMessage;
 }
 
 GameWorldUiState::GameWorldUiState()
 {
 	this->game = nullptr;
 	this->contextInstID = -1;
-	this->textPopUpContextInstID = -1;
-	this->lootPopUpContextInstID = -1;
+	this->textModalContextInstID = -1;
+	this->lootModalContextInstID = -1;
 	this->campModalContextInstID = -1;
 	this->campManualHoursModalContextInstID = -1;
 	this->statusBarsTextureID = -1;
@@ -551,8 +543,8 @@ void GameWorldUiState::init(Game &game)
 	this->currentSpellPoints = player.currentSpellPoints;
 	this->maxSpellPoints = player.maxSpellPoints;
 	this->interactionType = GameWorldInteractionType::Default;
-	this->textPopUpClosedCallback = []() { };
-	this->lootPopUpClosedCallback = []() { };
+	this->textModalClosedCallback = []() { };
+	this->lootModalClosedCallback = []() { };
 	this->dialogueStartPlayerEffectsState.clear();
 }
 
@@ -625,34 +617,34 @@ void GameWorldUI::create(Game &game)
 	const UiContextDefinition &contextDef = uiLibrary.getDefinition(GameWorldUI::ContextName);
 	state.contextInstID = uiManager.createContext(contextDef, inputManager, textureManager, renderer);
 
-	const UiContextDefinition &textPopUpContextDef = uiLibrary.getDefinition(ContextName_TextPopUp);
-	state.textPopUpContextInstID = uiManager.createContext(textPopUpContextDef, inputManager, textureManager, renderer);
-	uiManager.setContextEnabled(state.textPopUpContextInstID, false);
+	const UiContextDefinition &textModalContextDef = uiLibrary.getDefinition(GameWorldTextModalUI::ContextName);
+	state.textModalContextInstID = uiManager.createContext(textModalContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.textModalContextInstID, false);
 
-	const UiContextDefinition &lootPopUpContextDef = uiLibrary.getDefinition(ContextName_LootPopUp);
-	state.lootPopUpContextInstID = uiManager.createContext(lootPopUpContextDef, inputManager, textureManager, renderer);
-	uiManager.setContextEnabled(state.lootPopUpContextInstID, false);
+	const UiContextDefinition &lootModalContextDef = uiLibrary.getDefinition(GameWorldLootModalUI::ContextName);
+	state.lootModalContextInstID = uiManager.createContext(lootModalContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.lootModalContextInstID, false);
 
-	const UiContextDefinition &campModalPopUpContextDef = uiLibrary.getDefinition(ContextName_CampModalPopUp);
-	state.campModalContextInstID = uiManager.createContext(campModalPopUpContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &campModalContextDef = uiLibrary.getDefinition(GameWorldCampModalUI::ContextName);
+	state.campModalContextInstID = uiManager.createContext(campModalContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.campModalContextInstID, false);
 
-	const UiContextDefinition &campManualHoursModalPopUpContextDef = uiLibrary.getDefinition(ContextName_CampManualHoursModalPopUp);
-	state.campManualHoursModalContextInstID = uiManager.createContext(campManualHoursModalPopUpContextDef, inputManager, textureManager, renderer);
-	uiManager.addTextInputListener(GameWorldUI::onCampManualHoursModalTextInput, ContextName_CampManualHoursModalPopUp, inputManager);
+	const UiContextDefinition &campManualHoursModalContextDef = uiLibrary.getDefinition(GameWorldCampManualHoursModalUI::ContextName);
+	state.campManualHoursModalContextInstID = uiManager.createContext(campManualHoursModalContextDef, inputManager, textureManager, renderer);
+	uiManager.addTextInputListener(GameWorldCampManualHoursModalUI::onTextInput, GameWorldCampManualHoursModalUI::ContextName, inputManager);
 	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, false);
 
-	const UiContextDefinition &conversationTopicsModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationTopicsModalPopUp);
-	state.conversationTopicsModalContextInstID = uiManager.createContext(conversationTopicsModalPopUpContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &conversationTopicsModalContextDef = uiLibrary.getDefinition(GameWorldConversationTopicsModalUI::ContextName);
+	state.conversationTopicsModalContextInstID = uiManager.createContext(conversationTopicsModalContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
 
-	const UiContextDefinition &conversationListModalPopUpContextDef = uiLibrary.getDefinition(ContextName_ConversationListModalPopUp);
-	state.conversationListModalContextInstID = uiManager.createContext(conversationListModalPopUpContextDef, inputManager, textureManager, renderer);
+	const UiContextDefinition &conversationListModalContextDef = uiLibrary.getDefinition(GameWorldConversationListModalUI::ContextName);
+	state.conversationListModalContextInstID = uiManager.createContext(conversationListModalContextDef, inputManager, textureManager, renderer);
 	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
 
-	const UiContextDefinition &shopkeeperBackgroundPopUpContextDef = uiLibrary.getDefinition(ContextName_ShopkeeperBackgroundPopUp);
-	state.shopkeeperBgContextInstID = uiManager.createContext(shopkeeperBackgroundPopUpContextDef, inputManager, textureManager, renderer);
-	uiManager.setContextEnabled(state.shopkeeperBgContextInstID, false);
+	const UiContextDefinition &shopkeeperBackgroundModalContextDef = uiLibrary.getDefinition(GameWorldShopkeeperBackgroundModalUI::ContextName);
+	state.shopkeeperBgModalContextInstID = uiManager.createContext(shopkeeperBackgroundModalContextDef, inputManager, textureManager, renderer);
+	uiManager.setContextEnabled(state.shopkeeperBgModalContextInstID, false);
 
 	const bool isModernInterface = options.getGraphics_ModernInterface();
 	const TextureAsset paletteTextureAsset = GameWorldUiView::getPaletteTextureAsset();
@@ -781,9 +773,9 @@ void GameWorldUI::create(Game &game)
 
 	inputManager.setInputActionMapActive(InputActionMapName::GameWorld, true);
 
-	if (!state.initInfo.textPopUpMessage.empty())
+	if (!state.initInfo.textModalMessage.empty())
 	{
-		GameWorldUI::showTextPopUp(state.initInfo.textPopUpMessage.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment);
+		GameWorldTextModalUI::show(state.initInfo.textModalMessage.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment);
 	}
 }
 
@@ -802,16 +794,16 @@ void GameWorldUI::destroy()
 		state.contextInstID = -1;
 	}
 
-	if (state.textPopUpContextInstID >= 0)
+	if (state.textModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.textPopUpContextInstID, inputManager, renderer);
-		state.textPopUpContextInstID = -1;
+		uiManager.freeContext(state.textModalContextInstID, inputManager, renderer);
+		state.textModalContextInstID = -1;
 	}
 
-	if (state.lootPopUpContextInstID >= 0)
+	if (state.lootModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.lootPopUpContextInstID, inputManager, renderer);
-		state.lootPopUpContextInstID = -1;
+		uiManager.freeContext(state.lootModalContextInstID, inputManager, renderer);
+		state.lootModalContextInstID = -1;
 	}
 
 	if (state.campModalContextInstID >= 0)
@@ -838,14 +830,14 @@ void GameWorldUI::destroy()
 		state.conversationListModalContextInstID = -1;
 	}
 
-	if (state.shopkeeperBgContextInstID >= 0)
+	if (state.shopkeeperBgModalContextInstID >= 0)
 	{
-		uiManager.freeContext(state.shopkeeperBgContextInstID, inputManager, renderer);
-		state.shopkeeperBgContextInstID = -1;
+		uiManager.freeContext(state.shopkeeperBgModalContextInstID, inputManager, renderer);
+		state.shopkeeperBgModalContextInstID = -1;
 	}
 
 	state.freeTextures(renderer);
-	state.initInfo.textPopUpMessage.clear();
+	state.initInfo.textModalMessage.clear();
 	state.currentHealth = 0.0;
 	state.maxHealth = 0.0;
 	state.currentStamina = 0.0;
@@ -853,8 +845,8 @@ void GameWorldUI::destroy()
 	state.currentSpellPoints = 0.0;
 	state.maxSpellPoints = 0.0;
 	state.playerHurtRemainingSeconds = 0.0;
-	state.textPopUpClosedCallback = []() { };
-	state.lootPopUpClosedCallback = []() { };
+	state.textModalClosedCallback = []() { };
+	state.lootModalClosedCallback = []() { };
 	state.dialogueWhereIsDetailEntries.clear();
 
 	dialogueManager.endDialogue();
@@ -1230,884 +1222,10 @@ void GameWorldUI::onPauseChanged(bool paused)
 	}
 }
 
-void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, TextAlignment alignment, const GameWorldPopUpClosedCallback &callback)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	Renderer &renderer = game.renderer;
-
-	state.textPopUpClosedCallback = callback;
-
-	Int2 center = GameWorldUiView::getStatusPopUpTextCenterPoint(game);
-	const bool isInDialogue = game.dialogueManager.entityInstID >= 0;
-	if (isInDialogue)
-	{
-		center = ArenaRenderUtils::SCREEN_CENTER;
-	}
-
-	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldTextPopUpImage");
-	uiManager.setTransformPosition(imageElementInstID, center);
-
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldTextPopUpTextBox");
-	uiManager.setTransformPosition(textBoxElementInstID, center);
-	uiManager.setTextBoxText(textBoxElementInstID, str);
-	uiManager.setTextBoxFont(textBoxElementInstID, fontName.c_str());
-	uiManager.setTextBoxAlignment(textBoxElementInstID, alignment);
-	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
-
-	uiManager.setContextEnabled(state.textPopUpContextInstID, true);
-
-	GameWorldUI::onPauseChanged(true);
-}
-
-void GameWorldUI::showTextPopUp(const char *str, const std::string &fontName, TextAlignment alignment)
-{
-	auto callback = []()
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		GameWorldUiController::onPopUpSelected(game);
-	};
-
-	GameWorldUI::showTextPopUp(str, fontName, alignment, callback);
-}
-
-void GameWorldUI::showLootPopUp(ItemInventory &itemInventory, const GameWorldPopUpClosedCallback &callback)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-	UiManager &uiManager = game.uiManager;
-
-	state.lootPopUpClosedCallback = callback;
-
-	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
-	uiManager.clearListBox(listBoxElementInstID);
-
-	uiManager.clearMouseScrollChangedListeners(ContextName_LootPopUp, inputManager);
-	uiManager.addMouseScrollChangedListener(GameWorldUI::onLootPopUpMouseWheelScrollChanged, ContextName_LootPopUp, inputManager);
-
-	for (int i = 0; i < itemInventory.getTotalSlotCount(); i++)
-	{
-		const ItemInstance &itemInst = itemInventory.getSlot(i);
-		if (!itemInst.isValid())
-		{
-			continue;
-		}
-
-		const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
-		const ItemDefinition &itemDef = itemLibrary.getDefinition(itemInst.defID);
-		std::string itemDisplayName = GetLootItemDisplayNameWithQty(itemDef, itemInst.stackAmount);
-		const int lootInventorySlotIndex = i;
-
-		auto listBoxItemCallback = [&game, &itemInventory, &uiManager, &itemLibrary, listBoxElementInstID, lootInventorySlotIndex](MouseButtonType)
-		{
-			ItemInstance &selectedItemInst = itemInventory.getSlot(lootInventorySlotIndex);
-			const ItemDefinitionID selectedItemDefID = selectedItemInst.defID;
-			DebugAssert(selectedItemDefID >= 0);
-			const ItemDefinition &selectedItemDef = itemLibrary.getDefinition(selectedItemDefID);
-
-			Player &player = game.player;
-			if (selectedItemDef.type == ItemType::Gold)
-			{
-				player.gold += selectedItemInst.stackAmount;
-			}
-			else
-			{
-				ItemInventory &playerInventory = player.inventory;
-				playerInventory.insert(selectedItemDefID, selectedItemInst.stackAmount);
-			}
-
-			selectedItemInst.defID = -1;
-
-			if (itemInventory.getOccupiedSlotCount() == 0)
-			{
-				GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType::Right);
-			}
-
-			// The list box item index is the # of remaining filled slots in the loot inventory up to this slot index.
-			const int listBoxItemIndex = itemInventory.getValidSlotCountBeforeIndex(lootInventorySlotIndex);
-			uiManager.eraseListBoxItem(listBoxElementInstID, listBoxItemIndex);
-		};
-
-		UiListBoxItem listBoxItem;
-		listBoxItem.init(itemDisplayName, std::nullopt, listBoxItemCallback);
-		uiManager.insertBackListBoxItem(listBoxElementInstID, std::move(listBoxItem));
-	}
-
-	// @todo sword cursor
-
-	uiManager.setContextEnabled(state.lootPopUpContextInstID, true);
-
-	GameWorldUI::onPauseChanged(true);
-}
-
-void GameWorldUI::showCampModal()
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	InputManager &inputManager = game.inputManager;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	const UiElementInstanceID campModalMessageBoxElementInstID = uiManager.getElementByName("GameWorldCampModalPopUpMessageBox");
-	uiManager.setMessageBoxTitleText(campModalMessageBoxElementInstID, GameWorldUiModel::getCampModalTitleText(exeData).c_str());
-	uiManager.setMessageBoxButtonText(campModalMessageBoxElementInstID, 0, GameWorldUiModel::getCampModalManualHoursText(exeData).c_str());
-	uiManager.setMessageBoxButtonText(campModalMessageBoxElementInstID, 1, GameWorldUiModel::getCampModalUntilHealedText(exeData).c_str());
-
-	uiManager.setContextEnabled(state.campModalContextInstID, true);
-	inputManager.setInputActionMapActive(InputActionMapName::Camping, true);
-	GameWorldUI::onPauseChanged(true);
-}
-
-void GameWorldUI::showCampManualHoursModal()
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	InputManager &inputManager = game.inputManager;
-	Renderer &renderer = game.renderer;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	state.campManualHoursInputText.clear();
-
-	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldCampManualHoursModalImage");
-	const Int2 imagePosition = GameWorldUiView::getInterfaceCenter(game);
-	uiManager.setTransformPosition(imageElementInstID, imagePosition);
-
-	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldCampManualHoursModalTextBox");
-	const Int2 textBoxPosition = imagePosition;
-	uiManager.setTransformPosition(textBoxElementInstID, textBoxPosition);
-	uiManager.setTextBoxText(textBoxElementInstID, GameWorldUiModel::getCampManualHoursModalText(exeData).c_str());
-	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
-
-	const UiElementInstanceID inputTextBoxElementInstID = uiManager.getElementByName(ElementName_CampManualHoursModalInputTextBox);
-	uiManager.setTransformPosition(inputTextBoxElementInstID, textBoxPosition + Int2(95, 0));
-	uiManager.setTextBoxText(inputTextBoxElementInstID, "");
-
-	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, true);
-
-	inputManager.setTextInputMode(true);
-}
-
 void GameWorldUI::showPlayerHurt()
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	state.playerHurtRemainingSeconds = 1.0 / ArenaRenderUtils::FRAMES_PER_SECOND;
-}
-
-void GameWorldUI::setConversationMessageBoxInputActionMapActive(const char *mapName)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-
-	constexpr const char *npcMapNames[] =
-	{
-		InputActionMapName::EquipmentStore,
-		InputActionMapName::EquipmentStoreBuy,
-		InputActionMapName::MagesGuild,
-		InputActionMapName::MagesGuildBuy,
-		InputActionMapName::MagesGuildSteal,
-		InputActionMapName::NpcGeneral,
-		InputActionMapName::NpcRumors,
-		InputActionMapName::Tavern,
-		InputActionMapName::TavernRumors,
-		InputActionMapName::Temple
-	};
-
-	for (const char *npcMapName : npcMapNames)
-	{
-		const bool shouldSetActive = !String::isNullOrEmpty(mapName) && StringView::equals(npcMapName, mapName);
-		inputManager.setInputActionMapActive(npcMapName, shouldSetActive);
-	}
-}
-
-void GameWorldUI::addConversationMessageBoxInputActionListeners(const char *mapName)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-	UiManager &uiManager = game.uiManager;
-
-	const char *contextName = ContextName_ConversationTopicsModalPopUp;
-
-	const GameState &gameState = game.gameState;
-	const Player &player = game.player;
-	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
-
-	if (StringView::equals(mapName, InputActionMapName::EquipmentStore))
-	{
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreBuy, GameWorldUI::onEquipmentStoreBuyInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreSell, GameWorldUI::onEquipmentStoreSellInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreRepair, GameWorldUI::onEquipmentStoreRepairInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreSteal, GameWorldUI::onEquipmentStoreStealInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreExit, GameWorldUI::onEquipmentStoreExitInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::EquipmentStoreBuy))
-	{
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreBuyWeapon, GameWorldUI::onEquipmentStoreBuyWeaponInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::EquipmentStoreBuyArmor, GameWorldUI::onEquipmentStoreBuyArmorInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::MagesGuild))
-	{
-		uiManager.addInputActionListener(InputActionName::MagesGuildBuy, GameWorldUI::onMagesGuildBuyInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::MagesGuildDetectMagic, GameWorldUI::onMagesGuildDetectMagicInputAction, contextName, inputManager);
-
-		if (charClassDef.castsMagic)
-		{
-			uiManager.addInputActionListener(InputActionName::MagesGuildSpellmaker, GameWorldUI::onMagesGuildSpellmakerInputAction, contextName, inputManager);
-		}
-
-		uiManager.addInputActionListener(InputActionName::MagesGuildSteal, GameWorldUI::onMagesGuildStealInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::MagesGuildExit, GameWorldUI::onMagesGuildExitInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::MagesGuildBuy))
-	{
-		uiManager.addInputActionListener(InputActionName::MagesGuildBuyPotions, GameWorldUI::onMagesGuildBuyPotionsInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::MagesGuildBuyMagicItems, GameWorldUI::onMagesGuildBuyMagicItemsInputAction, contextName, inputManager);
-
-		if (charClassDef.castsMagic)
-		{
-			uiManager.addInputActionListener(InputActionName::MagesGuildBuySpells, GameWorldUI::onMagesGuildBuySpellsInputAction, contextName, inputManager);
-		}
-	}
-	else if (StringView::equals(mapName, InputActionMapName::MagesGuildSteal))
-	{
-		uiManager.addInputActionListener(InputActionName::MagesGuildStealPotions, GameWorldUI::onMagesGuildStealPotionsInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::MagesGuildStealMagicItems, GameWorldUI::onMagesGuildStealMagicItemsInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::NpcGeneral))
-	{
-		uiManager.addInputActionListener(InputActionName::NpcWhoAreYou, GameWorldUI::onNpcWhoAreYouInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::NpcWhereIs, GameWorldUI::onNpcWhereIsInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::NpcRumors, GameWorldUI::onNpcRumorsInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::NpcExit, GameWorldUI::onNpcExitInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::NpcRumors))
-	{
-		uiManager.addInputActionListener(InputActionName::NpcRumorsGeneral, GameWorldUI::onNpcRumorsGeneralInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::NpcRumorsWork, GameWorldUI::onNpcRumorsWorkInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::Tavern))
-	{
-		uiManager.addInputActionListener(InputActionName::TavernBuyDrinks, GameWorldUI::onTavernBuyDrinksInputAction, contextName, inputManager);
-
-		if (!gameState.canUseTavernRentedRoomForCamping())
-		{
-			uiManager.addInputActionListener(InputActionName::TavernGetRoom, GameWorldUI::onTavernGetRoomInputAction, contextName, inputManager);
-			uiManager.addInputActionListener(InputActionName::TavernSneakIntoRoom, GameWorldUI::onTavernSneakIntoRoomInputAction, contextName, inputManager);
-		}
-
-		uiManager.addInputActionListener(InputActionName::TavernRumors, GameWorldUI::onTavernRumorsInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::TavernExit, GameWorldUI::onTavernExitInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::TavernRumors))
-	{
-		uiManager.addInputActionListener(InputActionName::TavernRumorsGeneral, GameWorldUI::onTavernRumorsGeneralInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::TavernRumorsWork, GameWorldUI::onTavernRumorsWorkInputAction, contextName, inputManager);
-	}
-	else if (StringView::equals(mapName, InputActionMapName::Temple))
-	{
-		uiManager.addInputActionListener(InputActionName::TempleBless, GameWorldUI::onTempleBlessInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::TempleCure, GameWorldUI::onTempleCureInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::TempleHeal, GameWorldUI::onTempleHealInputAction, contextName, inputManager);
-		uiManager.addInputActionListener(InputActionName::TempleExit, GameWorldUI::onTempleExitInputAction, contextName, inputManager);
-	}
-}
-
-void GameWorldUI::showConversationMessageBox(ConversationMessageBoxType messageBoxType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-	UiManager &uiManager = game.uiManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-
-	// The message box element is preserved between shows but hotkeys must be unregistered.
-	uiManager.clearInputActionListeners(ContextName_ConversationTopicsModalPopUp, inputManager);
-	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
-
-	const GameState &gameState = game.gameState;
-	const Player &player = game.player;
-
-	const bool isPaused = !game.shouldSimulateScene;
-	if (!isPaused)
-	{
-		state.dialogueStartPlayerEffectsState = player.effectsState;
-	}
-
-	const ConversationMessageBoxInitInfo conversationMessageBoxInitInfo = GetConversationMessageBoxInitInfo(messageBoxType, gameState, player);
-
-	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("GameWorldConversationTopicsModalMessageBox");
-	uiManager.setMessageBoxTitleText(messageBoxElementInstID, conversationMessageBoxInitInfo.titleText.c_str());
-
-	uiManager.clearMessageBoxButtons(messageBoxElementInstID);
-	uiManager.setMessageBoxButtonCount(messageBoxElementInstID, conversationMessageBoxInitInfo.buttonCount);
-	for (int i = 0; i < conversationMessageBoxInitInfo.buttonCount; i++)
-	{
-		uiManager.setMessageBoxButtonText(messageBoxElementInstID, i, conversationMessageBoxInitInfo.buttonTexts[i].c_str());
-		uiManager.setMessageBoxButtonCallback(messageBoxElementInstID, i, conversationMessageBoxInitInfo.buttonCallbacks[i]);
-	}
-
-	uiManager.addInputActionListener(InputActionName::Back, GameWorldUI::onCloseConversationInputAction, ContextName_ConversationTopicsModalPopUp, inputManager);
-
-	GameWorldUI::setShopkeeperPlayerGoldVisible(false);
-
-	const char *inputActionMapName = conversationMessageBoxInitInfo.inputActionMapName.c_str();
-	GameWorldUI::setConversationMessageBoxInputActionMapActive(inputActionMapName);
-
-	if (!String::isNullOrEmpty(inputActionMapName))
-	{
-		GameWorldUI::addConversationMessageBoxInputActionListeners(inputActionMapName);
-	}
-
-	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, true);
-
-	if (!isPaused)
-	{
-		GameWorldUI::onPauseChanged(true);
-	}
-}
-
-void GameWorldUI::showConversationListBox(ConversationListBoxType listBoxType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	InputManager &inputManager = game.inputManager;
-	UiManager &uiManager = game.uiManager;
-	DialogueManager &dialogueManager = game.dialogueManager;
-	TextureManager &textureManager = game.textureManager;
-	Renderer &renderer = game.renderer;
-
-	uiManager.clearContextElements(state.conversationListModalContextInstID, inputManager, renderer);
-	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
-
-	const GameState &gameState = game.gameState;
-	const MapType mapType = gameState.getActiveMapType();
-	const Player &player = game.player;
-	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
-	const ArenaTypes::Spellsg &standardSpells = binaryAssetLibrary.getStandardSpells();
-	const ExeData &exeData = binaryAssetLibrary.getExeData();
-	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
-	const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
-
-	const GameWorldPopUpClosedCallback returnToCitizenMessageBoxCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Citizen);
-	const GameWorldPopUpClosedCallback returnToEquipmentStoreMessageBoxCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Equipment);
-	const GameWorldPopUpClosedCallback returnToMagesGuildMessageBoxCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::MagesGuild);
-	const GameWorldPopUpClosedCallback returnToTavernMessageBoxCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Tavern);
-	const GameWorldPopUpClosedCallback returnToTempleMessageBoxCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Temple);
-
-	constexpr int sceneViewCenterY = ArenaRenderUtils::SCENE_VIEW_HEIGHT / 2;
-	constexpr int barterViewCenterY = 122 / 2;
-
-	int listBoxImageY = barterViewCenterY;
-	UiPivotType listBoxImagePivotType = UiPivotType::Middle;
-	std::string listBoxTextureName;
-	Int2 listBoxPositionOffset;
-	std::string listBoxFontName;
-	int listBoxTextureWidth = 0;
-	int listBoxTextureHeight = 0;
-	std::vector<int> listBoxColumnPixelXOffsets = { 0 };
-	Int2 listBoxButtonUpPositionOffset;
-	Int2 listBoxButtonDownPositionOffset;
-	std::vector<std::vector<std::string>> listBoxItemTextColumns;
-	std::vector<UiListBoxItemCallback> listBoxItemCallbacks;
-	bool shouldShowPlayerGold = true;
-
-	switch (listBoxType)
-	{
-	case ConversationListBoxType::CitizenWhereIs:
-	{
-		listBoxImageY = 0;
-		listBoxImagePivotType = UiPivotType::Top;
-		listBoxTextureName = ArenaTextureName::PopUp11;
-		listBoxPositionOffset = Int2(28, 20);
-		listBoxFontName = ArenaFontName::Arena;
-		listBoxTextureWidth = 185;
-		listBoxTextureHeight = 81;
-		listBoxButtonUpPositionOffset = Int2(9, 7);
-		listBoxButtonDownPositionOffset = Int2(9, 102);
-		shouldShowPlayerGold = false;
-
-		const double ceilingScale = gameState.getActiveCeilingScale();
-		const WorldInt3 playerWorldVoxel = VoxelUtils::pointToVoxel(player.getEyePosition(), ceilingScale);
-
-		if (state.dialogueWhereIsDetailEntries.empty())
-		{
-			std::vector<DialogueDirectionsEntry> directionsEntries;
-			if (mapType == MapType::City)
-			{
-				directionsEntries = dialogueManager.cityDirectionsEntries;
-			}
-			else if (mapType == MapType::Wilderness)
-			{
-				directionsEntries = dialogueManager.wildernessDirectionsEntries;
-			}
-
-			for (int i = 0; i < static_cast<int>(directionsEntries.size()); i++)
-			{
-				const DialogueDirectionsEntry &directionsEntry = directionsEntries[i];
-				listBoxItemTextColumns.emplace_back(std::vector<std::string> { directionsEntry.displayString });
-				listBoxItemCallbacks.emplace_back(GameWorldUI::makeDirectionsEntryCallback(directionsEntry));
-			}
-		}
-		else
-		{
-			for (const DialogueDirectionsDetailEntry &detailEntry : state.dialogueWhereIsDetailEntries)
-			{
-				listBoxItemTextColumns.emplace_back(std::vector<std::string> { detailEntry.buildingName });
-				listBoxItemCallbacks.emplace_back(GameWorldUI::makeDirectionsDetailEntryCallback(detailEntry));
-			}
-
-			state.dialogueWhereIsDetailEntries.clear();
-		}
-
-		break;
-	}
-	case ConversationListBoxType::EquipmentWeapons:
-	{
-		listBoxTextureName = ArenaTextureName::PopUp3;
-		listBoxPositionOffset = Int2(30, 28);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 275;
-		listBoxTextureHeight = 72;
-		listBoxColumnPixelXOffsets = { 0, 170, 197, 218, 253 };
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 104);
-
-		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
-			[](const ItemDefinition &itemDef)
-		{
-			return itemDef.type == ItemType::Weapon;
-		});
-
-		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
-		{
-			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
-			const WeaponItemDefinition &sourceWeaponDef = sourceItemDef.weapon;
-			const std::string weaponDisplayName = sourceItemDef.getDisplayNameWithoutQty();
-			const int weaponHandedness = sourceWeaponDef.handCount;
-			const double weaponWeightKgs = sourceItemDef.getWeight();
-			const int weaponPrice = sourceItemDef.getGoldValue();
-
-			const std::string weaponHandednessString = String::format("%-8d", weaponHandedness);
-			const std::string weaponWeightString = String::format("%-.1f", weaponWeightKgs);
-			const std::string weaponPriceString = String::format("%10d", weaponPrice);
-			const std::string weaponPriceUnitString = "gp";
-			std::vector<std::string> weaponTextColumns = { weaponDisplayName, weaponHandednessString, weaponWeightString, weaponPriceString, weaponPriceUnitString };
-			listBoxItemTextColumns.emplace_back(std::move(weaponTextColumns));
-
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, weaponPrice, ConversationMessageBoxType::Equipment));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::EquipmentArmor:
-	{
-		listBoxTextureName = ArenaTextureName::PopUp4;
-		listBoxPositionOffset = Int2(30, 28);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 275;
-		listBoxTextureHeight = 72;
-		listBoxColumnPixelXOffsets = { 0, 154, 203, 218, 253 };
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 104);
-
-		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
-			[](const ItemDefinition &itemDef)
-		{
-			return (itemDef.type == ItemType::Armor) || (itemDef.type == ItemType::Shield);
-		});
-
-		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
-		{
-			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
-			const ArmorItemDefinition &sourceArmorDef = sourceItemDef.armor;
-			const std::string armorDisplayName = sourceItemDef.getDisplayNameWithoutQty();
-			const double armorWeightKgs = sourceItemDef.getWeight();
-			const int armorPrice = sourceItemDef.getGoldValue();
-
-			DebugAssertIndex(exeData.equipment.bodyPartNames, sourceArmorDef.typeID);
-			const std::string armorProtectedBodyPartString = exeData.equipment.bodyPartNames[sourceArmorDef.typeID];
-			const std::string armorWeightString = String::format("%-.1f", armorWeightKgs);
-			const std::string armorPriceString = String::format("%10d", armorPrice);
-			const std::string armorPriceUnitString = "gp";
-			std::vector<std::string> armorTextColumns = { armorDisplayName, armorProtectedBodyPartString, armorWeightString, armorPriceString, armorPriceUnitString };
-			listBoxItemTextColumns.emplace_back(std::move(armorTextColumns));
-
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, armorPrice, ConversationMessageBoxType::Equipment));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::EquipmentSell:
-	{
-		listBoxTextureName = ArenaTextureName::ContainerInventory;
-		listBoxPositionOffset = Int2(29, 24);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 155;
-		listBoxTextureHeight = 56;
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		std::vector<int> playerInventorySlotIndices;
-		for (int i = 0; i < player.inventory.getTotalSlotCount(); i++)
-		{
-			const ItemInstance &itemInst = player.inventory.getSlot(i);
-			if (itemInst.isValid())
-			{
-				playerInventorySlotIndices.emplace_back(i);
-			}
-		}
-
-		for (const int inventorySlotIndex : playerInventorySlotIndices)
-		{
-			const ItemInstance &sourceItemInst = player.inventory.getSlot(inventorySlotIndex);
-			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemInst.defID);
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { sourceItemDef.getDisplayNameWithoutQty() });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeShopkeeperItemSellCallback(inventorySlotIndex));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::EquipmentRepair:
-	{
-		listBoxTextureName = ArenaTextureName::ContainerInventory;
-		listBoxPositionOffset = Int2(29, 24);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 155;
-		listBoxTextureHeight = 56;
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		std::vector<int> playerInventorySlotIndices;
-		for (int i = 0; i < player.inventory.getTotalSlotCount(); i++)
-		{
-			const ItemInstance &itemInst = player.inventory.getSlot(i);
-			if (itemInst.isValid())
-			{
-				const ItemDefinition &itemDef = itemLibrary.getDefinition(itemInst.defID);
-				const bool isValidItemForRepair = ItemTypeFlags(itemDef.type).any(ItemType::Weapon | ItemType::Armor | ItemType::Shield);
-				if (isValidItemForRepair)
-				{
-					playerInventorySlotIndices.emplace_back(i);
-				}
-			}
-		}
-
-		for (const int inventorySlotIndex : playerInventorySlotIndices)
-		{
-			const ItemInstance &sourceItemInst = player.inventory.getSlot(inventorySlotIndex);
-			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemInst.defID);
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { sourceItemDef.getDisplayNameWithoutQty() });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeShopkeeperItemRepairCallback(inventorySlotIndex));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::MagesGuildPotions:
-	{
-		listBoxTextureName = ArenaTextureName::ContainerInventory;
-		listBoxPositionOffset = Int2(29, 24);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 150;
-		listBoxTextureHeight = 56;
-		listBoxColumnPixelXOffsets = { 0, 123 };
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
-			[](const ItemDefinition &itemDef)
-		{
-			return itemDef.type == ItemType::Consumable;
-		});
-
-		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
-		{
-			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
-			const std::string consumableDisplayName = String::format("%.28s", sourceItemDef.getDisplayNameWithoutQty().c_str());
-			const int consumableGoldPrice = sourceItemDef.getGoldValue();
-			const std::string consumableGoldPriceString = String::format("%d gp", consumableGoldPrice);
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { consumableDisplayName, consumableGoldPriceString });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, consumableGoldPrice, ConversationMessageBoxType::MagesGuild));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::MagesGuildMagicItems:
-	{
-		listBoxTextureName = ArenaTextureName::PopUp7;
-		listBoxPositionOffset = Int2(30, 28);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 270;
-		listBoxTextureHeight = 72;
-		listBoxColumnPixelXOffsets = { 0, 180 };
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 104);
-
-		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
-			[](const ItemDefinition &itemDef)
-		{
-			return (itemDef.type == ItemType::Accessory) || (itemDef.type == ItemType::Trinket);
-		});
-
-		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
-		{
-			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
-			const std::string sourceItemDisplayName = String::format("%.30s", sourceItemDef.getDisplayNameWithoutQty().c_str());
-			const int sourceItemGoldPrice = sourceItemDef.getGoldValue();
-
-			const std::string sourceItemGoldPriceString = String::format("%d gp", sourceItemGoldPrice);
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { sourceItemDisplayName, sourceItemGoldPriceString });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, sourceItemGoldPrice, ConversationMessageBoxType::MagesGuild));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::MagesGuildSpells:
-	{
-		listBoxTextureName = ArenaTextureName::ContainerInventory;
-		listBoxPositionOffset = Int2(29, 24);
-		listBoxFontName = ArenaFontName::Teeny;
-		listBoxTextureWidth = 150;
-		listBoxTextureHeight = 56;
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		std::vector<std::string> spellNames;
-		for (const ArenaTypes::SpellData &spellData : standardSpells)
-		{
-			std::string spellName(spellData.name.data());
-			if (!spellName.empty())
-			{
-				spellNames.emplace_back(std::move(spellName));
-			}
-		}
-
-		for (int i = 0; i < static_cast<int>(spellNames.size()); i++)
-		{
-			const std::string &spellName = spellNames[i];
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { spellName });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeMagesGuildSpellPurchaseCallback(spellName));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::TavernDrinks:
-	{
-		listBoxTextureName = ArenaTextureName::PopUp5;
-		listBoxPositionOffset = Int2(29, 24);
-		listBoxFontName = ArenaFontName::Arena;
-		listBoxTextureWidth = 155;
-		listBoxTextureHeight = 54;
-		listBoxColumnPixelXOffsets = { 0, 120 };
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		Span<const std::string> drinkNames = exeData.services.tavernDrinks;
-		Span<const uint8_t> drinkGoldPrices = exeData.services.tavernDrinkGoldPrices;
-
-		const LocationDefinition &locationDef = gameState.getLocationDefinition();
-		const LocationCityDefinition &locationCityDef = locationDef.city;
-		ArenaRandom tempRandom(locationCityDef.citySeed); // @todo use interior seed from the entrance XY
-
-		constexpr int maxAvailableDrinkCount = 10;
-		std::vector<int> availableDrinkIndices(drinkNames.getCount());
-		std::iota(availableDrinkIndices.begin(), availableDrinkIndices.end(), 0);
-		RandomUtils::shuffle<int>(availableDrinkIndices, tempRandom);
-		availableDrinkIndices.resize(maxAvailableDrinkCount);
-
-		for (int i = 0; i < static_cast<int>(availableDrinkIndices.size()); i++)
-		{
-			const int drinkIndex = availableDrinkIndices[i];
-			const std::string &drinkName = drinkNames[drinkIndex];
-			const int drinkGoldPrice = drinkGoldPrices[drinkIndex];
-			const std::string drinkNameTruncated = String::format("%.22s", drinkName.c_str());
-			const std::string drinkGoldPriceString = String::format("%d gp", drinkGoldPrice);
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { drinkNameTruncated, drinkGoldPriceString });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeTavernDrinkPurchaseCallback(drinkName, drinkGoldPrice));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::TavernRooms:
-	{
-		listBoxTextureName = ArenaTextureName::ContainerInventory;
-		listBoxPositionOffset = Int2(29, 36);
-		listBoxFontName = ArenaFontName::A;
-		listBoxTextureWidth = 170;
-		listBoxTextureHeight = 44;
-		listBoxColumnPixelXOffsets = { 0, 112 };
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		Span<const std::string> roomTypeNames = exeData.services.tavernRoomTypes;
-		constexpr int roomGoldPricesPerDay[] = { 10, 20, 35, 50, 75 }; // @todo get from ExeData
-
-		for (int i = 0; i < roomTypeNames.getCount(); i++)
-		{
-			const int roomType = i;
-			const std::string roomTypeName = String::format("%.13s", roomTypeNames[i].c_str());
-			const int baseRoomGoldPrice = roomGoldPricesPerDay[i];
-			const int roomRentDayCount = 1;
-			const int calculatedRoomGoldPrice = baseRoomGoldPrice * roomRentDayCount;
-			const std::string roomGoldPriceString = String::format("%d gp", calculatedRoomGoldPrice);
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { roomTypeName, roomGoldPriceString });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeTavernRoomPurchaseCallback(roomType, calculatedRoomGoldPrice));
-		}
-
-		break;
-	}
-	case ConversationListBoxType::TempleCuring:
-	{
-		listBoxTextureName = ArenaTextureName::ContainerInventory;
-		listBoxPositionOffset = Int2(29, 24);
-		listBoxFontName = ArenaFontName::Arena;
-		listBoxTextureWidth = 155;
-		listBoxTextureHeight = 65;
-		listBoxButtonUpPositionOffset = Int2(9, 9);
-		listBoxButtonDownPositionOffset = Int2(9, 82);
-
-		if (player.effectsState.isDiseased())
-		{
-			listBoxItemTextColumns.emplace_back(std::vector<std::string> { exeData.status.effectNames[0] });
-			listBoxItemCallbacks.emplace_back(GameWorldUI::makeTempleCurePurchaseCallback());
-		}
-
-		break;
-	}
-	default:
-		DebugNotImplemented();
-		break;
-	}
-
-	const TextureAsset listBoxTextureAsset(listBoxTextureName);
-	const TextureAsset listBoxPaletteAsset = GameWorldUiView::getPaletteTextureAsset();
-	const UiTextureID listBoxTextureID = uiManager.getOrAddTexture(listBoxTextureAsset, listBoxPaletteAsset, textureManager, renderer);
-
-	UiElementInitInfo listBoxImageElementInitInfo;
-	listBoxImageElementInitInfo.name = "GameWorldConversationModalListBoxImage";
-	listBoxImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, listBoxImageY);
-	listBoxImageElementInitInfo.pivotType = listBoxImagePivotType;
-	const UiElementInstanceID listBoxImageElementInstID = uiManager.createImage(listBoxImageElementInitInfo, listBoxTextureID, state.conversationListModalContextInstID, renderer);
-	const Rect listBoxImageGlobalRect = uiManager.getTransformGlobalRect(listBoxImageElementInstID);
-
-	UiElementInitInfo listBoxElementInitInfo;
-	listBoxElementInitInfo.name = ElementName_ConversationListModalListBox;
-	listBoxElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxPositionOffset;
-	listBoxElementInitInfo.pivotType = UiPivotType::TopLeft;
-	listBoxElementInitInfo.drawOrder = 1;
-
-	UiListBoxInitInfo listBoxInitInfo;
-	listBoxInitInfo.textureWidth = listBoxTextureWidth;
-	listBoxInitInfo.textureHeight = listBoxTextureHeight;
-	listBoxInitInfo.columnPixelXOffsets = listBoxColumnPixelXOffsets;
-	listBoxInitInfo.itemPixelSpacing = 0;
-	listBoxInitInfo.fontName = listBoxFontName;
-	listBoxInitInfo.defaultTextColor = Color(190, 113, 0);
-	listBoxInitInfo.highlightedTextColor = Color(251, 239, 77);
-	const UiElementInstanceID listBoxElementInstID = uiManager.createListBox(listBoxElementInitInfo, listBoxInitInfo, state.conversationListModalContextInstID, renderer);
-
-	for (int i = 0; i < static_cast<int>(listBoxItemTextColumns.size()); i++)
-	{
-		UiListBoxItem listBoxItem;
-		listBoxItem.textColumns = listBoxItemTextColumns[i];
-		listBoxItem.callback = listBoxItemCallbacks[i];
-		uiManager.insertBackListBoxItem(listBoxElementInstID, std::move(listBoxItem));
-	}
-
-	UiButtonCallback listBoxUpButtonCallback = [&uiManager, listBoxElementInstID](MouseButtonType)
-	{
-		uiManager.scrollListBoxUp(listBoxElementInstID);
-	};
-
-	UiButtonCallback listBoxDownButtonCallback = [&uiManager, listBoxElementInstID](MouseButtonType)
-	{
-		uiManager.scrollListBoxDown(listBoxElementInstID);
-	};
-
-	UiElementInitInfo listBoxUpButtonElementInitInfo;
-	listBoxUpButtonElementInitInfo.name = "GameWorldConversationModalListBoxUpButton";
-	listBoxUpButtonElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxButtonUpPositionOffset;
-	listBoxUpButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	listBoxUpButtonElementInitInfo.size = Int2(9, 9);
-
-	UiButtonInitInfo listBoxUpButtonInitInfo;
-	listBoxUpButtonInitInfo.callback = listBoxUpButtonCallback;
-	uiManager.createButton(listBoxUpButtonElementInitInfo, listBoxUpButtonInitInfo, state.conversationListModalContextInstID);
-
-	UiElementInitInfo listBoxDownButtonElementInitInfo;
-	listBoxDownButtonElementInitInfo.name = "GameWorldConversationModalListBoxDownButton";
-	listBoxDownButtonElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxButtonDownPositionOffset;
-	listBoxDownButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	listBoxDownButtonElementInitInfo.size = listBoxUpButtonElementInitInfo.size;
-
-	UiButtonInitInfo listBoxDownButtonInitInfo;
-	listBoxDownButtonInitInfo.callback = listBoxDownButtonCallback;
-	uiManager.createButton(listBoxDownButtonElementInitInfo, listBoxDownButtonInitInfo, state.conversationListModalContextInstID);
-
-	UiElementInitInfo backButtonElementInitInfo;
-	backButtonElementInitInfo.name = "GameWorldConversationModalBackButton";
-	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
-	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
-
-	UiButtonInitInfo backButtonInitInfo;
-	backButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
-	backButtonInitInfo.callback = GameWorldUI::onCloseConversationButtonSelected;
-	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.conversationListModalContextInstID);
-
-	InputActionCallback backInputActionCallback = [](const InputActionCallbackValues &values)
-	{
-		if (values.performed)
-		{
-			GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Right);
-		}
-	};
-
-	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, ContextName_ConversationListModalPopUp, inputManager);
-
-	MouseScrollChangedCallback mouseScrollChangedListener = [&uiManager, listBoxElementInstID](Game &game, MouseWheelScrollType type, Int2 position)
-	{
-		if (type == MouseWheelScrollType::Down)
-		{
-			uiManager.scrollListBoxDown(listBoxElementInstID);
-		}
-		else if (type == MouseWheelScrollType::Up)
-		{
-			uiManager.scrollListBoxUp(listBoxElementInstID);
-		}
-	};
-
-	uiManager.addMouseScrollChangedListener(mouseScrollChangedListener, ContextName_ConversationListModalPopUp, inputManager);
-
-	GameWorldUI::setShopkeeperPlayerGoldVisible(shouldShowPlayerGold);
-
-	uiManager.setContextEnabled(state.conversationListModalContextInstID, true);
-}
-
-void GameWorldUI::showShopkeeperBackground(const char *titleText)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	Renderer &renderer = game.renderer;
-
-	const bool shouldUseSmallerFont = std::strlen(titleText) >= 32;
-	const char *fontName = ArenaFontName::C;
-	if (shouldUseSmallerFont)
-	{
-		fontName = ArenaFontName::Arena;
-	}
-
-	const UiElementInstanceID titleTextBoxElementInstID = uiManager.getElementByName("GameWorldShopkeeperBackgroundTitleTextBox");
-	uiManager.setTextBoxText(titleTextBoxElementInstID, titleText);
-	uiManager.setTextBoxFont(titleTextBoxElementInstID, fontName);
-	uiManager.shrinkTextBoxToFit(titleTextBoxElementInstID, renderer);
-
-	uiManager.setContextEnabled(state.shopkeeperBgContextInstID, true);
 }
 
 int GameWorldUI::getCurrentServiceQuality(ArenaRandom &arenaRandom)
@@ -2173,400 +1291,6 @@ ConversationVendorPersonality GameWorldUI::getCurrentVendorPersonality(int servi
 	}
 
 	return personality;
-}
-
-GameWorldPopUpClosedCallback GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType messageBoxType)
-{
-	return [messageBoxType]()
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(messageBoxType);
-	};
-}
-
-void GameWorldUI::setShopkeeperPlayerGoldVisible(bool visible)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	Renderer &renderer = game.renderer;
-
-	UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_PlayerGoldTextBox);
-	if (textBoxElementInstID < 0)
-	{
-		UiElementInitInfo textBoxElementInitInfo;
-		textBoxElementInitInfo.name = ElementName_PlayerGoldTextBox;
-		textBoxElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, 160);
-		textBoxElementInitInfo.pivotType = UiPivotType::Middle;
-		textBoxElementInitInfo.drawOrder = 1;
-
-		UiTextBoxInitInfo textBoxInitInfo;
-		textBoxInitInfo.worstCaseText = TextRenderUtils::makeWorstCaseText(15);
-		textBoxInitInfo.fontName = ArenaFontName::A;
-		textBoxInitInfo.defaultColor = Color(28, 89, 125);
-		textBoxInitInfo.alignment = TextAlignment::MiddleCenter;
-		textBoxElementInstID = uiManager.createTextBox(textBoxElementInitInfo, textBoxInitInfo, state.shopkeeperBgContextInstID, renderer);
-	}
-
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const Player &player = game.player;
-	const std::string text = String::format("%s%d", exeData.services.playerGoldRemaining.c_str(), player.gold);
-	uiManager.setTextBoxText(textBoxElementInstID, text.c_str());
-	uiManager.setElementActive(textBoxElementInstID, visible);
-}
-
-UiButtonCallback GameWorldUI::makeDirectionsEntryCallback(const DialogueDirectionsEntry &entry)
-{
-	return [entry](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		GameState &gameState = game.gameState;
-		const double ceilingScale = gameState.getActiveCeilingScale();
-		const Player &player = game.player;
-		const WorldInt3 playerWorldVoxel = VoxelUtils::pointToVoxel(player.getEyePosition(), ceilingScale);
-		const MapType mapType = gameState.getActiveMapType();
-		DialogueManager &dialogueManager = game.dialogueManager;
-		const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Citizen);
-
-		if (entry.showsDetailList)
-		{
-			if (mapType == MapType::Wilderness)
-			{
-				GameWorldUI::showTextPopUp(exeData.services.citizenRumorsModalWorkAskInTown.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, popUpClosedCallback);
-			}
-			else
-			{
-				state.dialogueWhereIsDetailEntries = GetDirectionsDetailEntries(entry.menuType, voxelChunkManager);
-				GameWorldUI::showConversationListBox(ConversationListBoxType::CitizenWhereIs);
-			}
-		}
-		else
-		{
-			std::string text;
-			if ((mapType == MapType::Wilderness) && entry.isCityOnly())
-			{
-				text = exeData.dialogue.directionIsCityOnly;
-			}
-			else
-			{
-				const std::vector<DialogueDirectionsDetailEntry> detailEntries = GetDirectionsDetailEntries(entry.menuType, voxelChunkManager);
-				const DialogueDirectionsDetailEntry *nearestDetailEntry = nullptr;
-				const int nearestDetailEntryIndex = GetNearestDirectionsDetailEntryIndex(detailEntries, playerWorldVoxel, voxelChunkManager);
-				if (nearestDetailEntryIndex >= 0)
-				{
-					nearestDetailEntry = &detailEntries[nearestDetailEntryIndex];
-				}
-
-				bool isEntryValidForAutomap;
-				text = GetSubstitutedTextForDirectionsEntry(nearestDetailEntry, playerWorldVoxel, dialogueManager, &isEntryValidForAutomap);
-
-				if (isEntryValidForAutomap)
-				{
-					DebugAssert(nearestDetailEntry != nullptr);
-					gameState.addAutomapDirectionsDetailEntry(nearestDetailEntry->buildingName, nearestDetailEntry->entranceWorldVoxel);
-				}
-			}
-
-			GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, popUpClosedCallback);
-		}
-	};
-}
-
-UiButtonCallback GameWorldUI::makeDirectionsDetailEntryCallback(const DialogueDirectionsDetailEntry &detailEntry)
-{
-	return [detailEntry](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		GameState &gameState = game.gameState;
-		const double ceilingScale = gameState.getActiveCeilingScale();
-		const Player &player = game.player;
-		const WorldInt3 playerWorldVoxel = VoxelUtils::pointToVoxel(player.getEyePosition(), ceilingScale);
-		DialogueManager &dialogueManager = game.dialogueManager;
-		const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
-
-		const Span<const DialogueDirectionsDetailEntry> detailEntries(&detailEntry, 1);
-		const DialogueDirectionsDetailEntry *nearestDetailEntry = nullptr;
-		const int nearestDetailEntryIndex = GetNearestDirectionsDetailEntryIndex(detailEntries, playerWorldVoxel, voxelChunkManager);
-		if (nearestDetailEntryIndex >= 0)
-		{
-			nearestDetailEntry = &detailEntry;
-		}
-
-		bool isEntryValidForAutomap;
-		const std::string text = GetSubstitutedTextForDirectionsEntry(nearestDetailEntry, playerWorldVoxel, dialogueManager, &isEntryValidForAutomap);
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Citizen);
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, popUpClosedCallback);
-
-		if (isEntryValidForAutomap)
-		{
-			DebugAssert(nearestDetailEntry != nullptr);
-			gameState.addAutomapDirectionsDetailEntry(nearestDetailEntry->buildingName, nearestDetailEntry->entranceWorldVoxel);
-		}
-	};
-}
-
-UiButtonCallback GameWorldUI::makeShopkeeperItemPurchaseCallback(ItemDefinitionID itemDefID, int itemGoldPrice, ConversationMessageBoxType returnMessageBoxType)
-{
-	return [itemDefID, itemGoldPrice, returnMessageBoxType](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(returnMessageBoxType);
-
-		const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
-		const ItemDefinition &selectedItemDef = itemLibrary.getDefinition(itemDefID);
-		const std::string selectedItemDisplayName = selectedItemDef.getDisplayNameWithoutQty();
-
-		Player &player = game.player;
-		ItemInventory &playerInventory = player.inventory;
-		const bool canPlayerAffordPurchase = player.gold >= itemGoldPrice;
-		if (canPlayerAffordPurchase)
-		{
-			playerInventory.insert(itemDefID);
-			player.gold -= itemGoldPrice;
-
-			const std::string text = String::format("Bought %s for %d gold.", selectedItemDisplayName.c_str(), itemGoldPrice);
-			GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-		}
-		else
-		{
-			const std::string text = String::format("%s is too expensive.", selectedItemDisplayName.c_str());
-			GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-		}
-	};
-}
-
-UiButtonCallback GameWorldUI::makeShopkeeperItemSellCallback(int playerInventorySlotIndex)
-{
-	return [playerInventorySlotIndex](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Equipment);
-
-		Player &player = game.player;
-		ItemInventory &playerInventory = player.inventory;
-		ItemInstance &selectedItemInst = playerInventory.getSlot(playerInventorySlotIndex);
-		const bool isSelectedItemEquipped = selectedItemInst.isEquipped;
-
-		const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
-		const ItemDefinition &selectedItemDef = itemLibrary.getDefinition(selectedItemInst.defID);
-		const std::string selectedItemDisplayName = selectedItemDef.getDisplayNameWithoutQty();
-		const int selectedItemGoldValue = selectedItemDef.getGoldValue();
-		const int selectedItemGoldValueForSelling = (3 * selectedItemGoldValue) / 4; // 75%
-
-		player.gold += selectedItemGoldValueForSelling;
-		selectedItemInst.clear();
-		playerInventory.compact();
-
-		if (isSelectedItemEquipped)
-		{
-			if (selectedItemDef.type == ItemType::Weapon)
-			{
-				// Reset weapon animation.
-				player.setWeaponAnimationFromItem(player.getEquippedWeaponItemDefID());
-			}
-		}
-
-		const std::string text = String::format("Sold %s for %d gold.", selectedItemDisplayName.c_str(), selectedItemGoldValueForSelling);
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-	};
-}
-
-UiButtonCallback GameWorldUI::makeShopkeeperItemRepairCallback(int playerInventorySlotIndex)
-{
-	return [playerInventorySlotIndex](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		const std::string text = "Repairing not implemented.";
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Equipment);
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-	};
-}
-
-UiButtonCallback GameWorldUI::makeMagesGuildSpellPurchaseCallback(const std::string &spellName)
-{
-	return [spellName](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		const std::string text = "Spells not implemented.";
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::MagesGuild);
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-	};
-}
-
-UiButtonCallback GameWorldUI::makeTavernDrinkPurchaseCallback(const std::string &drinkName, int drinkGoldPrice)
-{
-	return [drinkName, drinkGoldPrice](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		const GameWorldPopUpClosedCallback returnToTavernMessageBoxCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Tavern);
-
-		Player &player = game.player;
-
-		std::string text;
-		GameWorldPopUpClosedCallback popUpClosedCallback;
-		if (player.gold >= drinkGoldPrice)
-		{
-			player.gold -= drinkGoldPrice;
-
-			std::string consumeDrinkText = String::replace(exeData.services.tavernConsumeDrink, "%s", drinkName);
-			text = String::distributeNewlines(consumeDrinkText, 60);
-
-			popUpClosedCallback = [&game, returnToTavernMessageBoxCallback]()
-			{
-				Player &player = game.player;
-				player.effectsState.applyDrink();
-
-				returnToTavernMessageBoxCallback();
-			};
-		}
-		else
-		{
-			text = String::format("%s is too expensive.", drinkName.c_str());
-			popUpClosedCallback = returnToTavernMessageBoxCallback;
-		}
-
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, popUpClosedCallback);
-	};
-}
-
-UiButtonCallback GameWorldUI::makeTavernRoomPurchaseCallback(int roomType, int goldPrice)
-{
-	return [roomType, goldPrice](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		GameState &gameState = game.gameState;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		const std::string &roomTypeName = exeData.services.tavernRoomTypes[roomType];
-
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Tavern);
-
-		Player &player = game.player;
-
-		std::string text;
-		if (player.gold >= goldPrice)
-		{
-			player.gold -= goldPrice;
-
-			const int rentedRoomHours = 24;
-			gameState.setTavernRentedRoom(roomType, rentedRoomHours);
-
-			text = String::format(exeData.services.tavernRoomRented.c_str(), roomTypeName.c_str());
-		}
-		else
-		{
-			text = String::format("%s is too expensive.", roomTypeName.c_str());
-		}
-
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-	};
-}
-
-UiButtonCallback GameWorldUI::makeTempleCurePurchaseCallback()
-{
-	return [](MouseButtonType)
-	{
-		GameWorldUiState &state = GameWorldUI::state;
-		Game &game = *state.game;
-		UiManager &uiManager = game.uiManager;
-		uiManager.disableTopMostContext();
-
-		Player &player = game.player;
-		player.effectsState.cureDisease();
-
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		const std::string text = String::format(exeData.services.templeReceiveCuring.c_str(), player.firstName.c_str());
-		const GameWorldPopUpClosedCallback popUpClosedCallback = GameWorldUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Temple);
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, popUpClosedCallback);
-	};
-}
-
-void GameWorldUI::onPlayerStealItemSuccess(const ItemLibraryPredicate &stealableItemsPredicate, ConversationMessageBoxType mainMessageBoxType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-
-	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
-	const std::vector<ItemDefinitionID> stealableItemDefIDs = itemLibrary.getDefinitionIDsIf(stealableItemsPredicate);
-
-	Random &random = game.random;
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	const int stolenItemDefIdIndex = random.next(static_cast<int>(stealableItemDefIDs.size()));
-	const ItemDefinitionID stolenItemDefID = stealableItemDefIDs[stolenItemDefIdIndex];
-	const ItemDefinition &stolenItemDef = itemLibrary.getDefinition(stolenItemDefID);
-	const std::string itemName = stolenItemDef.getDisplayNameWithoutQty();
-	const std::string text = String::replace(exeData.services.equipmentStealSuccess, "%s", itemName.c_str());
-
-	Player &player = game.player;
-	player.inventory.insert(stolenItemDefID);
-
-	GameWorldPopUpClosedCallback callback = [mainMessageBoxType, &uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(mainMessageBoxType);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment, callback);
-}
-
-void GameWorldUI::onPlayerStealItemFailure()
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const std::string &text = exeData.services.tavernSneakIntoRoomUnsuccessful;
-	GameWorldPopUpClosedCallback callback = [&game, &uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-
-		GameState &gameState = game.gameState;
-		gameState.queueCityGuardEncounter(game, false);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment, callback);
 }
 
 bool GameWorldUI::isTriggerTextVisible()
@@ -2871,7 +1595,7 @@ void GameWorldUI::onMapButtonSelected(MouseButtonType mouseButtonType)
 
 		if (!text.empty())
 		{
-			GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment);
+			GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment);
 		}
 		else
 		{
@@ -2908,7 +1632,7 @@ void GameWorldUI::onStatusButtonSelected(MouseButtonType mouseButtonType)
 	}
 
 	const std::string text = GameWorldUiModel::getStatusButtonText(game);
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, GameWorldUiView::StatusPopUpTextAlignment);
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment);
 }
 
 void GameWorldUI::onMagicButtonSelected(MouseButtonType mouseButtonType)
@@ -3037,11 +1761,11 @@ void GameWorldUI::onCampButtonSelected(MouseButtonType mouseButtonType)
 
 	if (!text.empty())
 	{
-		GameWorldUI::showTextPopUp(text.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
+		GameWorldTextModalUI::show(text.c_str(), ArenaFontName::A, GameWorldUiView::StatusModalTextAlignment);
 	}
 	else
 	{
-		GameWorldUI::showCampModal();
+		GameWorldCampModalUI::show();
 	}
 }
 
@@ -3053,637 +1777,6 @@ void GameWorldUI::onScrollUpButtonSelected(MouseButtonType mouseButtonType)
 void GameWorldUI::onScrollDownButtonSelected(MouseButtonType mouseButtonType)
 {
 	// Nothing yet.
-}
-
-void GameWorldUI::onCloseConversationButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	DialogueManager &dialogueManager = game.dialogueManager;
-	state.dialogueWhereIsDetailEntries.clear();
-
-	// Have to check here since the real-time effects check doesn't handle coming out of UI.
-	const Player &player = game.player;
-	const bool isBecomingDrunk = player.effectsState.isDrunk() && !state.dialogueStartPlayerEffectsState.isDrunk();
-	if (isBecomingDrunk)
-	{
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		const Span<const std::string> effectNames = exeData.status.effectNames;
-		const std::string drunkText = GameWorldUiModel::getEffectTextBoxMessage(effectNames[5], exeData);
-		GameWorldUI::setEffectText(drunkText.c_str());
-	}
-
-	state.dialogueStartPlayerEffectsState.clear();
-
-	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
-	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
-	uiManager.setContextEnabled(state.shopkeeperBgContextInstID, false);
-	dialogueManager.endDialogue();
-	GameWorldUI::setConversationMessageBoxInputActionMapActive(nullptr);
-	GameWorldUI::onPauseChanged(false);
-}
-
-void GameWorldUI::onNpcWhoAreYouButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	DialogueManager &dialogueManager = game.dialogueManager;
-	uiManager.disableTopMostContext();
-
-	const EntityInstance &entityInst = dialogueManager.getEntityInstance();
-	EntityChunkManager &entityChunkManager = game.sceneManager.entityChunkManager;
-	EntityDialogueState &dialogueState = entityChunkManager.dialogueStates.get(entityInst.dialogueStateID);
-	const bool prevHasBeenIntroduced = dialogueState.hasBeenIntroduced;
-	if (!prevHasBeenIntroduced)
-	{
-		dialogueState.hasBeenIntroduced = true;
-	}
-
-	const int hasBeenIntroducedEntryOffset = prevHasBeenIntroduced ? 15 : 0;
-	const ArenaNpcPersonalityType personalityType = dialogueManager.getEntityPersonalityType();
-	const int entryIndex = 100 + hasBeenIntroducedEntryOffset + static_cast<int>(personalityType);
-	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryIndex);
-	const std::string text = dialogueManager.getSubstitutedText(entryValue.c_str());
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Citizen);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcWhereIsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const GameState &gameState = game.gameState;
-	const MapType mapType = gameState.getActiveMapType();
-	if (mapType == MapType::Interior)
-	{
-		if (gameState.isActiveMapNested())
-		{
-			const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-			const MapType exteriorMapType = gameState.getExteriorMapType();
-
-			std::string text;
-			if (exteriorMapType == MapType::City)
-			{
-				text = exeData.services.citizenRumorsModalWorkAskOutside;
-			}
-			else
-			{
-				text = exeData.services.citizenRumorsModalWorkAskInTown;
-			}
-
-			GameWorldPopUpClosedCallback callback = [&uiManager]()
-			{
-				uiManager.disableTopMostContext();
-				GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Citizen);
-			};
-
-			GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-		}
-		else
-		{
-			// Only in test interiors.
-			DebugLogWarning("No exterior map type available for Where is...");
-			GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Right);
-		}
-	}
-	else
-	{
-		GameWorldUI::showConversationListBox(ConversationListBoxType::CitizenWhereIs);
-	}
-}
-
-void GameWorldUI::onNpcRumorsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::CitizenRumors);
-}
-
-void GameWorldUI::onNpcRumorsGeneralButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	DialogueManager &dialogueManager = game.dialogueManager;
-	constexpr int uninterestingRumorEntryKey = 159;
-	constexpr int randomRumorEntryKey = 185;
-
-	Random &random = game.random;
-	int entryKey = uninterestingRumorEntryKey;
-	if (random.nextBool())
-	{
-		entryKey = randomRumorEntryKey;
-	}
-
-	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
-	const std::string text = dialogueManager.getSubstitutedText(entryValue.c_str());
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Citizen);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcRumorsWorkButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const GameState &gameState = game.gameState;
-	DialogueManager &dialogueManager = game.dialogueManager;
-
-	std::string dialogueStr;
-	if (gameState.getActiveMapType() == MapType::Wilderness || (gameState.isActiveMapNested() && gameState.getExteriorMapType() == MapType::Wilderness))
-	{
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		dialogueStr = exeData.services.citizenRumorsModalWorkAskInTown;
-	}
-	else
-	{
-		constexpr int noWorkEntryKey = 160;
-
-		// @todo actual work rumors, requires quest support
-		const int entryKey = noWorkEntryKey;
-
-		const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
-		dialogueStr = entryValue + " (quests not implemented)";
-	}
-
-	const std::string text = dialogueManager.getSubstitutedText(dialogueStr.c_str());
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Citizen);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcEquipmentBuyButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::EquipmentBuyItem);
-}
-
-void GameWorldUI::onNpcEquipmentSellButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::EquipmentSell);
-}
-
-void GameWorldUI::onNpcEquipmentRepairButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::EquipmentRepair);
-}
-
-void GameWorldUI::onNpcEquipmentStealButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	ArenaRandom &arenaRandom = game.arenaRandom;
-	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
-
-	const Player &player = game.player;
-	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
-	const bool isStealSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
-	if (isStealSuccessful)
-	{
-		ItemLibraryPredicate stealableItemsPredicate = [](const ItemDefinition &itemDef)
-		{
-			if (itemDef.type == ItemType::Armor)
-			{
-				return true;
-			}
-			else if (itemDef.type == ItemType::Weapon)
-			{
-				return true;
-			}
-			else if (itemDef.type == ItemType::Shield)
-			{
-				return true;
-			}
-			else
-			{
-				return false;
-			}
-		};
-
-		GameWorldUI::onPlayerStealItemSuccess(stealableItemsPredicate, ConversationMessageBoxType::Equipment);
-	}
-	else
-	{
-		GameWorldUI::onPlayerStealItemFailure();
-	}
-}
-
-void GameWorldUI::onNpcEquipmentBuyWeaponsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::EquipmentWeapons);
-}
-
-void GameWorldUI::onNpcEquipmentBuyArmorButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::EquipmentArmor);
-}
-
-void GameWorldUI::onNpcMagesGuildBuyButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::MagesGuildBuyItem);
-}
-
-void GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const std::string text = "Detect Magic not implemented.";
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::MagesGuild);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcMagesGuildSpellmakerButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const std::string text = "Spellmaker not implemented.";
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::MagesGuild);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcMagesGuildStealButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::MagesGuildSteal);
-}
-
-void GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::MagesGuildPotions);
-}
-
-void GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::MagesGuildMagicItems);
-}
-
-void GameWorldUI::onNpcMagesGuildBuySpellsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::MagesGuildSpells);
-}
-
-void GameWorldUI::onNpcMagesGuildStealPotionsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	ArenaRandom &arenaRandom = game.arenaRandom;
-	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
-
-	const Player &player = game.player;
-	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
-	const bool isStealSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
-	if (isStealSuccessful)
-	{
-		ItemLibraryPredicate stealableItemsPredicate = [](const ItemDefinition &itemDef)
-		{
-			return itemDef.type == ItemType::Consumable;
-		};
-
-		GameWorldUI::onPlayerStealItemSuccess(stealableItemsPredicate, ConversationMessageBoxType::MagesGuild);
-	}
-	else
-	{
-		GameWorldUI::onPlayerStealItemFailure();
-	}
-}
-
-void GameWorldUI::onNpcMagesGuildStealMagicItemsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	ArenaRandom &arenaRandom = game.arenaRandom;
-	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
-
-	const Player &player = game.player;
-	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
-	const bool isStealSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
-	if (isStealSuccessful)
-	{
-		ItemLibraryPredicate stealableItemsPredicate = [](const ItemDefinition &itemDef)
-		{
-			return (itemDef.type == ItemType::Accessory) || (itemDef.type == ItemType::Trinket);
-		};
-
-		GameWorldUI::onPlayerStealItemSuccess(stealableItemsPredicate, ConversationMessageBoxType::MagesGuild);
-	}
-	else
-	{
-		GameWorldUI::onPlayerStealItemFailure();
-	}
-}
-
-void GameWorldUI::onNpcTavernBuyDrinksButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::TavernDrinks);
-}
-
-void GameWorldUI::onNpcTavernGetARoomButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationListBox(ConversationListBoxType::TavernRooms);
-}
-
-void GameWorldUI::onNpcTavernSneakIntoARoomButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	GameState &gameState = game.gameState;
-	Random &random = game.random;
-	ArenaRandom &arenaRandom = game.arenaRandom;
-	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
-
-	const Player &player = game.player;
-	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
-	const bool isSneakingSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
-
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	std::string text;
-	std::string fontName;
-	GameWorldPopUpClosedCallback callback;
-	if (isSneakingSuccessful)
-	{
-		Span<const std::string> roomTypeNames = exeData.services.tavernRoomTypes;
-		const int roomType = random.next(roomTypeNames.getCount());
-		const int rentedRoomHours = 24;
-		gameState.setTavernRentedRoom(roomType, rentedRoomHours);
-
-		const std::string &roomName = roomTypeNames[roomType];
-		text = String::format(exeData.services.tavernSneakIntoRoomSuccessful.c_str(), roomName.c_str());
-		text = String::distributeNewlines(text, 60);
-
-		fontName = GameWorldUiView::StatusPopUpFontName;
-		callback = [&uiManager]()
-		{
-			uiManager.disableTopMostContext();
-			GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Tavern);
-		};
-	}
-	else
-	{
-		text = exeData.services.tavernSneakIntoRoomUnsuccessful;
-		fontName = ArenaFontName::A;
-		callback = [&game, &uiManager, &gameState]()
-		{
-			uiManager.disableTopMostContext();
-			GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-			gameState.queueCityGuardEncounter(game, false);
-		};
-	}
-
-	GameWorldUI::showTextPopUp(text.c_str(), fontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcTavernRumorsButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-	GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::TavernRumors);
-}
-
-void GameWorldUI::onNpcTavernRumorsGeneralButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	DialogueManager &dialogueManager = game.dialogueManager;
-	constexpr int uninterestingRumorEntryKey = 159;
-	constexpr int randomRumorEntryKey = 185;
-
-	Random &random = game.random;
-	int entryKey = uninterestingRumorEntryKey;
-	if (random.nextBool())
-	{
-		entryKey = randomRumorEntryKey;
-	}
-
-	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
-	const std::string text = dialogueManager.getSubstitutedText(entryValue.c_str());
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Tavern);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcTavernRumorsWorkButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	DialogueManager &dialogueManager = game.dialogueManager;
-	constexpr int bartenderNoWorkEntryKey = 196;
-
-	// @todo actual work rumors, requires quest support
-	const int entryKey = bartenderNoWorkEntryKey;
-
-	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
-	const std::string entryValueAndTBD = entryValue + " (quests not implemented)";
-	const std::string text = dialogueManager.getSubstitutedText(entryValueAndTBD.c_str());
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Tavern);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcTempleBlessButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-	const std::string text = exeData.services.templeReceiveBlessing;
-
-	GameWorldPopUpClosedCallback callback = [&uiManager]()
-	{
-		uiManager.disableTopMostContext();
-		GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Temple);
-	};
-
-	GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-}
-
-void GameWorldUI::onNpcTempleCureButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const Player &player = game.player;
-	if (player.effectsState.isDiseased())
-	{
-		GameWorldUI::showConversationListBox(ConversationListBoxType::TempleCuring);
-	}
-	else
-	{
-		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		const std::string text = String::format(exeData.services.templePlayerIsNotDiseased.c_str(), player.firstName.c_str());
-
-		GameWorldPopUpClosedCallback callback = [&uiManager]()
-		{
-			uiManager.disableTopMostContext();
-			GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Temple);
-		};
-
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-	}
-}
-
-void GameWorldUI::onNpcTempleHealButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	Game &game = *state.game;
-	UiManager &uiManager = game.uiManager;
-	uiManager.disableTopMostContext();
-
-	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-
-	Player &player = game.player;
-	if (player.currentHealth == player.maxHealth)
-	{
-		const std::string text = String::format(exeData.services.templePlayerIsFullHealth.c_str(), player.firstName.c_str());
-
-		GameWorldPopUpClosedCallback callback = [&uiManager]()
-		{
-			uiManager.disableTopMostContext();
-			GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Temple);
-		};
-
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-	}
-	else
-	{
-		player.currentHealth = player.maxHealth;
-
-		const std::string text = String::format(exeData.services.templeReceiveHealing.c_str(), player.firstName.c_str());
-
-		GameWorldPopUpClosedCallback callback = [&uiManager]()
-		{
-			uiManager.disableTopMostContext();
-			GameWorldUI::showConversationMessageBox(ConversationMessageBoxType::Temple);
-		};
-
-		GameWorldUI::showTextPopUp(text.c_str(), GameWorldUiView::StatusPopUpFontName, TextAlignment::TopLeft, callback);
-	}
 }
 
 void GameWorldUI::onActivateInputAction(const InputActionCallbackValues &values)
@@ -3837,339 +1930,172 @@ void GameWorldUI::onPauseMenuInputAction(const InputActionCallbackValues &values
 	}
 }
 
-void GameWorldUI::onEquipmentStoreBuyInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcEquipmentBuyButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onEquipmentStoreSellInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcEquipmentSellButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onEquipmentStoreRepairInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcEquipmentRepairButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onEquipmentStoreStealInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcEquipmentStealButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onEquipmentStoreExitInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onEquipmentStoreBuyWeaponInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcEquipmentBuyWeaponsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onEquipmentStoreBuyArmorInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcEquipmentBuyArmorButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildBuyInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildBuyButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildDetectMagicInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildDetectMagicButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildSpellmakerInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildSpellmakerButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildStealInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildStealButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildExitInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildBuyPotionsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildBuyPotionsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildBuyMagicItemsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildBuyMagicItemsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildBuySpellsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildBuySpellsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildStealPotionsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildStealPotionsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onMagesGuildStealMagicItemsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcMagesGuildStealMagicItemsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onCloseConversationInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Right);
-	}
-}
-
-void GameWorldUI::onNpcWhoAreYouInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcWhoAreYouButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onNpcWhereIsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcWhereIsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onNpcRumorsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcRumorsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onNpcExitInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onNpcRumorsGeneralInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcRumorsGeneralButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onNpcRumorsWorkInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcRumorsWorkButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernBuyDrinksInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTavernBuyDrinksButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernGetRoomInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTavernGetARoomButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernSneakIntoRoomInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTavernSneakIntoARoomButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernRumorsInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTavernRumorsButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernExitInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernRumorsGeneralInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTavernRumorsGeneralButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTavernRumorsWorkInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTavernRumorsWorkButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTempleBlessInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTempleBlessButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTempleCureInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTempleCureButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTempleHealInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onNpcTempleHealButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTempleExitInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onCloseConversationButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onTextPopUpBackButtonSelected(MouseButtonType mouseButtonType)
-{
-	GameWorldUiState &state = GameWorldUI::state;
-	state.textPopUpClosedCallback();
-	state.textPopUpClosedCallback = []() { };
-}
-
-void GameWorldUI::onTextPopUpBackInputAction(const InputActionCallbackValues &values)
-{
-	if (values.performed)
-	{
-		GameWorldUI::onTextPopUpBackButtonSelected(MouseButtonType::Left);
-	}
-}
-
-void GameWorldUI::onLootPopUpListBoxUpButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldTextModalUI::show(const char *str, const std::string &fontName, TextAlignment alignment, const GameWorldModalClosedCallback &callback)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+	Renderer &renderer = game.renderer;
+
+	state.textModalClosedCallback = callback;
+
+	Int2 center = GameWorldUiView::getStatusModalTextCenterPoint(game);
+	const bool isInDialogue = game.dialogueManager.entityInstID >= 0;
+	if (isInDialogue)
+	{
+		center = ArenaRenderUtils::SCREEN_CENTER;
+	}
+
+	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldTextModalImage");
+	uiManager.setTransformPosition(imageElementInstID, center);
+
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldTextModalTextBox");
+	uiManager.setTransformPosition(textBoxElementInstID, center);
+	uiManager.setTextBoxText(textBoxElementInstID, str);
+	uiManager.setTextBoxFont(textBoxElementInstID, fontName.c_str());
+	uiManager.setTextBoxAlignment(textBoxElementInstID, alignment);
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
+
+	uiManager.setContextEnabled(state.textModalContextInstID, true);
+
+	GameWorldUI::onPauseChanged(true);
+}
+
+void GameWorldTextModalUI::show(const char *str, const std::string &fontName, TextAlignment alignment)
+{
+	auto callback = []()
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		GameWorldUiController::onModalSelected(game);
+	};
+
+	GameWorldTextModalUI::show(str, fontName, alignment, callback);
+}
+
+void GameWorldTextModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	state.textModalClosedCallback();
+	state.textModalClosedCallback = []() { };
+}
+
+void GameWorldTextModalUI::onBackInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldTextModalUI::onBackButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldLootModalUI::show(ItemInventory &itemInventory, const GameWorldModalClosedCallback &callback)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	InputManager &inputManager = game.inputManager;
+	UiManager &uiManager = game.uiManager;
+
+	state.lootModalClosedCallback = callback;
+
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootModalListBox);
+	uiManager.clearListBox(listBoxElementInstID);
+
+	uiManager.clearMouseScrollChangedListeners(GameWorldLootModalUI::ContextName, inputManager);
+	uiManager.addMouseScrollChangedListener(GameWorldLootModalUI::onMouseWheelScrollChanged, GameWorldLootModalUI::ContextName, inputManager);
+
+	for (int i = 0; i < itemInventory.getTotalSlotCount(); i++)
+	{
+		const ItemInstance &itemInst = itemInventory.getSlot(i);
+		if (!itemInst.isValid())
+		{
+			continue;
+		}
+
+		const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+		const ItemDefinition &itemDef = itemLibrary.getDefinition(itemInst.defID);
+		std::string itemDisplayName = GetLootItemDisplayNameWithQty(itemDef, itemInst.stackAmount);
+		const int lootInventorySlotIndex = i;
+
+		auto listBoxItemCallback = [&game, &itemInventory, &uiManager, &itemLibrary, listBoxElementInstID, lootInventorySlotIndex](MouseButtonType)
+		{
+			ItemInstance &selectedItemInst = itemInventory.getSlot(lootInventorySlotIndex);
+			const ItemDefinitionID selectedItemDefID = selectedItemInst.defID;
+			DebugAssert(selectedItemDefID >= 0);
+			const ItemDefinition &selectedItemDef = itemLibrary.getDefinition(selectedItemDefID);
+
+			Player &player = game.player;
+			if (selectedItemDef.type == ItemType::Gold)
+			{
+				player.gold += selectedItemInst.stackAmount;
+			}
+			else
+			{
+				ItemInventory &playerInventory = player.inventory;
+				playerInventory.insert(selectedItemDefID, selectedItemInst.stackAmount);
+			}
+
+			selectedItemInst.defID = -1;
+
+			if (itemInventory.getOccupiedSlotCount() == 0)
+			{
+				GameWorldLootModalUI::onBackButtonSelected(MouseButtonType::Right);
+			}
+
+			// The list box item index is the # of remaining filled slots in the loot inventory up to this slot index.
+			const int listBoxItemIndex = itemInventory.getValidSlotCountBeforeIndex(lootInventorySlotIndex);
+			uiManager.eraseListBoxItem(listBoxElementInstID, listBoxItemIndex);
+		};
+
+		UiListBoxItem listBoxItem;
+		listBoxItem.init(itemDisplayName, std::nullopt, listBoxItemCallback);
+		uiManager.insertBackListBoxItem(listBoxElementInstID, std::move(listBoxItem));
+	}
+
+	// @todo sword cursor
+
+	uiManager.setContextEnabled(state.lootModalContextInstID, true);
+
+	GameWorldUI::onPauseChanged(true);
+}
+
+void GameWorldLootModalUI::onListBoxUpButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootModalListBox);
 	uiManager.scrollListBoxUp(listBoxElementInstID);
 }
 
-void GameWorldUI::onLootPopUpListBoxDownButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldLootModalUI::onListBoxDownButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootModalListBox);
 	uiManager.scrollListBoxDown(listBoxElementInstID);
 }
 
-void GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldLootModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
-	state.lootPopUpClosedCallback();
-	state.lootPopUpClosedCallback = []() { };
+	state.lootModalClosedCallback();
+	state.lootModalClosedCallback = []() { };
 	GameWorldUI::onPauseChanged(false);
 }
 
-void GameWorldUI::onLootPopUpBackInputAction(const InputActionCallbackValues &values)
+void GameWorldLootModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		GameWorldUI::onLootPopUpBackButtonSelected(MouseButtonType::Right);
+		GameWorldLootModalUI::onBackButtonSelected(MouseButtonType::Right);
 	}
 }
 
-void GameWorldUI::onLootPopUpMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
+void GameWorldLootModalUI::onMouseWheelScrollChanged(Game &game, MouseWheelScrollType type, Int2 position)
 {
 	UiManager &uiManager = game.uiManager;
-	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootPopUpListBox);
+	const UiElementInstanceID listBoxElementInstID = uiManager.getElementByName(ElementName_LootModalListBox);
 
 	if (type == MouseWheelScrollType::Down)
 	{
@@ -4181,16 +2107,34 @@ void GameWorldUI::onLootPopUpMouseWheelScrollChanged(Game &game, MouseWheelScrol
 	}
 }
 
-void GameWorldUI::onCampModalManualHoursButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldCampModalUI::show()
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	InputManager &inputManager = game.inputManager;
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	const UiElementInstanceID campModalMessageBoxElementInstID = uiManager.getElementByName("GameWorldCampModalMessageBox");
+	uiManager.setMessageBoxTitleText(campModalMessageBoxElementInstID, GameWorldUiModel::getCampModalTitleText(exeData).c_str());
+	uiManager.setMessageBoxButtonText(campModalMessageBoxElementInstID, 0, GameWorldUiModel::getCampModalManualHoursText(exeData).c_str());
+	uiManager.setMessageBoxButtonText(campModalMessageBoxElementInstID, 1, GameWorldUiModel::getCampModalUntilHealedText(exeData).c_str());
+
+	uiManager.setContextEnabled(state.campModalContextInstID, true);
+	inputManager.setInputActionMapActive(InputActionMapName::Camping, true);
+	GameWorldUI::onPauseChanged(true);
+}
+
+void GameWorldCampModalUI::onManualHoursButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
 	game.uiManager.disableTopMostContext();
 	game.inputManager.setInputActionMapActive(InputActionMapName::Camping, false);
-	GameWorldUI::showCampManualHoursModal();
+	GameWorldCampManualHoursModalUI::show();
 }
 
-void GameWorldUI::onCampModalUntilHealedButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldCampModalUI::onUntilHealedButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
@@ -4201,7 +2145,7 @@ void GameWorldUI::onCampModalUntilHealedButtonSelected(MouseButtonType mouseButt
 	if (!player.canRestUntilHealed())
 	{
 		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
-		GameWorldUI::showTextPopUp(exeData.camping.alreadyFullyRested.c_str(), ArenaFontName::A, GameWorldUiView::StatusPopUpTextAlignment);
+		GameWorldTextModalUI::show(exeData.camping.alreadyFullyRested.c_str(), ArenaFontName::A, GameWorldUiView::StatusModalTextAlignment);
 		return;
 	}
 
@@ -4211,7 +2155,7 @@ void GameWorldUI::onCampModalUntilHealedButtonSelected(MouseButtonType mouseButt
 	GameWorldUI::onPauseChanged(false);
 }
 
-void GameWorldUI::onCampModalBackButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldCampModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
@@ -4220,31 +2164,61 @@ void GameWorldUI::onCampModalBackButtonSelected(MouseButtonType mouseButtonType)
 	GameWorldUI::onPauseChanged(false);
 }
 
-void GameWorldUI::onCampModalManualHoursInputAction(const InputActionCallbackValues &values)
+void GameWorldCampModalUI::onManualHoursInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		GameWorldUI::onCampModalManualHoursButtonSelected(MouseButtonType::Right);
+		GameWorldCampModalUI::onManualHoursButtonSelected(MouseButtonType::Right);
 	}
 }
 
-void GameWorldUI::onCampModalUntilHealedInputAction(const InputActionCallbackValues &values)
+void GameWorldCampModalUI::onUntilHealedInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		GameWorldUI::onCampModalUntilHealedButtonSelected(MouseButtonType::Right);
+		GameWorldCampModalUI::onUntilHealedButtonSelected(MouseButtonType::Right);
 	}
 }
 
-void GameWorldUI::onCampModalBackInputAction(const InputActionCallbackValues &values)
+void GameWorldCampModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		GameWorldUI::onCampModalBackButtonSelected(MouseButtonType::Right);
+		GameWorldCampModalUI::onBackButtonSelected(MouseButtonType::Right);
 	}
 }
 
-void GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType mouseButtonType)
+void GameWorldCampManualHoursModalUI::show()
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	InputManager &inputManager = game.inputManager;
+	Renderer &renderer = game.renderer;
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	state.campManualHoursInputText.clear();
+
+	const UiElementInstanceID imageElementInstID = uiManager.getElementByName("GameWorldCampManualHoursModalImage");
+	const Int2 imagePosition = GameWorldUiView::getInterfaceCenter(game);
+	uiManager.setTransformPosition(imageElementInstID, imagePosition);
+
+	const UiElementInstanceID textBoxElementInstID = uiManager.getElementByName("GameWorldCampManualHoursModalTextBox");
+	const Int2 textBoxPosition = imagePosition;
+	uiManager.setTransformPosition(textBoxElementInstID, textBoxPosition);
+	uiManager.setTextBoxText(textBoxElementInstID, GameWorldUiModel::getCampManualHoursModalText(exeData).c_str());
+	uiManager.shrinkTextBoxToFit(textBoxElementInstID, renderer);
+
+	const UiElementInstanceID inputTextBoxElementInstID = uiManager.getElementByName(ElementName_CampManualHoursModalInputTextBox);
+	uiManager.setTransformPosition(inputTextBoxElementInstID, textBoxPosition + Int2(95, 0));
+	uiManager.setTextBoxText(inputTextBoxElementInstID, "");
+
+	uiManager.setContextEnabled(state.campManualHoursModalContextInstID, true);
+
+	inputManager.setTextInputMode(true);
+}
+
+void GameWorldCampManualHoursModalUI::onBackButtonSelected(MouseButtonType mouseButtonType)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
@@ -4253,11 +2227,11 @@ void GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType mouse
 	GameWorldUI::onPauseChanged(false);
 }
 
-void GameWorldUI::onCampManualHoursModalAcceptInputAction(const InputActionCallbackValues &values)
+void GameWorldCampManualHoursModalUI::onAcceptInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType::Right);
+		GameWorldCampManualHoursModalUI::onBackButtonSelected(MouseButtonType::Right);
 
 		GameWorldUiState &state = GameWorldUI::state;
 		Game &game = *state.game;
@@ -4290,15 +2264,15 @@ void GameWorldUI::onCampManualHoursModalAcceptInputAction(const InputActionCallb
 	}
 }
 
-void GameWorldUI::onCampManualHoursModalBackInputAction(const InputActionCallbackValues &values)
+void GameWorldCampManualHoursModalUI::onBackInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
-		GameWorldUI::onCampManualHoursModalBackButtonSelected(MouseButtonType::Right);
+		GameWorldCampManualHoursModalUI::onBackButtonSelected(MouseButtonType::Right);
 	}
 }
 
-void GameWorldUI::onCampManualHoursModalBackspaceInputAction(const InputActionCallbackValues &values)
+void GameWorldCampManualHoursModalUI::onBackspaceInputAction(const InputActionCallbackValues &values)
 {
 	if (values.performed)
 	{
@@ -4315,7 +2289,7 @@ void GameWorldUI::onCampManualHoursModalBackspaceInputAction(const InputActionCa
 	}
 }
 
-void GameWorldUI::onCampManualHoursModalTextInput(const std::string_view text)
+void GameWorldCampManualHoursModalUI::onTextInput(const std::string_view text)
 {
 	GameWorldUiState &state = GameWorldUI::state;
 	Game &game = *state.game;
@@ -4333,4 +2307,2016 @@ void GameWorldUI::onCampManualHoursModalTextInput(const std::string_view text)
 		const UiElementInstanceID inputTextBoxElementInstID = uiManager.getElementByName(ElementName_CampManualHoursModalInputTextBox);
 		uiManager.setTextBoxText(inputTextBoxElementInstID, inputText.c_str());
 	}
+}
+
+void GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType messageBoxType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	InputManager &inputManager = game.inputManager;
+	UiManager &uiManager = game.uiManager;
+	TextureManager &textureManager = game.textureManager;
+	Renderer &renderer = game.renderer;
+
+	// The message box element is preserved between shows but hotkeys must be unregistered.
+	uiManager.clearInputActionListeners(GameWorldConversationTopicsModalUI::ContextName, inputManager);
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
+
+	const GameState &gameState = game.gameState;
+	const Player &player = game.player;
+
+	const bool isPaused = !game.shouldSimulateScene;
+	if (!isPaused)
+	{
+		state.dialogueStartPlayerEffectsState = player.effectsState;
+	}
+
+	const ConversationMessageBoxInitInfo conversationMessageBoxInitInfo = GetConversationMessageBoxInitInfo(messageBoxType, gameState, player);
+
+	const UiElementInstanceID messageBoxElementInstID = uiManager.getElementByName("GameWorldConversationTopicsModalMessageBox");
+	uiManager.setMessageBoxTitleText(messageBoxElementInstID, conversationMessageBoxInitInfo.titleText.c_str());
+
+	uiManager.clearMessageBoxButtons(messageBoxElementInstID);
+	uiManager.setMessageBoxButtonCount(messageBoxElementInstID, conversationMessageBoxInitInfo.buttonCount);
+	for (int i = 0; i < conversationMessageBoxInitInfo.buttonCount; i++)
+	{
+		uiManager.setMessageBoxButtonText(messageBoxElementInstID, i, conversationMessageBoxInitInfo.buttonTexts[i].c_str());
+		uiManager.setMessageBoxButtonCallback(messageBoxElementInstID, i, conversationMessageBoxInitInfo.buttonCallbacks[i]);
+	}
+
+	uiManager.addInputActionListener(InputActionName::Back, GameWorldConversationTopicsModalUI::onCloseInputAction, GameWorldConversationTopicsModalUI::ContextName, inputManager);
+
+	GameWorldConversationTopicsModalUI::setShopkeeperPlayerGoldVisible(false);
+
+	const char *inputActionMapName = conversationMessageBoxInitInfo.inputActionMapName.c_str();
+	GameWorldConversationTopicsModalUI::setMessageBoxInputActionMapActive(inputActionMapName);
+
+	if (!String::isNullOrEmpty(inputActionMapName))
+	{
+		GameWorldConversationTopicsModalUI::addMessageBoxInputActionListeners(inputActionMapName);
+	}
+
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, true);
+
+	if (!isPaused)
+	{
+		GameWorldUI::onPauseChanged(true);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::setShopkeeperPlayerGoldVisible(bool visible)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	Renderer &renderer = game.renderer;
+
+	UiElementInstanceID textBoxElementInstID = uiManager.getElementByName(ElementName_PlayerGoldTextBox);
+	if (textBoxElementInstID < 0)
+	{
+		UiElementInitInfo textBoxElementInitInfo;
+		textBoxElementInitInfo.name = ElementName_PlayerGoldTextBox;
+		textBoxElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, 160);
+		textBoxElementInitInfo.pivotType = UiPivotType::Middle;
+		textBoxElementInitInfo.drawOrder = 1;
+
+		UiTextBoxInitInfo textBoxInitInfo;
+		textBoxInitInfo.worstCaseText = TextRenderUtils::makeWorstCaseText(15);
+		textBoxInitInfo.fontName = ArenaFontName::A;
+		textBoxInitInfo.defaultColor = Color(28, 89, 125);
+		textBoxInitInfo.alignment = TextAlignment::MiddleCenter;
+		textBoxElementInstID = uiManager.createTextBox(textBoxElementInitInfo, textBoxInitInfo, state.shopkeeperBgModalContextInstID, renderer);
+	}
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const Player &player = game.player;
+	const std::string text = String::format("%s%d", exeData.services.playerGoldRemaining.c_str(), player.gold);
+	uiManager.setTextBoxText(textBoxElementInstID, text.c_str());
+	uiManager.setElementActive(textBoxElementInstID, visible);
+}
+
+void GameWorldConversationTopicsModalUI::setMessageBoxInputActionMapActive(const char *mapName)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	InputManager &inputManager = game.inputManager;
+
+	constexpr const char *npcMapNames[] =
+	{
+		InputActionMapName::EquipmentStore,
+		InputActionMapName::EquipmentStoreBuy,
+		InputActionMapName::MagesGuild,
+		InputActionMapName::MagesGuildBuy,
+		InputActionMapName::MagesGuildSteal,
+		InputActionMapName::NpcGeneral,
+		InputActionMapName::NpcRumors,
+		InputActionMapName::Tavern,
+		InputActionMapName::TavernRumors,
+		InputActionMapName::Temple
+	};
+
+	for (const char *npcMapName : npcMapNames)
+	{
+		const bool shouldSetActive = !String::isNullOrEmpty(mapName) && StringView::equals(npcMapName, mapName);
+		inputManager.setInputActionMapActive(npcMapName, shouldSetActive);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::addMessageBoxInputActionListeners(const char *mapName)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	InputManager &inputManager = game.inputManager;
+	UiManager &uiManager = game.uiManager;
+
+	const char *contextName = GameWorldConversationTopicsModalUI::ContextName;
+
+	const GameState &gameState = game.gameState;
+	const Player &player = game.player;
+	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
+
+	if (StringView::equals(mapName, InputActionMapName::EquipmentStore))
+	{
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreBuy, GameWorldConversationTopicsModalUI::onEquipmentStoreBuyInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreSell, GameWorldConversationTopicsModalUI::onEquipmentStoreSellInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreRepair, GameWorldConversationTopicsModalUI::onEquipmentStoreRepairInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreSteal, GameWorldConversationTopicsModalUI::onEquipmentStoreStealInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreExit, GameWorldConversationTopicsModalUI::onEquipmentStoreExitInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::EquipmentStoreBuy))
+	{
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreBuyWeapon, GameWorldConversationTopicsModalUI::onEquipmentStoreBuyWeaponInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::EquipmentStoreBuyArmor, GameWorldConversationTopicsModalUI::onEquipmentStoreBuyArmorInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::MagesGuild))
+	{
+		uiManager.addInputActionListener(InputActionName::MagesGuildBuy, GameWorldConversationTopicsModalUI::onMagesGuildBuyInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::MagesGuildDetectMagic, GameWorldConversationTopicsModalUI::onMagesGuildDetectMagicInputAction, contextName, inputManager);
+
+		if (charClassDef.castsMagic)
+		{
+			uiManager.addInputActionListener(InputActionName::MagesGuildSpellmaker, GameWorldConversationTopicsModalUI::onMagesGuildSpellmakerInputAction, contextName, inputManager);
+		}
+
+		uiManager.addInputActionListener(InputActionName::MagesGuildSteal, GameWorldConversationTopicsModalUI::onMagesGuildStealInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::MagesGuildExit, GameWorldConversationTopicsModalUI::onMagesGuildExitInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::MagesGuildBuy))
+	{
+		uiManager.addInputActionListener(InputActionName::MagesGuildBuyPotions, GameWorldConversationTopicsModalUI::onMagesGuildBuyPotionsInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::MagesGuildBuyMagicItems, GameWorldConversationTopicsModalUI::onMagesGuildBuyMagicItemsInputAction, contextName, inputManager);
+
+		if (charClassDef.castsMagic)
+		{
+			uiManager.addInputActionListener(InputActionName::MagesGuildBuySpells, GameWorldConversationTopicsModalUI::onMagesGuildBuySpellsInputAction, contextName, inputManager);
+		}
+	}
+	else if (StringView::equals(mapName, InputActionMapName::MagesGuildSteal))
+	{
+		uiManager.addInputActionListener(InputActionName::MagesGuildStealPotions, GameWorldConversationTopicsModalUI::onMagesGuildStealPotionsInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::MagesGuildStealMagicItems, GameWorldConversationTopicsModalUI::onMagesGuildStealMagicItemsInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::NpcGeneral))
+	{
+		uiManager.addInputActionListener(InputActionName::NpcWhoAreYou, GameWorldConversationTopicsModalUI::onNpcWhoAreYouInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::NpcWhereIs, GameWorldConversationTopicsModalUI::onNpcWhereIsInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::NpcRumors, GameWorldConversationTopicsModalUI::onNpcRumorsInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::NpcExit, GameWorldConversationTopicsModalUI::onNpcExitInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::NpcRumors))
+	{
+		uiManager.addInputActionListener(InputActionName::NpcRumorsGeneral, GameWorldConversationTopicsModalUI::onNpcRumorsGeneralInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::NpcRumorsWork, GameWorldConversationTopicsModalUI::onNpcRumorsWorkInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::Tavern))
+	{
+		uiManager.addInputActionListener(InputActionName::TavernBuyDrinks, GameWorldConversationTopicsModalUI::onTavernBuyDrinksInputAction, contextName, inputManager);
+
+		if (!gameState.canUseTavernRentedRoomForCamping())
+		{
+			uiManager.addInputActionListener(InputActionName::TavernGetRoom, GameWorldConversationTopicsModalUI::onTavernGetRoomInputAction, contextName, inputManager);
+			uiManager.addInputActionListener(InputActionName::TavernSneakIntoRoom, GameWorldConversationTopicsModalUI::onTavernSneakIntoRoomInputAction, contextName, inputManager);
+		}
+
+		uiManager.addInputActionListener(InputActionName::TavernRumors, GameWorldConversationTopicsModalUI::onTavernRumorsInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::TavernExit, GameWorldConversationTopicsModalUI::onTavernExitInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::TavernRumors))
+	{
+		uiManager.addInputActionListener(InputActionName::TavernRumorsGeneral, GameWorldConversationTopicsModalUI::onTavernRumorsGeneralInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::TavernRumorsWork, GameWorldConversationTopicsModalUI::onTavernRumorsWorkInputAction, contextName, inputManager);
+	}
+	else if (StringView::equals(mapName, InputActionMapName::Temple))
+	{
+		uiManager.addInputActionListener(InputActionName::TempleBless, GameWorldConversationTopicsModalUI::onTempleBlessInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::TempleCure, GameWorldConversationTopicsModalUI::onTempleCureInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::TempleHeal, GameWorldConversationTopicsModalUI::onTempleHealInputAction, contextName, inputManager);
+		uiManager.addInputActionListener(InputActionName::TempleExit, GameWorldConversationTopicsModalUI::onTempleExitInputAction, contextName, inputManager);
+	}
+}
+
+GameWorldModalClosedCallback GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType messageBoxType)
+{
+	return [messageBoxType]()
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(messageBoxType);
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeDirectionsEntryCallback(const DialogueDirectionsEntry &entry)
+{
+	return [entry](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		GameState &gameState = game.gameState;
+		const double ceilingScale = gameState.getActiveCeilingScale();
+		const Player &player = game.player;
+		const WorldInt3 playerWorldVoxel = VoxelUtils::pointToVoxel(player.getEyePosition(), ceilingScale);
+		const MapType mapType = gameState.getActiveMapType();
+		DialogueManager &dialogueManager = game.dialogueManager;
+		const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Citizen);
+
+		if (entry.showsDetailList)
+		{
+			if (mapType == MapType::Wilderness)
+			{
+				GameWorldTextModalUI::show(exeData.services.citizenRumorsModalWorkAskInTown.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, modalClosedCallback);
+			}
+			else
+			{
+				state.dialogueWhereIsDetailEntries = GetDirectionsDetailEntries(entry.menuType, voxelChunkManager);
+				GameWorldConversationListModalUI::show(ConversationListBoxType::CitizenWhereIs);
+			}
+		}
+		else
+		{
+			std::string text;
+			if ((mapType == MapType::Wilderness) && entry.isCityOnly())
+			{
+				text = exeData.dialogue.directionIsCityOnly;
+			}
+			else
+			{
+				const std::vector<DialogueDirectionsDetailEntry> detailEntries = GetDirectionsDetailEntries(entry.menuType, voxelChunkManager);
+				const DialogueDirectionsDetailEntry *nearestDetailEntry = nullptr;
+				const int nearestDetailEntryIndex = GetNearestDirectionsDetailEntryIndex(detailEntries, playerWorldVoxel, voxelChunkManager);
+				if (nearestDetailEntryIndex >= 0)
+				{
+					nearestDetailEntry = &detailEntries[nearestDetailEntryIndex];
+				}
+
+				bool isEntryValidForAutomap;
+				text = GetSubstitutedTextForDirectionsEntry(nearestDetailEntry, playerWorldVoxel, dialogueManager, &isEntryValidForAutomap);
+
+				if (isEntryValidForAutomap)
+				{
+					DebugAssert(nearestDetailEntry != nullptr);
+					gameState.addAutomapDirectionsDetailEntry(nearestDetailEntry->buildingName, nearestDetailEntry->entranceWorldVoxel);
+				}
+			}
+
+			GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, modalClosedCallback);
+		}
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeDirectionsDetailEntryCallback(const DialogueDirectionsDetailEntry &detailEntry)
+{
+	return [detailEntry](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		GameState &gameState = game.gameState;
+		const double ceilingScale = gameState.getActiveCeilingScale();
+		const Player &player = game.player;
+		const WorldInt3 playerWorldVoxel = VoxelUtils::pointToVoxel(player.getEyePosition(), ceilingScale);
+		DialogueManager &dialogueManager = game.dialogueManager;
+		const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
+
+		const Span<const DialogueDirectionsDetailEntry> detailEntries(&detailEntry, 1);
+		const DialogueDirectionsDetailEntry *nearestDetailEntry = nullptr;
+		const int nearestDetailEntryIndex = GetNearestDirectionsDetailEntryIndex(detailEntries, playerWorldVoxel, voxelChunkManager);
+		if (nearestDetailEntryIndex >= 0)
+		{
+			nearestDetailEntry = &detailEntry;
+		}
+
+		bool isEntryValidForAutomap;
+		const std::string text = GetSubstitutedTextForDirectionsEntry(nearestDetailEntry, playerWorldVoxel, dialogueManager, &isEntryValidForAutomap);
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Citizen);
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, modalClosedCallback);
+
+		if (isEntryValidForAutomap)
+		{
+			DebugAssert(nearestDetailEntry != nullptr);
+			gameState.addAutomapDirectionsDetailEntry(nearestDetailEntry->buildingName, nearestDetailEntry->entranceWorldVoxel);
+		}
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeShopkeeperItemPurchaseCallback(ItemDefinitionID itemDefID, int itemGoldPrice, ConversationMessageBoxType returnMessageBoxType)
+{
+	return [itemDefID, itemGoldPrice, returnMessageBoxType](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(returnMessageBoxType);
+
+		const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+		const ItemDefinition &selectedItemDef = itemLibrary.getDefinition(itemDefID);
+		const std::string selectedItemDisplayName = selectedItemDef.getDisplayNameWithoutQty();
+
+		Player &player = game.player;
+		ItemInventory &playerInventory = player.inventory;
+		const bool canPlayerAffordPurchase = player.gold >= itemGoldPrice;
+		if (canPlayerAffordPurchase)
+		{
+			playerInventory.insert(itemDefID);
+			player.gold -= itemGoldPrice;
+
+			const std::string text = String::format("Bought %s for %d gold.", selectedItemDisplayName.c_str(), itemGoldPrice);
+			GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+		}
+		else
+		{
+			const std::string text = String::format("%s is too expensive.", selectedItemDisplayName.c_str());
+			GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+		}
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeShopkeeperItemSellCallback(int playerInventorySlotIndex)
+{
+	return [playerInventorySlotIndex](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Equipment);
+
+		Player &player = game.player;
+		ItemInventory &playerInventory = player.inventory;
+		ItemInstance &selectedItemInst = playerInventory.getSlot(playerInventorySlotIndex);
+		const bool isSelectedItemEquipped = selectedItemInst.isEquipped;
+
+		const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+		const ItemDefinition &selectedItemDef = itemLibrary.getDefinition(selectedItemInst.defID);
+		const std::string selectedItemDisplayName = selectedItemDef.getDisplayNameWithoutQty();
+		const int selectedItemGoldValue = selectedItemDef.getGoldValue();
+		const int selectedItemGoldValueForSelling = (3 * selectedItemGoldValue) / 4; // 75%
+
+		player.gold += selectedItemGoldValueForSelling;
+		selectedItemInst.clear();
+		playerInventory.compact();
+
+		if (isSelectedItemEquipped)
+		{
+			if (selectedItemDef.type == ItemType::Weapon)
+			{
+				// Reset weapon animation.
+				player.setWeaponAnimationFromItem(player.getEquippedWeaponItemDefID());
+			}
+		}
+
+		const std::string text = String::format("Sold %s for %d gold.", selectedItemDisplayName.c_str(), selectedItemGoldValueForSelling);
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeShopkeeperItemRepairCallback(int playerInventorySlotIndex)
+{
+	return [playerInventorySlotIndex](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		const std::string text = "Repairing not implemented.";
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Equipment);
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeMagesGuildSpellPurchaseCallback(const std::string &spellName)
+{
+	return [spellName](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		const std::string text = "Spells not implemented.";
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::MagesGuild);
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeTavernDrinkPurchaseCallback(const std::string &drinkName, int drinkGoldPrice)
+{
+	return [drinkName, drinkGoldPrice](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		const GameWorldModalClosedCallback returnToTavernMessageBoxCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Tavern);
+
+		Player &player = game.player;
+
+		std::string text;
+		GameWorldModalClosedCallback modalClosedCallback;
+		if (player.gold >= drinkGoldPrice)
+		{
+			player.gold -= drinkGoldPrice;
+
+			std::string consumeDrinkText = String::replace(exeData.services.tavernConsumeDrink, "%s", drinkName);
+			text = String::distributeNewlines(consumeDrinkText, 60);
+
+			modalClosedCallback = [&game, returnToTavernMessageBoxCallback]()
+			{
+				Player &player = game.player;
+				player.effectsState.applyDrink();
+
+				returnToTavernMessageBoxCallback();
+			};
+		}
+		else
+		{
+			text = String::format("%s is too expensive.", drinkName.c_str());
+			modalClosedCallback = returnToTavernMessageBoxCallback;
+		}
+
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, modalClosedCallback);
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeTavernRoomPurchaseCallback(int roomType, int goldPrice)
+{
+	return [roomType, goldPrice](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		GameState &gameState = game.gameState;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		const std::string &roomTypeName = exeData.services.tavernRoomTypes[roomType];
+
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Tavern);
+
+		Player &player = game.player;
+
+		std::string text;
+		if (player.gold >= goldPrice)
+		{
+			player.gold -= goldPrice;
+
+			const int rentedRoomHours = 24;
+			gameState.setTavernRentedRoom(roomType, rentedRoomHours);
+
+			text = String::format(exeData.services.tavernRoomRented.c_str(), roomTypeName.c_str());
+		}
+		else
+		{
+			text = String::format("%s is too expensive.", roomTypeName.c_str());
+		}
+
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+	};
+}
+
+UiButtonCallback GameWorldConversationTopicsModalUI::makeTempleCurePurchaseCallback()
+{
+	return [](MouseButtonType)
+	{
+		GameWorldUiState &state = GameWorldUI::state;
+		Game &game = *state.game;
+		UiManager &uiManager = game.uiManager;
+		uiManager.disableTopMostContext();
+
+		Player &player = game.player;
+		player.effectsState.cureDisease();
+
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		const std::string text = String::format(exeData.services.templeReceiveCuring.c_str(), player.firstName.c_str());
+		const GameWorldModalClosedCallback modalClosedCallback = GameWorldConversationTopicsModalUI::makeReturnToMessageBoxCallback(ConversationMessageBoxType::Temple);
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, modalClosedCallback);
+	};
+}
+
+void GameWorldConversationTopicsModalUI::onPlayerStealItemSuccess(const ItemLibraryPredicate &stealableItemsPredicate, ConversationMessageBoxType mainMessageBoxType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+
+	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+	const std::vector<ItemDefinitionID> stealableItemDefIDs = itemLibrary.getDefinitionIDsIf(stealableItemsPredicate);
+
+	Random &random = game.random;
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	const int stolenItemDefIdIndex = random.next(static_cast<int>(stealableItemDefIDs.size()));
+	const ItemDefinitionID stolenItemDefID = stealableItemDefIDs[stolenItemDefIdIndex];
+	const ItemDefinition &stolenItemDef = itemLibrary.getDefinition(stolenItemDefID);
+	const std::string itemName = stolenItemDef.getDisplayNameWithoutQty();
+	const std::string text = String::replace(exeData.services.equipmentStealSuccess, "%s", itemName.c_str());
+
+	Player &player = game.player;
+	player.inventory.insert(stolenItemDefID);
+
+	GameWorldModalClosedCallback callback = [mainMessageBoxType, &uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(mainMessageBoxType);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, GameWorldUiView::StatusModalTextAlignment, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onPlayerStealItemFailure()
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const std::string &text = exeData.services.tavernSneakIntoRoomUnsuccessful;
+	GameWorldModalClosedCallback callback = [&game, &uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+
+		GameState &gameState = game.gameState;
+		gameState.queueCityGuardEncounter(game, false);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), ArenaFontName::A, GameWorldUiView::StatusModalTextAlignment, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	DialogueManager &dialogueManager = game.dialogueManager;
+	state.dialogueWhereIsDetailEntries.clear();
+
+	// Have to check here since the real-time effects check doesn't handle coming out of UI.
+	const Player &player = game.player;
+	const bool isBecomingDrunk = player.effectsState.isDrunk() && !state.dialogueStartPlayerEffectsState.isDrunk();
+	if (isBecomingDrunk)
+	{
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		const Span<const std::string> effectNames = exeData.status.effectNames;
+		const std::string drunkText = GameWorldUiModel::getEffectTextBoxMessage(effectNames[5], exeData);
+		GameWorldUI::setEffectText(drunkText.c_str());
+	}
+
+	state.dialogueStartPlayerEffectsState.clear();
+
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, false);
+	uiManager.setContextEnabled(state.shopkeeperBgModalContextInstID, false);
+	dialogueManager.endDialogue();
+	GameWorldConversationTopicsModalUI::setMessageBoxInputActionMapActive(nullptr);
+	GameWorldUI::onPauseChanged(false);
+}
+
+void GameWorldConversationTopicsModalUI::onNpcWhoAreYouButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	DialogueManager &dialogueManager = game.dialogueManager;
+	uiManager.disableTopMostContext();
+
+	const EntityInstance &entityInst = dialogueManager.getEntityInstance();
+	EntityChunkManager &entityChunkManager = game.sceneManager.entityChunkManager;
+	EntityDialogueState &dialogueState = entityChunkManager.dialogueStates.get(entityInst.dialogueStateID);
+	const bool prevHasBeenIntroduced = dialogueState.hasBeenIntroduced;
+	if (!prevHasBeenIntroduced)
+	{
+		dialogueState.hasBeenIntroduced = true;
+	}
+
+	const int hasBeenIntroducedEntryOffset = prevHasBeenIntroduced ? 15 : 0;
+	const ArenaNpcPersonalityType personalityType = dialogueManager.getEntityPersonalityType();
+	const int entryIndex = 100 + hasBeenIntroducedEntryOffset + static_cast<int>(personalityType);
+	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryIndex);
+	const std::string text = dialogueManager.getSubstitutedText(entryValue.c_str());
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Citizen);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onNpcWhereIsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const GameState &gameState = game.gameState;
+	const MapType mapType = gameState.getActiveMapType();
+	if (mapType == MapType::Interior)
+	{
+		if (gameState.isActiveMapNested())
+		{
+			const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+			const MapType exteriorMapType = gameState.getExteriorMapType();
+
+			std::string text;
+			if (exteriorMapType == MapType::City)
+			{
+				text = exeData.services.citizenRumorsModalWorkAskOutside;
+			}
+			else
+			{
+				text = exeData.services.citizenRumorsModalWorkAskInTown;
+			}
+
+			GameWorldModalClosedCallback callback = [&uiManager]()
+			{
+				uiManager.disableTopMostContext();
+				GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Citizen);
+			};
+
+			GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+		}
+		else
+		{
+			// Only in test interiors.
+			DebugLogWarning("No exterior map type available for Where is...");
+			GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Right);
+		}
+	}
+	else
+	{
+		GameWorldConversationListModalUI::show(ConversationListBoxType::CitizenWhereIs);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcRumorsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::CitizenRumors);
+}
+
+void GameWorldConversationTopicsModalUI::onNpcRumorsGeneralButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	DialogueManager &dialogueManager = game.dialogueManager;
+	constexpr int uninterestingRumorEntryKey = 159;
+	constexpr int randomRumorEntryKey = 185;
+
+	Random &random = game.random;
+	int entryKey = uninterestingRumorEntryKey;
+	if (random.nextBool())
+	{
+		entryKey = randomRumorEntryKey;
+	}
+
+	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
+	const std::string text = dialogueManager.getSubstitutedText(entryValue.c_str());
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Citizen);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onNpcRumorsWorkButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const GameState &gameState = game.gameState;
+	DialogueManager &dialogueManager = game.dialogueManager;
+
+	std::string dialogueStr;
+	if (gameState.getActiveMapType() == MapType::Wilderness || (gameState.isActiveMapNested() && gameState.getExteriorMapType() == MapType::Wilderness))
+	{
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		dialogueStr = exeData.services.citizenRumorsModalWorkAskInTown;
+	}
+	else
+	{
+		constexpr int noWorkEntryKey = 160;
+
+		// @todo actual work rumors, requires quest support
+		const int entryKey = noWorkEntryKey;
+
+		const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
+		dialogueStr = entryValue + " (quests not implemented)";
+	}
+
+	const std::string text = dialogueManager.getSubstitutedText(dialogueStr.c_str());
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Citizen);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentBuyButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::EquipmentBuyItem);
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentSellButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::EquipmentSell);
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentRepairButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::EquipmentRepair);
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStealButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	ArenaRandom &arenaRandom = game.arenaRandom;
+	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
+
+	const Player &player = game.player;
+	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
+	const bool isStealSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
+	if (isStealSuccessful)
+	{
+		ItemLibraryPredicate stealableItemsPredicate = [](const ItemDefinition &itemDef)
+		{
+			if (itemDef.type == ItemType::Armor)
+			{
+				return true;
+			}
+			else if (itemDef.type == ItemType::Weapon)
+			{
+				return true;
+			}
+			else if (itemDef.type == ItemType::Shield)
+			{
+				return true;
+			}
+			else
+			{
+				return false;
+			}
+		};
+
+		GameWorldConversationTopicsModalUI::onPlayerStealItemSuccess(stealableItemsPredicate, ConversationMessageBoxType::Equipment);
+	}
+	else
+	{
+		GameWorldConversationTopicsModalUI::onPlayerStealItemFailure();
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentBuyWeaponsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::EquipmentWeapons);
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentBuyArmorButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::EquipmentArmor);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuyButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::MagesGuildBuyItem);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildDetectMagicButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const std::string text = "Detect Magic not implemented.";
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::MagesGuild);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildSpellmakerButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const std::string text = "Spellmaker not implemented.";
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::MagesGuild);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildStealButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::MagesGuildSteal);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuyPotionsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::MagesGuildPotions);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuyMagicItemsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::MagesGuildMagicItems);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuySpellsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::MagesGuildSpells);
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildStealPotionsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	ArenaRandom &arenaRandom = game.arenaRandom;
+	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
+
+	const Player &player = game.player;
+	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
+	const bool isStealSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
+	if (isStealSuccessful)
+	{
+		ItemLibraryPredicate stealableItemsPredicate = [](const ItemDefinition &itemDef)
+		{
+			return itemDef.type == ItemType::Consumable;
+		};
+
+		GameWorldConversationTopicsModalUI::onPlayerStealItemSuccess(stealableItemsPredicate, ConversationMessageBoxType::MagesGuild);
+	}
+	else
+	{
+		GameWorldConversationTopicsModalUI::onPlayerStealItemFailure();
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildStealMagicItemsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	ArenaRandom &arenaRandom = game.arenaRandom;
+	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
+
+	const Player &player = game.player;
+	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
+	const bool isStealSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
+	if (isStealSuccessful)
+	{
+		ItemLibraryPredicate stealableItemsPredicate = [](const ItemDefinition &itemDef)
+		{
+			return (itemDef.type == ItemType::Accessory) || (itemDef.type == ItemType::Trinket);
+		};
+
+		GameWorldConversationTopicsModalUI::onPlayerStealItemSuccess(stealableItemsPredicate, ConversationMessageBoxType::MagesGuild);
+	}
+	else
+	{
+		GameWorldConversationTopicsModalUI::onPlayerStealItemFailure();
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernBuyDrinksButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::TavernDrinks);
+}
+
+void GameWorldConversationTopicsModalUI::onTavernGetARoomButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationListModalUI::show(ConversationListBoxType::TavernRooms);
+}
+
+void GameWorldConversationTopicsModalUI::onTavernSneakIntoARoomButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	GameState &gameState = game.gameState;
+	Random &random = game.random;
+	ArenaRandom &arenaRandom = game.arenaRandom;
+	const int serviceQuality = GameWorldUI::getCurrentServiceQuality(arenaRandom);
+
+	const Player &player = game.player;
+	const CharacterClassDefinition &charClassDef = CharacterClassLibrary::getInstance().getDefinition(player.charClassDefID);
+	const bool isSneakingSuccessful = ArenaPlayerUtils::attemptThieving(serviceQuality, charClassDef.thievingDivisor, player.level, player.primaryAttributes, arenaRandom);
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	std::string text;
+	std::string fontName;
+	GameWorldModalClosedCallback callback;
+	if (isSneakingSuccessful)
+	{
+		Span<const std::string> roomTypeNames = exeData.services.tavernRoomTypes;
+		const int roomType = random.next(roomTypeNames.getCount());
+		const int rentedRoomHours = 24;
+		gameState.setTavernRentedRoom(roomType, rentedRoomHours);
+
+		const std::string &roomName = roomTypeNames[roomType];
+		text = String::format(exeData.services.tavernSneakIntoRoomSuccessful.c_str(), roomName.c_str());
+		text = String::distributeNewlines(text, 60);
+
+		fontName = GameWorldUiView::StatusModalFontName;
+		callback = [&uiManager]()
+		{
+			uiManager.disableTopMostContext();
+			GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Tavern);
+		};
+	}
+	else
+	{
+		text = exeData.services.tavernSneakIntoRoomUnsuccessful;
+		fontName = ArenaFontName::A;
+		callback = [&game, &uiManager, &gameState]()
+		{
+			uiManager.disableTopMostContext();
+			GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+			gameState.queueCityGuardEncounter(game, false);
+		};
+	}
+
+	GameWorldTextModalUI::show(text.c_str(), fontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onTavernRumorsButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+	GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::TavernRumors);
+}
+
+void GameWorldConversationTopicsModalUI::onTavernRumorsGeneralButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	DialogueManager &dialogueManager = game.dialogueManager;
+	constexpr int uninterestingRumorEntryKey = 159;
+	constexpr int randomRumorEntryKey = 185;
+
+	Random &random = game.random;
+	int entryKey = uninterestingRumorEntryKey;
+	if (random.nextBool())
+	{
+		entryKey = randomRumorEntryKey;
+	}
+
+	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
+	const std::string text = dialogueManager.getSubstitutedText(entryValue.c_str());
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Tavern);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onTavernRumorsWorkButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	DialogueManager &dialogueManager = game.dialogueManager;
+	constexpr int bartenderNoWorkEntryKey = 196;
+
+	// @todo actual work rumors, requires quest support
+	const int entryKey = bartenderNoWorkEntryKey;
+
+	const std::string &entryValue = dialogueManager.getRandomTemplateDatEntryValue(entryKey);
+	const std::string entryValueAndTBD = entryValue + " (quests not implemented)";
+	const std::string text = dialogueManager.getSubstitutedText(entryValueAndTBD.c_str());
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Tavern);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onTempleBlessButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const std::string text = exeData.services.templeReceiveBlessing;
+
+	GameWorldModalClosedCallback callback = [&uiManager]()
+	{
+		uiManager.disableTopMostContext();
+		GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Temple);
+	};
+
+	GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+}
+
+void GameWorldConversationTopicsModalUI::onTempleCureButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const Player &player = game.player;
+	if (player.effectsState.isDiseased())
+	{
+		GameWorldConversationListModalUI::show(ConversationListBoxType::TempleCuring);
+	}
+	else
+	{
+		const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+		const std::string text = String::format(exeData.services.templePlayerIsNotDiseased.c_str(), player.firstName.c_str());
+
+		GameWorldModalClosedCallback callback = [&uiManager]()
+		{
+			uiManager.disableTopMostContext();
+			GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Temple);
+		};
+
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTempleHealButtonSelected(MouseButtonType mouseButtonType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	uiManager.disableTopMostContext();
+
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	Player &player = game.player;
+	if (player.currentHealth == player.maxHealth)
+	{
+		const std::string text = String::format(exeData.services.templePlayerIsFullHealth.c_str(), player.firstName.c_str());
+
+		GameWorldModalClosedCallback callback = [&uiManager]()
+		{
+			uiManager.disableTopMostContext();
+			GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Temple);
+		};
+
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+	}
+	else
+	{
+		player.currentHealth = player.maxHealth;
+
+		const std::string text = String::format(exeData.services.templeReceiveHealing.c_str(), player.firstName.c_str());
+
+		GameWorldModalClosedCallback callback = [&uiManager]()
+		{
+			uiManager.disableTopMostContext();
+			GameWorldConversationTopicsModalUI::show(ConversationMessageBoxType::Temple);
+		};
+
+		GameWorldTextModalUI::show(text.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft, callback);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreBuyInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onEquipmentBuyButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreSellInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onEquipmentSellButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreRepairInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onEquipmentRepairButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreStealInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onEquipmentStealButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreExitInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreBuyWeaponInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onEquipmentBuyWeaponsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onEquipmentStoreBuyArmorInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onEquipmentBuyArmorButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuyInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildBuyButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildDetectMagicInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildDetectMagicButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildSpellmakerInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildSpellmakerButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildStealInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildStealButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildExitInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuyPotionsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildBuyPotionsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuyMagicItemsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildBuyMagicItemsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildBuySpellsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildBuySpellsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildStealPotionsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildStealPotionsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onMagesGuildStealMagicItemsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onMagesGuildStealMagicItemsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onCloseInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Right);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcWhoAreYouInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onNpcWhoAreYouButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcWhereIsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onNpcWhereIsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcRumorsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onNpcRumorsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcExitInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcRumorsGeneralInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onNpcRumorsGeneralButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onNpcRumorsWorkInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onNpcRumorsWorkButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernBuyDrinksInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTavernBuyDrinksButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernGetRoomInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTavernGetARoomButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernSneakIntoRoomInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTavernSneakIntoARoomButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernRumorsInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTavernRumorsButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernExitInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernRumorsGeneralInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTavernRumorsGeneralButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTavernRumorsWorkInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTavernRumorsWorkButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTempleBlessInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTempleBlessButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTempleCureInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTempleCureButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTempleHealInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onTempleHealButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationTopicsModalUI::onTempleExitInputAction(const InputActionCallbackValues &values)
+{
+	if (values.performed)
+	{
+		GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Left);
+	}
+}
+
+void GameWorldConversationListModalUI::show(ConversationListBoxType listBoxType)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	InputManager &inputManager = game.inputManager;
+	UiManager &uiManager = game.uiManager;
+	DialogueManager &dialogueManager = game.dialogueManager;
+	TextureManager &textureManager = game.textureManager;
+	Renderer &renderer = game.renderer;
+
+	uiManager.clearContextElements(state.conversationListModalContextInstID, inputManager, renderer);
+	uiManager.setContextEnabled(state.conversationTopicsModalContextInstID, false);
+
+	const GameState &gameState = game.gameState;
+	const MapType mapType = gameState.getActiveMapType();
+	const Player &player = game.player;
+	const BinaryAssetLibrary &binaryAssetLibrary = BinaryAssetLibrary::getInstance();
+	const ArenaTypes::Spellsg &standardSpells = binaryAssetLibrary.getStandardSpells();
+	const ExeData &exeData = binaryAssetLibrary.getExeData();
+	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+	const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
+
+	constexpr int sceneViewCenterY = ArenaRenderUtils::SCENE_VIEW_HEIGHT / 2;
+	constexpr int barterViewCenterY = 122 / 2;
+
+	int listBoxImageY = barterViewCenterY;
+	UiPivotType listBoxImagePivotType = UiPivotType::Middle;
+	std::string listBoxTextureName;
+	Int2 listBoxPositionOffset;
+	std::string listBoxFontName;
+	int listBoxTextureWidth = 0;
+	int listBoxTextureHeight = 0;
+	std::vector<int> listBoxColumnPixelXOffsets = { 0 };
+	Int2 listBoxButtonUpPositionOffset;
+	Int2 listBoxButtonDownPositionOffset;
+	std::vector<std::vector<std::string>> listBoxItemTextColumns;
+	std::vector<UiListBoxItemCallback> listBoxItemCallbacks;
+	bool shouldShowPlayerGold = true;
+
+	switch (listBoxType)
+	{
+	case ConversationListBoxType::CitizenWhereIs:
+	{
+		listBoxImageY = 0;
+		listBoxImagePivotType = UiPivotType::Top;
+		listBoxTextureName = ArenaTextureName::PopUp11;
+		listBoxPositionOffset = Int2(28, 20);
+		listBoxFontName = ArenaFontName::Arena;
+		listBoxTextureWidth = 185;
+		listBoxTextureHeight = 81;
+		listBoxButtonUpPositionOffset = Int2(9, 7);
+		listBoxButtonDownPositionOffset = Int2(9, 102);
+		shouldShowPlayerGold = false;
+
+		const double ceilingScale = gameState.getActiveCeilingScale();
+		const WorldInt3 playerWorldVoxel = VoxelUtils::pointToVoxel(player.getEyePosition(), ceilingScale);
+
+		if (state.dialogueWhereIsDetailEntries.empty())
+		{
+			std::vector<DialogueDirectionsEntry> directionsEntries;
+			if (mapType == MapType::City)
+			{
+				directionsEntries = dialogueManager.cityDirectionsEntries;
+			}
+			else if (mapType == MapType::Wilderness)
+			{
+				directionsEntries = dialogueManager.wildernessDirectionsEntries;
+			}
+
+			for (int i = 0; i < static_cast<int>(directionsEntries.size()); i++)
+			{
+				const DialogueDirectionsEntry &directionsEntry = directionsEntries[i];
+				listBoxItemTextColumns.emplace_back(std::vector<std::string> { directionsEntry.displayString });
+				listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeDirectionsEntryCallback(directionsEntry));
+			}
+		}
+		else
+		{
+			for (const DialogueDirectionsDetailEntry &detailEntry : state.dialogueWhereIsDetailEntries)
+			{
+				listBoxItemTextColumns.emplace_back(std::vector<std::string> { detailEntry.buildingName });
+				listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeDirectionsDetailEntryCallback(detailEntry));
+			}
+
+			state.dialogueWhereIsDetailEntries.clear();
+		}
+
+		break;
+	}
+	case ConversationListBoxType::EquipmentWeapons:
+	{
+		listBoxTextureName = ArenaTextureName::PopUp3;
+		listBoxPositionOffset = Int2(30, 28);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 275;
+		listBoxTextureHeight = 72;
+		listBoxColumnPixelXOffsets = { 0, 170, 197, 218, 253 };
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 104);
+
+		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
+			[](const ItemDefinition &itemDef)
+		{
+			return itemDef.type == ItemType::Weapon;
+		});
+
+		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
+		{
+			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
+			const WeaponItemDefinition &sourceWeaponDef = sourceItemDef.weapon;
+			const std::string weaponDisplayName = sourceItemDef.getDisplayNameWithoutQty();
+			const int weaponHandedness = sourceWeaponDef.handCount;
+			const double weaponWeightKgs = sourceItemDef.getWeight();
+			const int weaponPrice = sourceItemDef.getGoldValue();
+
+			const std::string weaponHandednessString = String::format("%-8d", weaponHandedness);
+			const std::string weaponWeightString = String::format("%-.1f", weaponWeightKgs);
+			const std::string weaponPriceString = String::format("%10d", weaponPrice);
+			const std::string weaponPriceUnitString = "gp";
+			std::vector<std::string> weaponTextColumns = { weaponDisplayName, weaponHandednessString, weaponWeightString, weaponPriceString, weaponPriceUnitString };
+			listBoxItemTextColumns.emplace_back(std::move(weaponTextColumns));
+
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, weaponPrice, ConversationMessageBoxType::Equipment));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::EquipmentArmor:
+	{
+		listBoxTextureName = ArenaTextureName::PopUp4;
+		listBoxPositionOffset = Int2(30, 28);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 275;
+		listBoxTextureHeight = 72;
+		listBoxColumnPixelXOffsets = { 0, 154, 203, 218, 253 };
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 104);
+
+		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
+			[](const ItemDefinition &itemDef)
+		{
+			return (itemDef.type == ItemType::Armor) || (itemDef.type == ItemType::Shield);
+		});
+
+		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
+		{
+			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
+			const ArmorItemDefinition &sourceArmorDef = sourceItemDef.armor;
+			const std::string armorDisplayName = sourceItemDef.getDisplayNameWithoutQty();
+			const double armorWeightKgs = sourceItemDef.getWeight();
+			const int armorPrice = sourceItemDef.getGoldValue();
+
+			DebugAssertIndex(exeData.equipment.bodyPartNames, sourceArmorDef.typeID);
+			const std::string armorProtectedBodyPartString = exeData.equipment.bodyPartNames[sourceArmorDef.typeID];
+			const std::string armorWeightString = String::format("%-.1f", armorWeightKgs);
+			const std::string armorPriceString = String::format("%10d", armorPrice);
+			const std::string armorPriceUnitString = "gp";
+			std::vector<std::string> armorTextColumns = { armorDisplayName, armorProtectedBodyPartString, armorWeightString, armorPriceString, armorPriceUnitString };
+			listBoxItemTextColumns.emplace_back(std::move(armorTextColumns));
+
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, armorPrice, ConversationMessageBoxType::Equipment));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::EquipmentSell:
+	{
+		listBoxTextureName = ArenaTextureName::ContainerInventory;
+		listBoxPositionOffset = Int2(29, 24);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 155;
+		listBoxTextureHeight = 56;
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		std::vector<int> playerInventorySlotIndices;
+		for (int i = 0; i < player.inventory.getTotalSlotCount(); i++)
+		{
+			const ItemInstance &itemInst = player.inventory.getSlot(i);
+			if (itemInst.isValid())
+			{
+				playerInventorySlotIndices.emplace_back(i);
+			}
+		}
+
+		for (const int inventorySlotIndex : playerInventorySlotIndices)
+		{
+			const ItemInstance &sourceItemInst = player.inventory.getSlot(inventorySlotIndex);
+			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemInst.defID);
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { sourceItemDef.getDisplayNameWithoutQty() });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeShopkeeperItemSellCallback(inventorySlotIndex));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::EquipmentRepair:
+	{
+		listBoxTextureName = ArenaTextureName::ContainerInventory;
+		listBoxPositionOffset = Int2(29, 24);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 155;
+		listBoxTextureHeight = 56;
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		std::vector<int> playerInventorySlotIndices;
+		for (int i = 0; i < player.inventory.getTotalSlotCount(); i++)
+		{
+			const ItemInstance &itemInst = player.inventory.getSlot(i);
+			if (itemInst.isValid())
+			{
+				const ItemDefinition &itemDef = itemLibrary.getDefinition(itemInst.defID);
+				const bool isValidItemForRepair = ItemTypeFlags(itemDef.type).any(ItemType::Weapon | ItemType::Armor | ItemType::Shield);
+				if (isValidItemForRepair)
+				{
+					playerInventorySlotIndices.emplace_back(i);
+				}
+			}
+		}
+
+		for (const int inventorySlotIndex : playerInventorySlotIndices)
+		{
+			const ItemInstance &sourceItemInst = player.inventory.getSlot(inventorySlotIndex);
+			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemInst.defID);
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { sourceItemDef.getDisplayNameWithoutQty() });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeShopkeeperItemRepairCallback(inventorySlotIndex));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::MagesGuildPotions:
+	{
+		listBoxTextureName = ArenaTextureName::ContainerInventory;
+		listBoxPositionOffset = Int2(29, 24);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 150;
+		listBoxTextureHeight = 56;
+		listBoxColumnPixelXOffsets = { 0, 123 };
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
+			[](const ItemDefinition &itemDef)
+		{
+			return itemDef.type == ItemType::Consumable;
+		});
+
+		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
+		{
+			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
+			const std::string consumableDisplayName = String::format("%.28s", sourceItemDef.getDisplayNameWithoutQty().c_str());
+			const int consumableGoldPrice = sourceItemDef.getGoldValue();
+			const std::string consumableGoldPriceString = String::format("%d gp", consumableGoldPrice);
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { consumableDisplayName, consumableGoldPriceString });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, consumableGoldPrice, ConversationMessageBoxType::MagesGuild));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::MagesGuildMagicItems:
+	{
+		listBoxTextureName = ArenaTextureName::PopUp7;
+		listBoxPositionOffset = Int2(30, 28);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 270;
+		listBoxTextureHeight = 72;
+		listBoxColumnPixelXOffsets = { 0, 180 };
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 104);
+
+		const std::vector<ItemDefinitionID> sourceItemDefIDs = itemLibrary.getDefinitionIDsIf(
+			[](const ItemDefinition &itemDef)
+		{
+			return (itemDef.type == ItemType::Accessory) || (itemDef.type == ItemType::Trinket);
+		});
+
+		for (const ItemDefinitionID sourceItemDefID : sourceItemDefIDs)
+		{
+			const ItemDefinition &sourceItemDef = itemLibrary.getDefinition(sourceItemDefID);
+			const std::string sourceItemDisplayName = String::format("%.30s", sourceItemDef.getDisplayNameWithoutQty().c_str());
+			const int sourceItemGoldPrice = sourceItemDef.getGoldValue();
+
+			const std::string sourceItemGoldPriceString = String::format("%d gp", sourceItemGoldPrice);
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { sourceItemDisplayName, sourceItemGoldPriceString });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeShopkeeperItemPurchaseCallback(sourceItemDefID, sourceItemGoldPrice, ConversationMessageBoxType::MagesGuild));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::MagesGuildSpells:
+	{
+		listBoxTextureName = ArenaTextureName::ContainerInventory;
+		listBoxPositionOffset = Int2(29, 24);
+		listBoxFontName = ArenaFontName::Teeny;
+		listBoxTextureWidth = 150;
+		listBoxTextureHeight = 56;
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		std::vector<std::string> spellNames;
+		for (const ArenaTypes::SpellData &spellData : standardSpells)
+		{
+			std::string spellName(spellData.name.data());
+			if (!spellName.empty())
+			{
+				spellNames.emplace_back(std::move(spellName));
+			}
+		}
+
+		for (int i = 0; i < static_cast<int>(spellNames.size()); i++)
+		{
+			const std::string &spellName = spellNames[i];
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { spellName });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeMagesGuildSpellPurchaseCallback(spellName));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::TavernDrinks:
+	{
+		listBoxTextureName = ArenaTextureName::PopUp5;
+		listBoxPositionOffset = Int2(29, 24);
+		listBoxFontName = ArenaFontName::Arena;
+		listBoxTextureWidth = 155;
+		listBoxTextureHeight = 54;
+		listBoxColumnPixelXOffsets = { 0, 120 };
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		Span<const std::string> drinkNames = exeData.services.tavernDrinks;
+		Span<const uint8_t> drinkGoldPrices = exeData.services.tavernDrinkGoldPrices;
+
+		const LocationDefinition &locationDef = gameState.getLocationDefinition();
+		const LocationCityDefinition &locationCityDef = locationDef.city;
+		ArenaRandom tempRandom(locationCityDef.citySeed); // @todo use interior seed from the entrance XY
+
+		constexpr int maxAvailableDrinkCount = 10;
+		std::vector<int> availableDrinkIndices(drinkNames.getCount());
+		std::iota(availableDrinkIndices.begin(), availableDrinkIndices.end(), 0);
+		RandomUtils::shuffle<int>(availableDrinkIndices, tempRandom);
+		availableDrinkIndices.resize(maxAvailableDrinkCount);
+
+		for (int i = 0; i < static_cast<int>(availableDrinkIndices.size()); i++)
+		{
+			const int drinkIndex = availableDrinkIndices[i];
+			const std::string &drinkName = drinkNames[drinkIndex];
+			const int drinkGoldPrice = drinkGoldPrices[drinkIndex];
+			const std::string drinkNameTruncated = String::format("%.22s", drinkName.c_str());
+			const std::string drinkGoldPriceString = String::format("%d gp", drinkGoldPrice);
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { drinkNameTruncated, drinkGoldPriceString });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeTavernDrinkPurchaseCallback(drinkName, drinkGoldPrice));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::TavernRooms:
+	{
+		listBoxTextureName = ArenaTextureName::ContainerInventory;
+		listBoxPositionOffset = Int2(29, 36);
+		listBoxFontName = ArenaFontName::A;
+		listBoxTextureWidth = 170;
+		listBoxTextureHeight = 44;
+		listBoxColumnPixelXOffsets = { 0, 112 };
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		Span<const std::string> roomTypeNames = exeData.services.tavernRoomTypes;
+		constexpr int roomGoldPricesPerDay[] = { 10, 20, 35, 50, 75 }; // @todo get from ExeData
+
+		for (int i = 0; i < roomTypeNames.getCount(); i++)
+		{
+			const int roomType = i;
+			const std::string roomTypeName = String::format("%.13s", roomTypeNames[i].c_str());
+			const int baseRoomGoldPrice = roomGoldPricesPerDay[i];
+			const int roomRentDayCount = 1;
+			const int calculatedRoomGoldPrice = baseRoomGoldPrice * roomRentDayCount;
+			const std::string roomGoldPriceString = String::format("%d gp", calculatedRoomGoldPrice);
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { roomTypeName, roomGoldPriceString });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeTavernRoomPurchaseCallback(roomType, calculatedRoomGoldPrice));
+		}
+
+		break;
+	}
+	case ConversationListBoxType::TempleCuring:
+	{
+		listBoxTextureName = ArenaTextureName::ContainerInventory;
+		listBoxPositionOffset = Int2(29, 24);
+		listBoxFontName = ArenaFontName::Arena;
+		listBoxTextureWidth = 155;
+		listBoxTextureHeight = 65;
+		listBoxButtonUpPositionOffset = Int2(9, 9);
+		listBoxButtonDownPositionOffset = Int2(9, 82);
+
+		if (player.effectsState.isDiseased())
+		{
+			listBoxItemTextColumns.emplace_back(std::vector<std::string> { exeData.status.effectNames[0] });
+			listBoxItemCallbacks.emplace_back(GameWorldConversationTopicsModalUI::makeTempleCurePurchaseCallback());
+		}
+
+		break;
+	}
+	default:
+		DebugNotImplemented();
+		break;
+	}
+
+	const TextureAsset listBoxTextureAsset(listBoxTextureName);
+	const TextureAsset listBoxPaletteAsset = GameWorldUiView::getPaletteTextureAsset();
+	const UiTextureID listBoxTextureID = uiManager.getOrAddTexture(listBoxTextureAsset, listBoxPaletteAsset, textureManager, renderer);
+
+	UiElementInitInfo listBoxImageElementInitInfo;
+	listBoxImageElementInitInfo.name = "GameWorldConversationModalListBoxImage";
+	listBoxImageElementInitInfo.position = Int2(ArenaRenderUtils::SCREEN_CENTER.x, listBoxImageY);
+	listBoxImageElementInitInfo.pivotType = listBoxImagePivotType;
+	const UiElementInstanceID listBoxImageElementInstID = uiManager.createImage(listBoxImageElementInitInfo, listBoxTextureID, state.conversationListModalContextInstID, renderer);
+	const Rect listBoxImageGlobalRect = uiManager.getTransformGlobalRect(listBoxImageElementInstID);
+
+	UiElementInitInfo listBoxElementInitInfo;
+	listBoxElementInitInfo.name = ElementName_ConversationListModalListBox;
+	listBoxElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxPositionOffset;
+	listBoxElementInitInfo.pivotType = UiPivotType::TopLeft;
+	listBoxElementInitInfo.drawOrder = 1;
+
+	UiListBoxInitInfo listBoxInitInfo;
+	listBoxInitInfo.textureWidth = listBoxTextureWidth;
+	listBoxInitInfo.textureHeight = listBoxTextureHeight;
+	listBoxInitInfo.columnPixelXOffsets = listBoxColumnPixelXOffsets;
+	listBoxInitInfo.itemPixelSpacing = 0;
+	listBoxInitInfo.fontName = listBoxFontName;
+	listBoxInitInfo.defaultTextColor = Color(190, 113, 0);
+	listBoxInitInfo.highlightedTextColor = Color(251, 239, 77);
+	const UiElementInstanceID listBoxElementInstID = uiManager.createListBox(listBoxElementInitInfo, listBoxInitInfo, state.conversationListModalContextInstID, renderer);
+
+	for (int i = 0; i < static_cast<int>(listBoxItemTextColumns.size()); i++)
+	{
+		UiListBoxItem listBoxItem;
+		listBoxItem.textColumns = listBoxItemTextColumns[i];
+		listBoxItem.callback = listBoxItemCallbacks[i];
+		uiManager.insertBackListBoxItem(listBoxElementInstID, std::move(listBoxItem));
+	}
+
+	UiButtonCallback listBoxUpButtonCallback = [&uiManager, listBoxElementInstID](MouseButtonType)
+	{
+		uiManager.scrollListBoxUp(listBoxElementInstID);
+	};
+
+	UiButtonCallback listBoxDownButtonCallback = [&uiManager, listBoxElementInstID](MouseButtonType)
+	{
+		uiManager.scrollListBoxDown(listBoxElementInstID);
+	};
+
+	UiElementInitInfo listBoxUpButtonElementInitInfo;
+	listBoxUpButtonElementInitInfo.name = "GameWorldConversationModalListBoxUpButton";
+	listBoxUpButtonElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxButtonUpPositionOffset;
+	listBoxUpButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
+	listBoxUpButtonElementInitInfo.size = Int2(9, 9);
+
+	UiButtonInitInfo listBoxUpButtonInitInfo;
+	listBoxUpButtonInitInfo.callback = listBoxUpButtonCallback;
+	uiManager.createButton(listBoxUpButtonElementInitInfo, listBoxUpButtonInitInfo, state.conversationListModalContextInstID);
+
+	UiElementInitInfo listBoxDownButtonElementInitInfo;
+	listBoxDownButtonElementInitInfo.name = "GameWorldConversationModalListBoxDownButton";
+	listBoxDownButtonElementInitInfo.position = listBoxImageGlobalRect.getTopLeft() + listBoxButtonDownPositionOffset;
+	listBoxDownButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
+	listBoxDownButtonElementInitInfo.size = listBoxUpButtonElementInitInfo.size;
+
+	UiButtonInitInfo listBoxDownButtonInitInfo;
+	listBoxDownButtonInitInfo.callback = listBoxDownButtonCallback;
+	uiManager.createButton(listBoxDownButtonElementInitInfo, listBoxDownButtonInitInfo, state.conversationListModalContextInstID);
+
+	UiElementInitInfo backButtonElementInitInfo;
+	backButtonElementInitInfo.name = "GameWorldConversationModalBackButton";
+	backButtonElementInitInfo.sizeType = UiTransformSizeType::Manual;
+	backButtonElementInitInfo.size = ArenaRenderUtils::SCREEN_SIZE;
+
+	UiButtonInitInfo backButtonInitInfo;
+	backButtonInitInfo.mouseButtonFlags = MouseButtonTypeFlags(MouseButtonType::Right);
+	backButtonInitInfo.callback = GameWorldConversationTopicsModalUI::onCloseButtonSelected;
+	uiManager.createButton(backButtonElementInitInfo, backButtonInitInfo, state.conversationListModalContextInstID);
+
+	InputActionCallback backInputActionCallback = [](const InputActionCallbackValues &values)
+	{
+		if (values.performed)
+		{
+			GameWorldConversationTopicsModalUI::onCloseButtonSelected(MouseButtonType::Right);
+		}
+	};
+
+	uiManager.addInputActionListener(InputActionName::Back, backInputActionCallback, GameWorldConversationListModalUI::ContextName, inputManager);
+
+	MouseScrollChangedCallback mouseScrollChangedListener = [&uiManager, listBoxElementInstID](Game &game, MouseWheelScrollType type, Int2 position)
+	{
+		if (type == MouseWheelScrollType::Down)
+		{
+			uiManager.scrollListBoxDown(listBoxElementInstID);
+		}
+		else if (type == MouseWheelScrollType::Up)
+		{
+			uiManager.scrollListBoxUp(listBoxElementInstID);
+		}
+	};
+
+	uiManager.addMouseScrollChangedListener(mouseScrollChangedListener, GameWorldConversationListModalUI::ContextName, inputManager);
+
+	GameWorldConversationTopicsModalUI::setShopkeeperPlayerGoldVisible(shouldShowPlayerGold);
+
+	uiManager.setContextEnabled(state.conversationListModalContextInstID, true);
+}
+
+void GameWorldShopkeeperBackgroundModalUI::show(const char *titleText)
+{
+	GameWorldUiState &state = GameWorldUI::state;
+	Game &game = *state.game;
+	UiManager &uiManager = game.uiManager;
+	Renderer &renderer = game.renderer;
+
+	const bool shouldUseSmallerFont = std::strlen(titleText) >= 32;
+	const char *fontName = ArenaFontName::C;
+	if (shouldUseSmallerFont)
+	{
+		fontName = ArenaFontName::Arena;
+	}
+
+	const UiElementInstanceID titleTextBoxElementInstID = uiManager.getElementByName("GameWorldShopkeeperBackgroundTitleTextBox");
+	uiManager.setTextBoxText(titleTextBoxElementInstID, titleText);
+	uiManager.setTextBoxFont(titleTextBoxElementInstID, fontName);
+	uiManager.shrinkTextBoxToFit(titleTextBoxElementInstID, renderer);
+
+	uiManager.setContextEnabled(state.shopkeeperBgModalContextInstID, true);
 }
