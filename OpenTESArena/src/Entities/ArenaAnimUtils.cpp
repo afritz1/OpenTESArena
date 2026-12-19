@@ -159,8 +159,10 @@ namespace ArenaAnimUtils
 		{
 			const double width = MakeStaticKeyframeDimension(textureMetadata.getWidth(i), dimensionModifier);
 			const double height = MakeStaticKeyframeDimension(textureMetadata.getHeight(i), dimensionModifier);
+			const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+			
 			TextureAsset textureAsset(textureMetadata.filename, i);
-			outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+			outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 		}
 
 		return true;
@@ -212,8 +214,10 @@ namespace ArenaAnimUtils
 				MakeCreatureKeyframeDimensions(creatureIndex, textureMetadata.getWidth(correctedFrameIndex),
 					textureMetadata.getHeight(correctedFrameIndex), exeData, &width, &height);
 
+				const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 				TextureAsset textureAsset(textureMetadata.filename, correctedFrameIndex);
-				outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+				outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 			}
 
 			return true;
@@ -316,8 +320,10 @@ namespace ArenaAnimUtils
 				double width, height;
 				MakeHumanKeyframeDimensions(textureMetadata.getWidth(frameIndex), textureMetadata.getHeight(frameIndex), &width, &height);
 
+				const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 				TextureAsset textureAsset(textureMetadata.filename, frameIndex);
-				outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+				outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 			}
 
 			return true;
@@ -389,8 +395,10 @@ namespace ArenaAnimUtils
 			MakeCreatureKeyframeDimensions(creatureIndex, textureMetadata.getWidth(frameIndex),
 				textureMetadata.getHeight(frameIndex), exeData, &width, &height);
 
+			const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 			TextureAsset textureAsset(textureMetadata.filename, frameIndex);
-			outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+			outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 		}
 
 		EntityAnimationDefinitionState &animDefState = outAnimDef->states[stateIndex];
@@ -460,8 +468,10 @@ namespace ArenaAnimUtils
 			double width, height;
 			MakeHumanKeyframeDimensions(textureMetadata.getWidth(i), textureMetadata.getHeight(i), &width, &height);
 
+			const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 			TextureAsset textureAsset(textureMetadata.filename, i);
-			outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+			outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 		}
 
 		EntityAnimationDefinitionState &animDefState = outAnimDef->states[stateIndex];
@@ -509,8 +519,10 @@ namespace ArenaAnimUtils
 			ArenaAnimUtils::MakeCreatureKeyframeDimensions(creatureIndex, textureMetadata.getWidth(i),
 				textureMetadata.getHeight(i), exeData, &width, &height);
 
+			const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 			TextureAsset textureAsset(textureMetadata.filename, i);
-			outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+			outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 		}
 
 		EntityAnimationDefinitionState &animDefState = outAnimDef->states[stateIndex];
@@ -541,8 +553,10 @@ namespace ArenaAnimUtils
 
 		const double width = MakeDefaultKeyframeDimension(textureMetadata.getWidth(0));
 		const double height = MakeDefaultKeyframeDimension(textureMetadata.getHeight(0));
+		const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 		TextureAsset textureAsset(textureMetadata.filename);
-		outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+		outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 
 		EntityAnimationDefinitionState &animDefState = outAnimDef->states[stateIndex];
 		const int firstKeyframeListIndex = animDefState.keyframeListsIndex;
@@ -594,8 +608,10 @@ namespace ArenaAnimUtils
 				MakeCitizenKeyframeDimensions(textureMetadata.getWidth(correctedFrameIndex),
 					textureMetadata.getHeight(correctedFrameIndex), &width, &height);
 
+				const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 				TextureAsset textureAsset(textureMetadata.filename, correctedFrameIndex);
-				outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+				outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 			}
 
 			return true;
@@ -1363,7 +1379,8 @@ bool ArenaAnimUtils::tryMakePlayerItemDropContainerAnim(const std::string &animF
 	const double height = MakeDefaultKeyframeDimension(textureMetadata.getHeight(0));
 	outAnimDef->addState(EntityAnimationUtils::STATE_IDLE.c_str(), 0.0, false);
 	outAnimDef->addKeyframeList(0, false);
-	outAnimDef->addKeyframe(0, std::move(textureAsset), width, height);
+	outAnimDef->addKeyframe(0, width, height);
+	outAnimDef->addKeyframeTexture(0, std::move(textureAsset));
 	outAnimDef->populateLinearizedIndices();
 
 	return true;
@@ -1393,8 +1410,10 @@ bool ArenaAnimUtils::tryMakeVfxAnim(const std::string &animFilename, bool isLoop
 		double width, height;
 		MakeVfxKeyframeDimensions(textureMetadata.getWidth(i), textureMetadata.getHeight(i), isAspectCorrected, &width, &height);
 
+		const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
+
 		TextureAsset textureAsset(textureMetadata.filename, i);
-		outAnimDef->addKeyframe(keyframeListIndex, std::move(textureAsset), width, height);
+		outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 	}
 
 	outAnimDef->populateLinearizedIndices();

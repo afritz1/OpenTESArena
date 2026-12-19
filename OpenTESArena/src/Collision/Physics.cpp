@@ -211,11 +211,11 @@ namespace Physics
 			0.5 - (diff.dot(entityRight) / entityWidth),
 			1.0 - (diff.dot(entityUp) / entityHeight));
 
-		const EntityAnimationDefinition &animDef = entityDef.animDef;
-		const int linearizedKeyframeIndex = observedResult.linearizedKeyframeIndex;
-		DebugAssertIndex(animDef.keyframes, linearizedKeyframeIndex);
-		const EntityAnimationDefinitionKeyframe &animKeyframe = animDef.keyframes[linearizedKeyframeIndex];
-		const TextureAsset &textureAsset = animKeyframe.textureAsset;
+		//const EntityAnimationDefinition &animDef = entityDef.animDef;
+		//const int linearizedKeyframeIndex = observedResult.linearizedKeyframeIndex;
+		//DebugAssertIndex(animDef.keyframes, linearizedKeyframeIndex);
+		//const EntityAnimationDefinitionKeyframe &animKeyframe = animDef.keyframes[linearizedKeyframeIndex];
+		//const TextureAsset &textureAsset = animKeyframe.textureAssets[0];
 
 		// The entity's projected rectangle is hit if the texture coordinates are valid.
 		const bool withinEntity = (uv.x >= 0.0) && (uv.x <= 1.0) && (uv.y >= 0.0) && (uv.y <= 1.0);

@@ -1,5 +1,6 @@
 #include <algorithm>
 
+#include "ArenaRenderUtils.h"
 #include "RenderCamera.h"
 #include "RenderDrawCommand.h"
 #include "RenderEntityManager.h"
@@ -36,37 +37,59 @@ namespace
 					const int keyframeIndex = keyframeList.keyframesIndex + k;
 					DebugAssertIndex(animDef.keyframes, keyframeIndex);
 					const EntityAnimationDefinitionKeyframe &keyframe = animDef.keyframes[keyframeIndex];
-					const TextureAsset &textureAsset = keyframe.textureAsset;
 
-					const TextureBuilderID textureBuilderID = textureManager.getTextureBuilderID(textureAsset);
-					if (textureBuilderID < 0)
+					// Use first texture in keyframe for texture dimensions.
+					const TextureAsset firstTextureAsset = keyframe.textureAssets[0];
+					const TextureBuilderID firstTextureBuilderID = textureManager.getTextureBuilderID(firstTextureAsset);
+					if (firstTextureBuilderID < 0)
 					{
-						DebugLogWarning("Couldn't load entity anim texture \"" + textureAsset.filename + "\".");
+						DebugLogWarningFormat("Couldn't get texture dimensions of entity anim texture \"%s\".", firstTextureAsset.filename.c_str());
 						continue;
 					}
 
-					const TextureBuilder &textureBuilder = textureManager.getTextureBuilderHandle(textureBuilderID);
+					const TextureBuilder &firstTextureBuilder = textureManager.getTextureBuilderHandle(firstTextureBuilderID);
+					const int textureWidth = firstTextureBuilder.width;
+					const int textureHeight = firstTextureBuilder.height;
+
 					constexpr int bytesPerTexel = 1;
-					const ObjectTextureID textureID = renderer.createObjectTexture(textureBuilder.width, textureBuilder.height, bytesPerTexel);
+					const ObjectTextureID textureID = renderer.createObjectTexture(textureWidth, textureHeight, bytesPerTexel);
 					if (textureID < 0)
 					{
-						DebugLogWarning("Couldn't create entity anim texture \"" + textureAsset.filename + "\".");
+						DebugLogWarningFormat("Couldn't create entity anim texture \"%s\".", firstTextureAsset.filename.c_str());
 						continue;
 					}
-
-					Span2D<const uint8_t> srcTexels = textureBuilder.getTexels8();
 
 					LockedTexture lockedTexture = renderer.lockObjectTexture(textureID);
 					Span2D<uint8_t> dstTexels = lockedTexture.getTexels8();
+					dstTexels.fill(ArenaRenderUtils::PALETTE_INDEX_TRANSPARENT);
 
-					// Copy texels from source texture, mirroring if necessary.
-					for (int y = 0; y < textureBuilder.height; y++)
+					for (int keyframeTextureIndex = 0; keyframeTextureIndex < keyframe.textureCount; keyframeTextureIndex++)
 					{
-						for (int x = 0; x < textureBuilder.width; x++)
+						const TextureAsset &textureAsset = keyframe.textureAssets[keyframeTextureIndex];
+						const TextureBuilderID textureBuilderID = textureManager.getTextureBuilderID(textureAsset);
+						if (textureBuilderID < 0)
 						{
-							const int srcX = !keyframeList.isMirrored ? x : (textureBuilder.width - 1 - x);
-							const uint8_t srcTexel = srcTexels.get(srcX, y);
-							dstTexels.set(x, y, srcTexel);
+							DebugLogWarningFormat("Couldn't load entity anim texture %d \"%s\".", keyframeTextureIndex, textureAsset.filename.c_str());
+							continue;
+						}
+
+						const TextureBuilder &textureBuilder = textureManager.getTextureBuilderHandle(textureBuilderID);
+						Span2D<const uint8_t> srcTexels = textureBuilder.getTexels8();
+
+						// Write this texture layer into the final texture, mirroring if necessary.
+						// Prevent destination texels from getting erased by transparent ones.
+						for (int y = 0; y < textureBuilder.height; y++)
+						{
+							for (int x = 0; x < textureBuilder.width; x++)
+							{
+								const int srcX = !keyframeList.isMirrored ? x : (textureBuilder.width - 1 - x);
+								const uint8_t srcTexel = srcTexels.get(srcX, y);
+
+								if (srcTexel != ArenaRenderUtils::PALETTE_INDEX_TRANSPARENT)
+								{
+									dstTexels.set(x, y, srcTexel);
+								}
+							}
 						}
 					}
 
