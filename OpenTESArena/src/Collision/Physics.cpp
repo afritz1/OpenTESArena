@@ -134,6 +134,12 @@ namespace Physics
 		for (const EntityInstanceID entityInstID : entityInstIDs)
 		{
 			const EntityInstance &entityInst = entityChunkManager.entities.get(entityInstID);
+			const EntityDefinition &entityDef = entityChunkManager.getEntityDef(entityInst.defID);			
+			const bool ignoresRayCastSelection = entityDef.type == EntityDefinitionType::Vfx;
+			if (ignoresRayCastSelection)
+			{
+				continue;
+			}
 
 			EntityObservedResult observedResult;
 			entityChunkManager.getEntityObservedResult(entityInstID, viewPosition, observedResult);
