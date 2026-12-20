@@ -190,6 +190,10 @@ struct VulkanHeapManager
 
 	int addHeap();
 
+	// A block for the given size and alignment, from whichever heap can actually fit it. A new heap
+	// is added when none of the existing ones fit, so an available block never depends on heap order.
+	VulkanHeapMapping tryAllocMapping(int byteCount, int alignment);
+
 	VulkanHeapMapping addBufferMapping(vk::Buffer buffer, int byteCount, int alignment);
 	VulkanHeapMapping addImageMapping(vk::Image image, int byteCount, int alignment);
 	void freeBufferMapping(vk::Buffer buffer);
