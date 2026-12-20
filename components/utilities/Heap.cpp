@@ -65,60 +65,73 @@ int HeapAllocator::getLargestFreeBlockBytes() const
 	return byteCount;
 }
 
-HeapBlock HeapAllocator::alloc(int byteCount, int alignment)
+int HeapAllocator::findFreeBlockIndex(int byteCount, int alignment) const
 {
 	if ((byteCount <= 0) || (alignment < 1))
 	{
-		return HeapBlock();
+		return -1;
 	}
 
-	HeapBlock foundFreeBlock;
 	for (int i = static_cast<int>(this->freeBlocks.size()) - 1; i >= 0; i--)
 	{
-		HeapBlock &freeBlock = this->freeBlocks[i];
+		const HeapBlock &freeBlock = this->freeBlocks[i];
 		const int bytesToNextAlignment = Bytes::getBytesToNextAlignment(this->baseAddress + freeBlock.offset, alignment);
-		const int requiredBytes = byteCount + bytesToNextAlignment;
-		if (freeBlock.byteCount >= requiredBytes)
+		if (freeBlock.byteCount >= (byteCount + bytesToNextAlignment))
 		{
-			foundFreeBlock.offset = freeBlock.offset + bytesToNextAlignment;
-			foundFreeBlock.byteCount = byteCount;
-
-			const int oldFreeBlockByteCount = freeBlock.byteCount;
-
-			// The free block may have split in two if its alignment wasn't enough.
-			if (bytesToNextAlignment > 0)
-			{
-				freeBlock.byteCount = bytesToNextAlignment;
-
-				if (oldFreeBlockByteCount > requiredBytes)
-				{
-					HeapBlock newFreeBlock;
-					newFreeBlock.offset = foundFreeBlock.offset + foundFreeBlock.byteCount;
-					newFreeBlock.byteCount = oldFreeBlockByteCount - requiredBytes;
-					this->freeBlocks.insert(this->freeBlocks.begin() + i + 1, std::move(newFreeBlock));
-				}
-			}
-			else
-			{
-				if (oldFreeBlockByteCount > requiredBytes)
-				{
-					freeBlock.offset = foundFreeBlock.offset + foundFreeBlock.byteCount;
-					freeBlock.byteCount = oldFreeBlockByteCount - byteCount;
-				}
-				else
-				{
-					this->freeBlocks.erase(this->freeBlocks.begin() + i);
-				}
-			}
-
-			break;
+			return i;
 		}
 	}
 
-	if (!foundFreeBlock.isValid())
+	return -1;
+}
+
+bool HeapAllocator::canAllocate(int byteCount, int alignment) const
+{
+	return this->findFreeBlockIndex(byteCount, alignment) >= 0;
+}
+
+HeapBlock HeapAllocator::alloc(int byteCount, int alignment)
+{
+	HeapBlock foundFreeBlock;
+
+	const int freeBlockIndex = this->findFreeBlockIndex(byteCount, alignment);
+	if (freeBlockIndex < 0)
 	{
-		DebugLogErrorFormat("Couldn't find free block to fulfill %d bytes and alignment %d.", byteCount, alignment);
-		return HeapBlock();
+		return foundFreeBlock;
+	}
+
+	HeapBlock &freeBlock = this->freeBlocks[freeBlockIndex];
+	const int bytesToNextAlignment = Bytes::getBytesToNextAlignment(this->baseAddress + freeBlock.offset, alignment);
+	const int requiredBytes = byteCount + bytesToNextAlignment;
+	const int oldFreeBlockByteCount = freeBlock.byteCount;
+
+	foundFreeBlock.offset = freeBlock.offset + bytesToNextAlignment;
+	foundFreeBlock.byteCount = byteCount;
+
+	// The free block may have split in two if its alignment wasn't enough.
+	if (bytesToNextAlignment > 0)
+	{
+		freeBlock.byteCount = bytesToNextAlignment;
+
+		if (oldFreeBlockByteCount > requiredBytes)
+		{
+			HeapBlock newFreeBlock;
+			newFreeBlock.offset = foundFreeBlock.offset + foundFreeBlock.byteCount;
+			newFreeBlock.byteCount = oldFreeBlockByteCount - requiredBytes;
+			this->freeBlocks.insert(this->freeBlocks.begin() + freeBlockIndex + 1, std::move(newFreeBlock));
+		}
+	}
+	else
+	{
+		if (oldFreeBlockByteCount > requiredBytes)
+		{
+			freeBlock.offset = foundFreeBlock.offset + foundFreeBlock.byteCount;
+			freeBlock.byteCount = oldFreeBlockByteCount - byteCount;
+		}
+		else
+		{
+			this->freeBlocks.erase(this->freeBlocks.begin() + freeBlockIndex);
+		}
 	}
 
 	// Insert sorted into used blocks.
