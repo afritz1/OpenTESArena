@@ -414,9 +414,9 @@ namespace ArenaAnimUtils
 		constexpr bool isMirrored = false;
 		
 		const bool isFists = ArenaItemUtils::isFistsWeapon(weaponTypeID);
-		const bool isSword = (weaponTypeID >= 1) && (weaponTypeID <= 10);
-		const bool isAxe = (weaponTypeID >= 14) && (weaponTypeID <= 15);
-		const bool isMace = (weaponTypeID >= 11) && (weaponTypeID <= 13);
+		const bool isSword = ArenaItemUtils::isSwordWeapon(weaponTypeID);
+		const bool isAxe = ArenaItemUtils::isAxeWeapon(weaponTypeID);
+		const bool isMace = ArenaItemUtils::isMaceWeapon(weaponTypeID);
 		const bool isRangedWeapon = ArenaItemUtils::isRangedWeapon(weaponTypeID);
 
 		int attackTemplateIndex = 1;

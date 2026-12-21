@@ -43,9 +43,12 @@ namespace ArenaItemUtils
 	constexpr int DoorKeyCount = 12;
 	constexpr int InvalidDoorKeyID = -1;
 
-	bool isFistsWeapon(ArenaWeaponTypeID weaponID);
-	bool isMeleeWeapon(ArenaWeaponTypeID weaponID);
-	bool isRangedWeapon(ArenaWeaponTypeID weaponID);
+	bool isFistsWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isMeleeWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isSwordWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isAxeWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isMaceWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isRangedWeapon(ArenaWeaponTypeID weaponTypeID);
 
 	int getPriceWithMaterial(int basePrice, int priceMultiplier);
 

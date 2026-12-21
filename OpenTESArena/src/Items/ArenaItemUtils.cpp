@@ -13,18 +13,33 @@ bool ArenaItemUtils::isFistsWeapon(ArenaWeaponTypeID weaponID)
 	return weaponID == ArenaItemUtils::FistsWeaponID;
 }
 
-bool ArenaItemUtils::isMeleeWeapon(ArenaWeaponTypeID weaponID)
+bool ArenaItemUtils::isMeleeWeapon(ArenaWeaponTypeID weaponTypeID)
 {
 	const auto meleeWeaponsBegin = std::begin(ArenaItemUtils::MeleeWeaponIDs);
 	const auto meleeWeaponsEnd = std::end(ArenaItemUtils::MeleeWeaponIDs);
-	return std::find(meleeWeaponsBegin, meleeWeaponsEnd, weaponID) != meleeWeaponsEnd;
+	return std::find(meleeWeaponsBegin, meleeWeaponsEnd, weaponTypeID) != meleeWeaponsEnd;
 }
 
-bool ArenaItemUtils::isRangedWeapon(ArenaWeaponTypeID weaponID)
+bool ArenaItemUtils::isSwordWeapon(ArenaWeaponTypeID weaponTypeID)
+{
+	return (weaponTypeID >= 1) && (weaponTypeID <= 10);
+}
+
+bool ArenaItemUtils::isAxeWeapon(ArenaWeaponTypeID weaponTypeID)
+{
+	return (weaponTypeID >= 14) && (weaponTypeID <= 15);
+}
+
+bool ArenaItemUtils::isMaceWeapon(ArenaWeaponTypeID weaponTypeID)
+{
+	return (weaponTypeID >= 11) && (weaponTypeID <= 13);
+}
+
+bool ArenaItemUtils::isRangedWeapon(ArenaWeaponTypeID weaponTypeID)
 {
 	const auto rangedWeaponsBegin = std::begin(ArenaItemUtils::RangedWeaponIDs);
 	const auto rangedWeaponsEnd = std::end(ArenaItemUtils::RangedWeaponIDs);
-	return std::find(rangedWeaponsBegin, rangedWeaponsEnd, weaponID) != rangedWeaponsEnd;
+	return std::find(rangedWeaponsBegin, rangedWeaponsEnd, weaponTypeID) != rangedWeaponsEnd;
 }
 
 int ArenaItemUtils::getPriceWithMaterial(int basePrice, int priceMultiplier)
