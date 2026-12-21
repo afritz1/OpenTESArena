@@ -294,6 +294,17 @@ EntityAnimationDefinitionID EntityAnimationLibrary::getCreatureAnimDefID(const C
 	return iter->second;
 }
 
+int EntityAnimationLibrary::getHumanEnemyAnimDefCount() const
+{
+	return static_cast<int>(this->humanEnemyDefIDs.size());
+}
+
+EntityAnimationDefinitionID EntityAnimationLibrary::getHumanEnemyAnimDefAtIndex(int index) const
+{
+	DebugAssertIndex(this->humanEnemyDefIDs, index);
+	return this->humanEnemyDefIDs[index].second;
+}
+
 EntityAnimationDefinitionID EntityAnimationLibrary::getHumanEnemyAnimDefID(const HumanEnemyEntityAnimationKey &key) const
 {
 	const auto iter = std::find_if(this->humanEnemyDefIDs.begin(), this->humanEnemyDefIDs.end(),

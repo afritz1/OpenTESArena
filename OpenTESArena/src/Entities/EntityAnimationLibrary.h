@@ -83,7 +83,11 @@ public:
 
 	int getDefinitionCount() const;
 	EntityAnimationDefinitionID getCreatureAnimDefID(const CreatureEntityAnimationKey &key) const;
+	
+	int getHumanEnemyAnimDefCount() const;
+	EntityAnimationDefinitionID getHumanEnemyAnimDefAtIndex(int index) const;
 	EntityAnimationDefinitionID getHumanEnemyAnimDefID(const HumanEnemyEntityAnimationKey &key) const;
+
 	EntityAnimationDefinitionID getCitizenAnimDefID(const CitizenEntityAnimationKey &key) const;
 	EntityAnimationDefinitionID getContainerAnimDefID(const ContainerEntityAnimationKey &key) const;
 	EntityAnimationDefinitionID getVfxAnimDefID(const VfxEntityAnimationKey &key) const;

@@ -6,10 +6,13 @@
 #include "RenderEntityManager.h"
 #include "Renderer.h"
 #include "../Assets/TextureManager.h"
+#include "../Entities/ArenaAnimUtils.h"
 #include "../Entities/EntityChunkManager.h"
 #include "../Entities/EntityDefinitionLibrary.h"
 #include "../Entities/EntityObservedResult.h"
 #include "../Entities/EntityVisibilityChunkManager.h"
+#include "../Items/ArenaItemUtils.h"
+#include "../Items/ItemLibrary.h"
 #include "../Voxels/VoxelDoorUtils.h"
 
 #include "components/debug/Debug.h"
@@ -177,6 +180,17 @@ void RenderEntityLoadedAnimation::init(EntityDefID defID, Buffer<ScopedObjectTex
 	this->textureRefs = std::move(textureRefs);
 }
 
+RenderHumanEnemyLoadedAnimation::RenderHumanEnemyLoadedAnimation()
+{
+	this->animDefID = -1;
+}
+
+void RenderHumanEnemyLoadedAnimation::init(EntityAnimationDefinitionID animDefID, Buffer<ScopedObjectTextureRef> &&textureRefs)
+{
+	this->animDefID = animDefID;
+	this->textureRefs = std::move(textureRefs);
+}
+
 RenderEntityPaletteIndicesEntry::RenderEntityPaletteIndicesEntry()
 {
 	this->paletteIndicesInstanceID = -1;
@@ -188,7 +202,7 @@ RenderEntityManager::RenderEntityManager()
 
 }
 
-void RenderEntityManager::init(Renderer &renderer)
+void RenderEntityManager::init(const EntityAnimationLibrary &entityAnimLibrary, TextureManager &textureManager, Renderer &renderer)
 {
 	// Populate entity mesh buffers. All entities share the same buffers, and the normals buffer is updated every frame.
 	constexpr int positionComponentsPerVertex = MeshUtils::POSITION_COMPONENTS_PER_VERTEX;
@@ -262,11 +276,24 @@ void RenderEntityManager::init(Renderer &renderer)
 	renderer.populateVertexAttributeBuffer(this->meshInst.normalBufferID, dummyEntityNormals);
 	renderer.populateVertexAttributeBuffer(this->meshInst.texCoordBufferID, entityTexCoords);
 	renderer.populateIndexBuffer(this->meshInst.indexBufferID, entityIndices);
+
+	// Load all human enemy weapon + armor variants.
+	for (int i = 0; i < entityAnimLibrary.getHumanEnemyAnimDefCount(); i++)
+	{
+		const EntityAnimationDefinitionID humanEnemyAnimDefID = entityAnimLibrary.getHumanEnemyAnimDefAtIndex(i);
+		const EntityAnimationDefinition &humanEnemyAnimDef = entityAnimLibrary.getDefinition(humanEnemyAnimDefID);
+		Buffer<ScopedObjectTextureRef> textureRefs = MakeEntityAnimationTextures(humanEnemyAnimDef, textureManager, renderer);
+
+		RenderHumanEnemyLoadedAnimation loadedAnim;
+		loadedAnim.init(humanEnemyAnimDefID, std::move(textureRefs));
+		this->humanEnemyAnims.emplace_back(std::move(loadedAnim));
+	}
 }
 
 void RenderEntityManager::shutdown(Renderer &renderer)
 {
 	this->anims.clear();
+	this->humanEnemyAnims.clear();
 	this->meshInst.freeBuffers(renderer);
 	this->paletteIndicesEntries.clear();
 	this->drawCallsCache.clear();
@@ -521,23 +548,74 @@ void RenderEntityManager::update(Span<const ChunkInt2> activeChunkPositions, Spa
 
 			const EntityDefID entityDefID = entityInst.defID;
 			const EntityDefinition &entityDef = entityChunkManager.getEntityDef(entityDefID);
-			const EntityAnimationDefinition &animDef = entityDef.animDef;
-			const auto animDefIter = std::find_if(this->anims.begin(), this->anims.end(),
-				[entityDefID](const RenderEntityLoadedAnimation &loadedAnim)
-			{
-				return loadedAnim.defID == entityDefID;
-			});
+			const bool isHumanEnemy = (entityDef.type == EntityDefinitionType::Enemy) && (entityDef.enemy.type == EnemyEntityDefinitionType::Human);
 
-			DebugAssertMsgFormat(animDefIter != this->anims.end(), "Expected loaded entity animation for def ID %d.", entityDefID);
+			const EntityAnimationDefinition *animDef = nullptr;
+			Span<const ScopedObjectTextureRef> animTextureRefs;
+			if (isHumanEnemy)
+			{
+				// Human enemies' appearance depends on equipped items.
+				const EnemyEntityHumanDefinition &humanEnemyDef = entityDef.enemy.human;
+				const CharacterClassDefinition &humanEnemyCharClassDef = CharacterClassLibrary::getInstance().getDefinition(humanEnemyDef.charClassDefID);
+				const ItemInventory &itemInventory = entityChunkManager.itemInventories.get(entityInst.itemInventoryInstID);
+
+				const CharacterClassLibrary &charClassLibrary = CharacterClassLibrary::getInstance();
+				const ArenaHumanAnimationType humanAnimType = ArenaAnimUtils::getHumanAnimationType(humanEnemyCharClassDef.originalClassIndex, &itemInventory, charClassLibrary);
+
+				ArenaWeaponTypeID equippedWeaponTypeID = ArenaItemUtils::FistsWeaponID;
+
+				int equippedWeaponSlotIndex = -1;
+				auto equippedWeaponPredicate = [](const ItemInstance &itemInst)
+				{
+					const ItemDefinition &itemDef = ItemLibrary::getInstance().getDefinition(itemInst.defID);
+					return (itemDef.type == ItemType::Weapon) && itemInst.isEquipped;
+				};
+
+				if (itemInventory.findFirstValidSlotIf(equippedWeaponPredicate, &equippedWeaponSlotIndex))
+				{
+					const ItemDefinitionID equippedWeaponItemDefID = itemInventory.getSlot(equippedWeaponSlotIndex).defID;
+					const WeaponItemDefinition &equippedWeaponDef = ItemLibrary::getInstance().getDefinition(equippedWeaponItemDefID).weapon;
+					equippedWeaponTypeID = equippedWeaponDef.typeID;
+				}
+
+				HumanEnemyEntityAnimationKey humanEnemyAnimKey;
+				humanEnemyAnimKey.init(humanAnimType, humanEnemyDef.male, equippedWeaponTypeID);
+
+				const EntityAnimationLibrary &entityAnimLibrary = EntityAnimationLibrary::getInstance();
+				const EntityAnimationDefinitionID humanEnemyAnimDefID = entityAnimLibrary.getHumanEnemyAnimDefID(humanEnemyAnimKey);
+				animDef = &entityAnimLibrary.getDefinition(humanEnemyAnimDefID);
+
+				const auto animDefIter = std::find_if(this->humanEnemyAnims.begin(), this->humanEnemyAnims.end(),
+					[humanEnemyAnimDefID](const RenderHumanEnemyLoadedAnimation &loadedAnim)
+				{
+					return loadedAnim.animDefID == humanEnemyAnimDefID;
+				});
+
+				DebugAssertMsgFormat(animDefIter != this->humanEnemyAnims.end(), "Expected loaded human enemy animation for anim def ID %d.", humanEnemyAnimDefID);
+				animTextureRefs = animDefIter->textureRefs;
+			}
+			else
+			{
+				animDef = &entityDef.animDef;
+
+				const auto animDefIter = std::find_if(this->anims.begin(), this->anims.end(),
+					[entityDefID](const RenderEntityLoadedAnimation &loadedAnim)
+				{
+					return loadedAnim.defID == entityDefID;
+				});
+
+				DebugAssertMsgFormat(animDefIter != this->anims.end(), "Expected loaded entity animation for def ID %d.", entityDefID);
+				animTextureRefs = animDefIter->textureRefs;
+			}
 
 			EntityObservedResult observedResult;
 			entityChunkManager.getEntityObservedResult(entityInstID, camera.worldPoint, observedResult);
 			const int linearizedKeyframeIndex = observedResult.linearizedKeyframeIndex;
-			DebugAssertIndex(animDef.keyframes, linearizedKeyframeIndex);
-			const EntityAnimationDefinitionKeyframe &keyframe = animDef.keyframes[linearizedKeyframeIndex];
+			DebugAssertIndex(animDef->keyframes, linearizedKeyframeIndex);
+			const EntityAnimationDefinitionKeyframe &keyframe = animDef->keyframes[linearizedKeyframeIndex];
 
 			const FragmentShaderType fragmentShaderType = GetEntityFragmentShaderType(entityDef);
-			const ObjectTextureID observedTextureIDs[] = { animDefIter->textureRefs[linearizedKeyframeIndex].get() };
+			const ObjectTextureID observedTextureIDs[] = { animTextureRefs[linearizedKeyframeIndex].get() };
 
 			RenderMaterialID materialID = -1;
 			if (entityInst.paletteIndicesInstID >= 0)
