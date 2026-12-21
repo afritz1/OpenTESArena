@@ -295,7 +295,7 @@ namespace ArenaAnimUtils
 			const bool isPlate = humanAnimType == ArenaHumanAnimationType::Plate;
 			const bool appearsAsMale = isMale || isPlate;
 
-			if (!trySetHumanFilenameGender(animName, appearsAsMale))
+			if (!ArenaAnimUtils::trySetHumanFilenameGender(animName, appearsAsMale))
 			{
 				DebugLogWarning("Couldn't set human filename gender \"" + animName + "\" (" + std::to_string(correctedDirection) + ").");
 				return false;
@@ -457,25 +457,13 @@ namespace ArenaAnimUtils
 		const bool isPlate = humanAnimType == ArenaHumanAnimationType::Plate;
 		const bool appearsAsMale = isMale || isPlate;
 
-		if (!trySetHumanFilenameGender(animName, appearsAsMale))
+		if (!ArenaAnimUtils::trySetHumanFilenameGender(animName, appearsAsMale))
 		{
 			DebugLogErrorFormat("Couldn't set human attack filename gender %s (%d).", animName.c_str(), direction);
 			return false;
 		}
 
 		animName = String::toUppercase(animName);
-		const TextureMetadataID metadataID = textureManager.getMetadataID(animName.c_str());
-		if (metadataID < 0)
-		{
-			DebugLogErrorFormat("Couldn't get human attack texture file metadata for %s.", animName.c_str());
-			return false;
-		}
-
-		const TextureMetadata &textureMetadata = textureManager.getMetadataHandle(metadataID);
-
-		// Add empty state that will have its duration calculated later.
-		const int stateIndex = outAnimDef->addState(EntityAnimationUtils::STATE_ATTACK.c_str(), 0.0, HumanAttackLoop);
-		const int keyframeListIndex = outAnimDef->addKeyframeList(stateIndex, isMirrored);
 
 		std::string weaponAnimFilename;
 		if (!isFists && !isRangedWeapon)
@@ -505,7 +493,23 @@ namespace ArenaAnimUtils
 
 			const Span<const std::string> weaponAnimFilenames = exeData.entities.cfaWeaponAnimations;
 			weaponAnimFilename = weaponAnimFilenames[weaponAnimIndex];
+			ArenaAnimUtils::trySetHumanFilenameGender(weaponAnimFilename, appearsAsMale);
+			ArenaAnimUtils::trySetDynamicEntityFilenameDirection(weaponAnimFilename, 1);
+			weaponAnimFilename = String::toUppercase(weaponAnimFilename);
 		}
+
+		const TextureMetadataID metadataID = textureManager.getMetadataID(animName.c_str());
+		if (metadataID < 0)
+		{
+			DebugLogErrorFormat("Couldn't get human attack texture file metadata for %s.", animName.c_str());
+			return false;
+		}
+
+		const TextureMetadata &textureMetadata = textureManager.getMetadataHandle(metadataID);
+
+		// Add empty state that will have its duration calculated later.
+		const int stateIndex = outAnimDef->addState(EntityAnimationUtils::STATE_ATTACK.c_str(), 0.0, HumanAttackLoop);
+		const int keyframeListIndex = outAnimDef->addKeyframeList(stateIndex, isMirrored);
 
 		// No need for extra anim indices list, just use sequential image IDs.
 		for (int i = 0; i < textureMetadata.getTextureCount(); i++)
