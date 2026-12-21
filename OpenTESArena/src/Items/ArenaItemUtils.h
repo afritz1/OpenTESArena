@@ -19,6 +19,7 @@ namespace ArenaItemUtils
 	constexpr ArenaWeaponTypeID RangedWeaponIDs[] = { 16, 17 };
 	constexpr int MeleeWeaponCount = static_cast<int>(std::size(ArenaItemUtils::MeleeWeaponIDs));
 	constexpr int RangedWeaponCount = static_cast<int>(std::size(ArenaItemUtils::RangedWeaponIDs));
+	constexpr int TotalWeaponCount = MeleeWeaponCount + RangedWeaponCount;
 
 	constexpr ArenaArmorTypeID ChestArmorTypeID = 0;
 	constexpr ArenaArmorTypeID HandsArmorTypeID = 1;

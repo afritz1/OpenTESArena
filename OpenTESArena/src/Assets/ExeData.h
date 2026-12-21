@@ -250,7 +250,7 @@ struct ExeDataEntities
 	std::string humanFilenameTemplates[3];
 
 	// A few premade human .CFA animations with some weapons. Some of these can't be 
-	// created from pairing a.CFA template with a .CFA chunk because there aren't the
+	// created from pairing a .CFA template with a .CFA chunk because there aren't the
 	// right selection of templates available (I think... because it's kind of messy).
 	// - Order: Mage + sword, Mage + staff, Mage spell, Monk kick.
 	std::string cfaHumansWithWeaponAnimations[4];
