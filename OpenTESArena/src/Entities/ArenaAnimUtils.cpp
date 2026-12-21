@@ -8,6 +8,9 @@
 #include "../Assets/TextureManager.h"
 #include "../Entities/ArenaEntityUtils.h"
 #include "../Entities/EntityDefinition.h"
+#include "../Items/ArenaItemUtils.h"
+#include "../Items/ItemInventory.h"
+#include "../Items/ItemLibrary.h"
 #include "../Rendering/ArenaRenderUtils.h"
 #include "../Stats/CharacterClassDefinition.h"
 #include "../Stats/CharacterClassLibrary.h"
@@ -23,8 +26,6 @@ namespace ArenaAnimUtils
 	// Animation scale helper values based on the original game.
 	constexpr double MediumScale = INFFlat::MEDIUM_SCALE / 100.0;
 	constexpr double LargeScale = INFFlat::LARGE_SCALE / 100.0;
-
-	constexpr int HumanFilenameTypeIndexPlate = 0;
 
 	// General-case keyframe dimension conversion from image space to world space which can
 	// represent the entity's world space size.
@@ -81,7 +82,7 @@ namespace ArenaAnimUtils
 	void MakeVfxKeyframeDimensions(int width, int height, bool isAspectCorrected, double *outWidth, double *outHeight)
 	{
 		MakeHumanKeyframeDimensions(width, height, outWidth, outHeight);
-		
+
 		if (isAspectCorrected)
 		{
 			*outHeight *= ArenaRenderUtils::TALL_PIXEL_RATIO; // Makes spell projectiles/explosions look better
@@ -160,7 +161,7 @@ namespace ArenaAnimUtils
 			const double width = MakeStaticKeyframeDimension(textureMetadata.getWidth(i), dimensionModifier);
 			const double height = MakeStaticKeyframeDimension(textureMetadata.getHeight(i), dimensionModifier);
 			const int keyframeIndex = outAnimDef->addKeyframe(keyframeListIndex, width, height);
-			
+
 			TextureAsset textureAsset(textureMetadata.filename, i);
 			outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
 		}
@@ -254,17 +255,15 @@ namespace ArenaAnimUtils
 	}
 
 	// Idle or walk animation state for human enemies.
-	bool tryAddDynamicEntityHumanBasicAnimState(int originalClassIndex, bool isMale, const char *stateName, double secondsPerFrame,
+	bool tryAddDynamicEntityHumanBasicAnimState(ArenaHumanAnimationType humanAnimType, bool isMale, const char *stateName, double secondsPerFrame,
 		bool isLooping, Span<const int> animIndices, const CharacterClassLibrary &charClassLibrary,
 		const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef)
 	{
 		DebugAssert(outAnimDef != nullptr);
 
 		const ExeData &exeData = binaryAssetLibrary.getExeData();
-		int humanFilenameTypeIndex;
-		ArenaAnimUtils::getHumanEnemyProperties(originalClassIndex, charClassLibrary, exeData, &humanFilenameTypeIndex);
 
-		auto tryAddDirectionToState = [isMale, &animIndices, &textureManager, humanFilenameTypeIndex, &exeData, outAnimDef](int direction, int stateIndex)
+		auto tryAddDirectionToState = [isMale, &animIndices, &textureManager, humanAnimType, &exeData, outAnimDef](int direction, int stateIndex)
 		{
 			DebugAssert(direction >= 1);
 			DebugAssert(direction <= ArenaAnimUtils::Directions);
@@ -273,8 +272,8 @@ namespace ArenaAnimUtils
 			const int correctedDirection = ArenaAnimUtils::getDynamicEntityCorrectedAnimDirID(direction, &isMirrored);
 
 			// Revise the filename based on which direction is being initialized.
-			constexpr int templateIndex = 0; // Idle/walk template index.
-			const auto &humanFilenameTemplates = exeData.entities.humanFilenameTemplates;
+			constexpr int templateIndex = 0; // Idle/walk.
+			const Span<const std::string> humanFilenameTemplates = exeData.entities.humanFilenameTemplates;
 			DebugAssertIndex(humanFilenameTemplates, templateIndex);
 			std::string animName = humanFilenameTemplates[templateIndex];
 			if (!trySetDynamicEntityFilenameDirection(animName, correctedDirection))
@@ -283,8 +282,8 @@ namespace ArenaAnimUtils
 				return false;
 			}
 
-			const auto &humanFilenameTypes = exeData.entities.humanFilenameTypes;
-			DebugAssertIndex(humanFilenameTypes, humanFilenameTypeIndex);
+			const Span<const std::string> humanFilenameTypes = exeData.entities.humanFilenameTypes;
+			const int humanFilenameTypeIndex = static_cast<int>(humanAnimType);
 			const std::string_view humanFilenameType = humanFilenameTypes[humanFilenameTypeIndex];
 			if (!trySetHumanFilenameType(animName, humanFilenameType))
 			{
@@ -293,7 +292,7 @@ namespace ArenaAnimUtils
 			}
 
 			// Special case for plate sprites: female is replaced with male, since they apparently look the same in armor.
-			const bool isPlate = humanFilenameTypeIndex == ArenaAnimUtils::HumanFilenameTypeIndexPlate;
+			const bool isPlate = humanAnimType == ArenaHumanAnimationType::Plate;
 			const bool appearsAsMale = isMale || isPlate;
 
 			if (!trySetHumanFilenameGender(animName, appearsAsMale))
@@ -336,8 +335,7 @@ namespace ArenaAnimUtils
 		{
 			if (!tryAddDirectionToState(i, stateIndex))
 			{
-				DebugLogWarning("Couldn't add human anim keyframe list for character class \"" +
-					std::to_string(originalClassIndex) + "\" direction \"" + std::to_string(i) + "\".");
+				DebugLogWarningFormat("Couldn't add human anim keyframe list for human anim type %d direction %d.", humanAnimType, i);
 			}
 		}
 
@@ -352,7 +350,7 @@ namespace ArenaAnimUtils
 		}
 		else
 		{
-			DebugLogWarning("Missing keyframe list for character class \"" + std::to_string(originalClassIndex) + "\" to determine total seconds from.");
+			DebugLogWarningFormat("Missing keyframe list for human anim type %d to determine total seconds from.", humanAnimType);
 		}
 
 		animDefState.seconds = stateSeconds;
@@ -408,43 +406,60 @@ namespace ArenaAnimUtils
 		return true;
 	}
 
-	bool tryAddDynamicEntityHumanAttackAnimState(int originalClassIndex, bool isMale, const CharacterClassLibrary &charClassLibrary,
+	bool tryAddDynamicEntityHumanAttackAnimState(ArenaHumanAnimationType humanAnimType, bool isMale, ArenaWeaponTypeID weaponTypeID,
 		const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef)
 	{
 		// Attack state is only in the first .CFA file and is never mirrored because it only faces forward.
 		constexpr int direction = 1;
 		constexpr bool isMirrored = false;
+		
+		const bool isFists = ArenaItemUtils::isFistsWeapon(weaponTypeID);
+		const bool isSword = (weaponTypeID >= 1) && (weaponTypeID <= 10);
+		const bool isAxe = (weaponTypeID >= 14) && (weaponTypeID <= 15);
+		const bool isMace = (weaponTypeID >= 11) && (weaponTypeID <= 13);
+		const bool isRangedWeapon = ArenaItemUtils::isRangedWeapon(weaponTypeID);
+
+		int attackTemplateIndex = 1;
+		if (isRangedWeapon)
+		{
+			// Prevent generating mages/monks/barbarians with bows.
+			const bool canAnimTypeUseRanged = (humanAnimType == ArenaHumanAnimationType::Plate) ||
+				(humanAnimType == ArenaHumanAnimationType::Chain) ||
+				(humanAnimType == ArenaHumanAnimationType::Leather) ||
+				(humanAnimType == ArenaHumanAnimationType::Unarmored);
+			
+			if (canAnimTypeUseRanged)
+			{
+				attackTemplateIndex = 2;
+			}
+		}
 
 		const ExeData &exeData = binaryAssetLibrary.getExeData();
-		int humanFilenameTypeIndex;
-		ArenaAnimUtils::getHumanEnemyProperties(originalClassIndex, charClassLibrary, exeData, &humanFilenameTypeIndex);
-
-		constexpr int attackTemplateIndex = 1;
-		const auto &humanFilenameTemplates = exeData.entities.humanFilenameTemplates;
+		const Span<const std::string> humanFilenameTemplates = exeData.entities.humanFilenameTemplates;
 		DebugAssertIndex(humanFilenameTemplates, attackTemplateIndex);
 		std::string animName = humanFilenameTemplates[attackTemplateIndex];
 		if (!ArenaAnimUtils::trySetDynamicEntityFilenameDirection(animName, direction))
 		{
-			DebugLogError("Couldn't set human attack filename direction \"" + animName + "\" (" + std::to_string(direction) + ").");
+			DebugLogErrorFormat("Couldn't set human attack filename direction %s (%d).", animName.c_str(), direction);
 			return false;
 		}
 
-		const auto &humanFilenameTypes = exeData.entities.humanFilenameTypes;
-		DebugAssertIndex(humanFilenameTypes, humanFilenameTypeIndex);
+		const Span<const std::string> humanFilenameTypes = exeData.entities.humanFilenameTypes;
+		const int humanFilenameTypeIndex = static_cast<int>(humanAnimType);
 		const std::string_view humanFilenameType = humanFilenameTypes[humanFilenameTypeIndex];
 		if (!ArenaAnimUtils::trySetHumanFilenameType(animName, humanFilenameType))
 		{
-			DebugLogError("Couldn't set human attack filename type \"" + animName + "\" (" + std::to_string(direction) + ").");
+			DebugLogErrorFormat("Couldn't set human attack filename type %s (%d).", animName.c_str(), direction);
 			return false;
 		}
 
 		// Special case for plate sprites: female is replaced with male, since they apparently look the same in armor.
-		const bool isPlate = humanFilenameTypeIndex == ArenaAnimUtils::HumanFilenameTypeIndexPlate;
+		const bool isPlate = humanAnimType == ArenaHumanAnimationType::Plate;
 		const bool appearsAsMale = isMale || isPlate;
 
 		if (!trySetHumanFilenameGender(animName, appearsAsMale))
 		{
-			DebugLogError("Couldn't set human attack filename gender \"" + animName + "\" (" + std::to_string(direction) + ").");
+			DebugLogErrorFormat("Couldn't set human attack filename gender %s (%d).", animName.c_str(), direction);
 			return false;
 		}
 
@@ -452,7 +467,7 @@ namespace ArenaAnimUtils
 		const TextureMetadataID metadataID = textureManager.getMetadataID(animName.c_str());
 		if (metadataID < 0)
 		{
-			DebugLogWarning("Couldn't get human attack texture file metadata for \"" + animName + "\".");
+			DebugLogErrorFormat("Couldn't get human attack texture file metadata for %s.", animName.c_str());
 			return false;
 		}
 
@@ -461,6 +476,36 @@ namespace ArenaAnimUtils
 		// Add empty state that will have its duration calculated later.
 		const int stateIndex = outAnimDef->addState(EntityAnimationUtils::STATE_ATTACK.c_str(), 0.0, HumanAttackLoop);
 		const int keyframeListIndex = outAnimDef->addKeyframeList(stateIndex, isMirrored);
+
+		std::string weaponAnimFilename;
+		if (!isFists && !isRangedWeapon)
+		{
+			int weaponAnimIndex = 0;
+			if (isSword)
+			{
+				weaponAnimIndex = 0;
+			}
+			else if (isAxe)
+			{
+				weaponAnimIndex = 1;
+			}
+			else if (isMace)
+			{
+				weaponAnimIndex = 2;
+			}
+
+			if (isPlate)
+			{
+				weaponAnimIndex += 3;
+			}
+			else if (humanAnimType == ArenaHumanAnimationType::Barbarian)
+			{
+				weaponAnimIndex += 6;
+			}
+
+			const Span<const std::string> weaponAnimFilenames = exeData.entities.cfaWeaponAnimations;
+			weaponAnimFilename = weaponAnimFilenames[weaponAnimIndex];
+		}
 
 		// No need for extra anim indices list, just use sequential image IDs.
 		for (int i = 0; i < textureMetadata.getTextureCount(); i++)
@@ -472,6 +517,12 @@ namespace ArenaAnimUtils
 
 			TextureAsset textureAsset(textureMetadata.filename, i);
 			outAnimDef->addKeyframeTexture(keyframeIndex, std::move(textureAsset));
+
+			if (!weaponAnimFilename.empty())
+			{
+				TextureAsset weaponTextureAsset(weaponAnimFilename, i);
+				outAnimDef->addKeyframeTexture(keyframeIndex, std::move(weaponTextureAsset));
+			}
 		}
 
 		EntityAnimationDefinitionState &animDefState = outAnimDef->states[stateIndex];
@@ -811,22 +862,22 @@ std::optional<ArenaShopkeeperType> ArenaAnimUtils::tryGetShopkeeperType(ArenaIte
 
 	switch (interiorType)
 	{
-		case ArenaInteriorType::Equipment:
-			return ArenaShopkeeperType::Equipment;
-		case ArenaInteriorType::MagesGuild:
-			return ArenaShopkeeperType::MagesGuild;
-		case ArenaInteriorType::Tavern:
-			return ArenaShopkeeperType::Tavern;
-		case ArenaInteriorType::Temple:
-			return ArenaShopkeeperType::Temple;
-		case ArenaInteriorType::Crypt:
-		case ArenaInteriorType::Dungeon:
-		case ArenaInteriorType::House:
-		case ArenaInteriorType::Noble:
-		case ArenaInteriorType::Palace:
-		case ArenaInteriorType::Tower:
-		default:
-			return std::nullopt;
+	case ArenaInteriorType::Equipment:
+		return ArenaShopkeeperType::Equipment;
+	case ArenaInteriorType::MagesGuild:
+		return ArenaShopkeeperType::MagesGuild;
+	case ArenaInteriorType::Tavern:
+		return ArenaShopkeeperType::Tavern;
+	case ArenaInteriorType::Temple:
+		return ArenaShopkeeperType::Temple;
+	case ArenaInteriorType::Crypt:
+	case ArenaInteriorType::Dungeon:
+	case ArenaInteriorType::House:
+	case ArenaInteriorType::Noble:
+	case ArenaInteriorType::Palace:
+	case ArenaInteriorType::Tower:
+	default:
+		return std::nullopt;
 	}
 }
 
@@ -991,11 +1042,13 @@ bool ArenaAnimUtils::trySetDynamicEntityFilenameDirection(std::string &filename,
 bool ArenaAnimUtils::trySetCitizenFilenameDirection(std::string &filename, int animDirectionID)
 {
 	// Same as dynamic entities (creatures and human enemies).
-	return trySetDynamicEntityFilenameDirection(filename, animDirectionID);
+	return ArenaAnimUtils::trySetDynamicEntityFilenameDirection(filename, animDirectionID);
 }
 
-void ArenaAnimUtils::getHumanEnemyProperties(int originalClassIndex, const CharacterClassLibrary &charClassLibrary, const ExeData &exeData, int *outTypeIndex)
+ArenaHumanAnimationType ArenaAnimUtils::getHumanAnimationType(int originalClassIndex, const ItemInventory *inventory, const CharacterClassLibrary &charClassLibrary)
 {
+	ArenaHumanAnimationType humanAnimType = ArenaHumanAnimationType::Unarmored;
+
 	const CharacterClassDefinitionID charClassDefID = charClassLibrary.findDefinitionIdIf(
 		[originalClassIndex](const CharacterClassDefinition &def)
 	{
@@ -1004,63 +1057,81 @@ void ArenaAnimUtils::getHumanEnemyProperties(int originalClassIndex, const Chara
 
 	if (charClassDefID < 0)
 	{
-		DebugLogWarningFormat("Couldn't get character class definition for index \"%d\".", originalClassIndex);
-		return;
+		DebugLogWarningFormat("Couldn't get character class definition from index \"%d\".", originalClassIndex);
+		return humanAnimType;
 	}
 
 	const CharacterClassDefinition &charClassDef = charClassLibrary.getDefinition(charClassDefID);
-
-	// Properties about the character class.
-	*outTypeIndex = [&exeData, &charClassDef]()
+	if (charClassDef.castsMagic)
 	{
-		// Find which armors the class can wear.
-		bool hasPlate = false;
-		bool hasChain = false;
-		bool hasLeather = false;
+		humanAnimType = ArenaHumanAnimationType::Spellcaster;
+	}
+	else if (originalClassIndex == 12)
+	{
+		humanAnimType = ArenaHumanAnimationType::Monk;
+	}
+	else if (originalClassIndex == 15)
+	{
+		humanAnimType = ArenaHumanAnimationType::Barbarian;
+	}
+	else if (inventory != nullptr)
+	{
+		constexpr int minMatchingMaterialCount = 3;
 
-		for (int i = 0; i < charClassDef.getAllowedArmorCount(); i++)
+		int equippedPlateCount = 0;
+		int equippedChainCount = 0;
+		int equippedLeatherCount = 0;
+		for (int i = 0; i < inventory->getTotalSlotCount(); i++)
 		{
-			const ArenaArmorMaterialType allowedArmor = charClassDef.getAllowedArmor(i);
-			hasPlate |= allowedArmor == ArenaArmorMaterialType::Plate;
-			hasChain |= allowedArmor == ArenaArmorMaterialType::Chain;
-			hasLeather |= allowedArmor == ArenaArmorMaterialType::Leather;
+			const ItemInstance &itemInst = inventory->getSlot(i);
+			if (itemInst.isValid())
+			{
+				const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+				const ItemDefinition &itemDef = itemLibrary.getDefinition(itemInst.defID);
+				if (itemDef.type == ItemType::Armor)
+				{
+					const ArmorItemDefinition &armorDef = itemDef.armor;
+
+					int equippedPieceAnimValue = 1;
+					if (armorDef.typeID == ArenaItemUtils::ChestArmorTypeID)
+					{
+						equippedPieceAnimValue = 10; // Arbitrary value for cuirass being the deciding piece.
+					}
+
+					const ArenaArmorMaterialType armorMaterialType = armorDef.materialType;
+					switch (armorMaterialType)
+					{
+					case ArenaArmorMaterialType::Plate:
+						equippedPlateCount += equippedPieceAnimValue;
+						break;
+					case ArenaArmorMaterialType::Chain:
+						equippedChainCount += equippedPieceAnimValue;
+						break;
+					case ArenaArmorMaterialType::Leather:
+						equippedLeatherCount += equippedPieceAnimValue;
+						break;
+					default:
+						break;
+					}
+				}
+			}
 		}
 
-		const int originalClassIndex = charClassDef.originalClassIndex;
+		if (equippedPlateCount >= minMatchingMaterialCount)
+		{
+			humanAnimType = ArenaHumanAnimationType::Plate;
+		}
+		else if (equippedChainCount >= minMatchingMaterialCount)
+		{
+			humanAnimType = ArenaHumanAnimationType::Chain;
+		}
+		else if (equippedLeatherCount >= minMatchingMaterialCount)
+		{
+			humanAnimType = ArenaHumanAnimationType::Leather;
+		}
+	}
 
-		if (hasPlate)
-		{
-			return 0;
-		}
-		else if (hasChain)
-		{
-			return 1;
-		}
-		else if (hasLeather)
-		{
-			return 2;
-		}
-		else if (charClassDef.castsMagic)
-		{
-			// Spellcaster.
-			return 4;
-		}
-		else if (originalClassIndex == 12)
-		{
-			// Monk.
-			return 5;
-		}
-		else if (originalClassIndex == 15)
-		{
-			// Barbarian.
-			return 6;
-		}
-		else
-		{
-			// Unarmored.
-			return 3;
-		}
-	}();
+	return humanAnimType;
 }
 
 bool ArenaAnimUtils::trySetHumanFilenameGender(std::string &filename, bool isMale)
@@ -1254,38 +1325,38 @@ bool ArenaAnimUtils::tryMakeDynamicEntityCreatureAnims(int creatureID, const Exe
 	return true;
 }
 
-bool ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(int originalClassIndex, bool isMale, const CharacterClassLibrary &charClassLibrary,
-	const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef)
+bool ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(ArenaHumanAnimationType humanAnimType, bool isMale, ArenaWeaponTypeID weaponTypeID,
+	const CharacterClassLibrary &charClassLibrary, const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager,
+	EntityAnimationDefinition *outAnimDef)
 {
 	outAnimDef->init(EntityAnimationUtils::STATE_IDLE.c_str());
 
 	// Basic states are idle and walk. Human enemies don't have look animations.
-	if (!ArenaAnimUtils::tryAddDynamicEntityHumanBasicAnimState(originalClassIndex, isMale, EntityAnimationUtils::STATE_IDLE.c_str(),
+	if (!ArenaAnimUtils::tryAddDynamicEntityHumanBasicAnimState(humanAnimType, isMale, EntityAnimationUtils::STATE_IDLE.c_str(),
 		HumanIdleSecondsPerFrame, HumanIdleLoop, HumanIdleIndices, charClassLibrary, binaryAssetLibrary, textureManager, outAnimDef))
 	{
-		DebugLogWarning("Couldn't add idle anim state for character class \"" + std::to_string(originalClassIndex) + "\".");
+		DebugLogWarningFormat("Couldn't add idle anim state for human anim type %d weapon %d.", humanAnimType, weaponTypeID);
 		return false;
 	}
 
-	if (!ArenaAnimUtils::tryAddDynamicEntityHumanBasicAnimState(originalClassIndex, isMale, EntityAnimationUtils::STATE_WALK.c_str(),
+	if (!ArenaAnimUtils::tryAddDynamicEntityHumanBasicAnimState(humanAnimType, isMale, EntityAnimationUtils::STATE_WALK.c_str(),
 		HumanWalkSecondsPerFrame, HumanWalkLoop, HumanWalkIndices, charClassLibrary, binaryAssetLibrary, textureManager, outAnimDef))
 	{
-		DebugLogWarning("Couldn't add walk anim state for character class \"" + std::to_string(originalClassIndex) + "\".");
+		DebugLogWarningFormat("Couldn't add walk anim state for human anim type %d weapon %d.", humanAnimType, weaponTypeID);
 		return false;
 	}
 
 	// Attack state.
-	if (!ArenaAnimUtils::tryAddDynamicEntityHumanAttackAnimState(originalClassIndex, isMale, charClassLibrary, binaryAssetLibrary,
-		textureManager, outAnimDef))
+	if (!ArenaAnimUtils::tryAddDynamicEntityHumanAttackAnimState(humanAnimType, isMale, weaponTypeID, binaryAssetLibrary, textureManager, outAnimDef))
 	{
-		DebugLogWarning("Couldn't add attack anim for character class \"" + std::to_string(originalClassIndex) + "\".");
+		DebugLogWarningFormat("Couldn't add attack anim for human anim type %d weapon %d.", humanAnimType, weaponTypeID);
 		return false;
 	}
 
 	// Death state.
 	if (!ArenaAnimUtils::tryAddDynamicEntityHumanDeathAnimState(textureManager, outAnimDef))
 	{
-		DebugLogWarning("Couldn't add death anim for character class \"" + std::to_string(originalClassIndex) + "\".");
+		DebugLogWarningFormat("Couldn't add death anim for human anim type %d weapon %d.", humanAnimType, weaponTypeID);
 		return false;
 	}
 
@@ -1304,7 +1375,7 @@ bool ArenaAnimUtils::tryMakeDynamicEntityAnims(ArenaFlatIndex flatIndex, const s
 	const std::optional<ArenaItemIndex> &optItemIndex = flatData.itemIndex;
 	if (!optItemIndex.has_value())
 	{
-		DebugLogWarning("Can't make dynamic entity anim states for flat \"" + std::to_string(flatIndex) + "\" without *ITEM index.");
+		DebugLogWarningFormat("Can't make dynamic entity anim states for flat %d without *ITEM index.", flatIndex);
 		return false;
 	}
 
@@ -1324,11 +1395,13 @@ bool ArenaAnimUtils::tryMakeDynamicEntityAnims(ArenaFlatIndex flatIndex, const s
 	{
 		DebugAssert(isMale.has_value());
 		const int originalClassIndex = ArenaAnimUtils::getCharacterClassIndexFromItemIndex(itemIndex);
-		success = ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(originalClassIndex, *isMale, charClassLibrary, binaryAssetLibrary, textureManager, outAnimDef);
+		const ArenaHumanAnimationType humanAnimType = ArenaAnimUtils::getHumanAnimationType(originalClassIndex, nullptr, charClassLibrary);
+		constexpr ArenaWeaponTypeID weaponTypeID = -1;
+		success = ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(humanAnimType, *isMale, weaponTypeID, charClassLibrary, binaryAssetLibrary, textureManager, outAnimDef);
 	}
 	else
 	{
-		DebugLogError("Unrecognized *ITEM index \"" + std::to_string(itemIndex) + "\".");
+		DebugLogErrorFormat("Unrecognized *ITEM index %d.", itemIndex);
 		success = false;
 	}
 

@@ -26,12 +26,13 @@ struct CreatureEntityAnimationKey
 
 struct HumanEnemyEntityAnimationKey
 {
+	ArenaHumanAnimationType humanAnimType;
 	bool male;
-	CharacterClassDefinitionID charClassDefID;
+	ArenaWeaponTypeID weaponTypeID; // -1 if unarmed.
 
 	HumanEnemyEntityAnimationKey();
 
-	void init(bool male, CharacterClassDefinitionID charClassDefID);
+	void init(ArenaHumanAnimationType humanAnimType, bool male, ArenaWeaponTypeID weaponTypeID);
 };
 
 struct CitizenEntityAnimationKey
