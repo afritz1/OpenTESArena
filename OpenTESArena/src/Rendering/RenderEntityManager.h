@@ -71,6 +71,12 @@ private:
 	std::vector<RenderDrawCall> ghostDrawCallsCache;
 	std::vector<RenderDrawCall> puddleSecondPassDrawCallsCache;
 
+	int findLoadedAnimIndex(EntityDefID defID) const;
+	int findLoadedHumanEnemyAnimIndex(EntityAnimationDefinitionID animDefID) const;
+
+	int findMaterialIndex(RenderMaterialKey materialKey) const;
+	void addMaterialIfUnique(RenderMaterialKey materialKey, Renderer &renderer);
+
 	void loadMaterialsForChunkEntities(const EntityChunk &entityChunk, const EntityChunkManager &entityChunkManager, TextureManager &textureManager, Renderer &renderer);
 public:
 	RenderEntityManager();
@@ -78,8 +84,13 @@ public:
 	void init(const EntityAnimationLibrary &entityAnimLibrary, TextureManager &textureManager, Renderer &renderer);
 	void shutdown(Renderer &renderer);
 
-	// For entities not from the level itself (i.e. VFX).
+	// For entities not from the level itself (i.e. VFX). Note that this can't handle human enemies with weapons + armor because
+	// the EntityDefID isn't aware of the inventory.
 	void loadMaterialsForEntity(EntityDefID entityDefID, TextureManager &textureManager, Renderer &renderer);
+
+	// For human enemies not from the level that are spawned by an encounter. Due to the number of equipment combinations,
+	// these are loaded on demand per scene.
+	int loadMaterialsForHumanEnemy(HumanEnemyEntityAnimationKey animKey, TextureManager &textureManager, Renderer &renderer);
 
 	void populateCommandList(RenderDrawCommandList &commandList) const;
 
