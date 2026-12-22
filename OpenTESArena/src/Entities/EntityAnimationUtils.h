@@ -2,6 +2,10 @@
 
 #include <string>
 
+struct EnemyEntityHumanDefinition;
+struct HumanEnemyEntityAnimationKey;
+struct ItemInventory;
+
 namespace EntityAnimationUtils
 {
 	const std::string STATE_IDLE = "Idle";
@@ -19,4 +23,7 @@ namespace EntityAnimationUtils
 
 	constexpr int SPELL_TYPE_COUNT = 12;
 	constexpr int PHYSICAL_HIT_VFX_COUNT = 3;
+
+	// For the currently equipped weapon + armor of a human enemy.
+	HumanEnemyEntityAnimationKey makeHumanEnemyAnimationKey(const EnemyEntityHumanDefinition &humanEnemyDef, const ItemInventory &inventory);
 }

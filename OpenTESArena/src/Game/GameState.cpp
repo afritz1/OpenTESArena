@@ -965,12 +965,21 @@ int GameState::spawnEncounterEnemies(Game &game, const EntityEncounterSpawnInfo 
 			spawnEntityInitInfo.guardType = spawnInfo.guardType;
 		}
 
+		TextureManager &textureManager = game.textureManager;
 		Renderer &renderer = game.renderer;
 		EntityChunkManager &entityChunkManager = sceneManager.entityChunkManager;
-		entityChunkManager.createEntity(spawnEntityInitInfo, game.random, game.physicsSystem, renderer);
+		const EntityInstanceID spawnedEntityInstID = entityChunkManager.createEntity(spawnEntityInitInfo, game.random, game.physicsSystem, renderer);
+		const EntityInstance &spawnedEntityInst = entityChunkManager.entities.get(spawnedEntityInstID);
 
 		RenderEntityManager &renderEntityManager = sceneManager.renderEntityManager;
 		renderEntityManager.loadMaterialsForEntity(spawnEntityDefID, game.textureManager, renderer);
+
+		if (EntityUtils::isHumanEnemy(spawnEntityDef))
+		{
+			const ItemInventory &spawnedItemInventory = entityChunkManager.itemInventories.get(spawnedEntityInst.itemInventoryInstID);
+			const HumanEnemyEntityAnimationKey spawnedHumanEnemyAnimKey = EntityAnimationUtils::makeHumanEnemyAnimationKey(spawnEntityDef.enemy.human, spawnedItemInventory);
+			renderEntityManager.loadMaterialsForHumanEnemy(spawnedHumanEnemyAnimKey, textureManager, renderer);
+		}
 
 		if (spawnInfo.isCityGuards())
 		{

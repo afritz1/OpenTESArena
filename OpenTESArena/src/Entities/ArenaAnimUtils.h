@@ -20,6 +20,7 @@ enum class ArenaNpcPersonalityType;
 enum class MapType;
 
 struct ExeData;
+struct ItemInventory;
 
 // Helper values for working with the original animations. These may or may not be directly
 // referencing original values and may only exist for convenience in the new engine.
@@ -180,9 +181,9 @@ namespace ArenaAnimUtils
 	// Writes the value of the animation direction to the filename if possible.
 	bool trySetCitizenFilenameDirection(std::string &filename, int animDirectionID);
 
-	// Writes out values for human enemy animations.
-	void getHumanEnemyProperties(int originalClassIndex, const CharacterClassLibrary &charClassLibrary,
-		const ExeData &exeData, int *outTypeIndex);
+	// Gets the sprite type for a human depending on their class and equipped armor. If no inventory is provided
+	// then this acts as the fallback/default animation type.
+	ArenaHumanAnimationType getHumanAnimationType(int originalClassIndex, const ItemInventory *inventory, const CharacterClassLibrary &charClassLibrary);
 
 	// Writes the gender data into the given filename if possible.
 	bool trySetHumanFilenameGender(std::string &filename, bool isMale);
@@ -200,8 +201,9 @@ namespace ArenaAnimUtils
 		TextureManager &textureManager, EntityAnimationDefinition *outAnimDef);
 
 	// Writes out human enemy animation data to animation states.
-	bool tryMakeDynamicEntityHumanAnims(int originalClassIndex, bool isMale, const CharacterClassLibrary &charClassLibrary,
-		const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef);
+	bool tryMakeDynamicEntityHumanAnims(ArenaHumanAnimationType humanAnimType, bool isMale, ArenaWeaponTypeID weaponTypeID,
+		const CharacterClassLibrary &charClassLibrary, const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager,
+		EntityAnimationDefinition *outAnimDef);
 
 	// Writes out dynamic entity animation data to animation states. Use this when the dynamic
 	// entity type (creature, human, etc.) is unknown.

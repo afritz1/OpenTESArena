@@ -4,6 +4,7 @@
 #include "EntityAnimationLibrary.h"
 #include "../Assets/BinaryAssetLibrary.h"
 #include "../Assets/ExeData.h"
+#include "../Items/ArenaItemUtils.h"
 #include "../Stats/CharacterClassLibrary.h"
 #include "../World/ArenaClimateUtils.h"
 
@@ -22,14 +23,16 @@ void CreatureEntityAnimationKey::init(CreatureDefinitionID creatureDefID)
 
 HumanEnemyEntityAnimationKey::HumanEnemyEntityAnimationKey()
 {
+	this->humanAnimType = static_cast<ArenaHumanAnimationType>(-1);
 	this->male = false;
-	this->charClassDefID = -1;
+	this->weaponTypeID = -1;
 }
 
-void HumanEnemyEntityAnimationKey::init(bool male, CharacterClassDefinitionID charClassDefID)
+void HumanEnemyEntityAnimationKey::init(ArenaHumanAnimationType humanAnimType, bool male, ArenaWeaponTypeID weaponTypeID)
 {
+	this->humanAnimType = humanAnimType;
 	this->male = male;
-	this->charClassDefID = charClassDefID;
+	this->weaponTypeID = weaponTypeID;
 }
 
 CitizenEntityAnimationKey::CitizenEntityAnimationKey()
@@ -111,33 +114,38 @@ void EntityAnimationLibrary::init(const BinaryAssetLibrary &binaryAssetLibrary, 
 	}
 
 	// Human enemies (knights, mages, etc.)
-	const int charClassCount = charClassLibrary.getDefinitionCount();
-	for (int i = 0; i < charClassCount; i++)
+	const int firstAnimTypeIndex = static_cast<int>(ArenaHumanAnimationType::Plate);
+	const int lastAnimTypeIndex = static_cast<int>(ArenaHumanAnimationType::Barbarian);
+	for (int humanAnimTypeIndex = firstAnimTypeIndex; humanAnimTypeIndex <= lastAnimTypeIndex; humanAnimTypeIndex++)
 	{
-		const CharacterClassDefinitionID charClassDefID = static_cast<CharacterClassDefinitionID>(i);
-		EntityAnimationDefinition maleAnimDef, femaleAnimDef;
-		if (!ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(charClassDefID, true, charClassLibrary, binaryAssetLibrary, textureManager, &maleAnimDef))
+		const ArenaHumanAnimationType humanAnimType = static_cast<ArenaHumanAnimationType>(humanAnimTypeIndex);
+
+		for (ArenaWeaponTypeID weaponTypeID = -1; weaponTypeID < ArenaItemUtils::TotalWeaponCount; weaponTypeID++)
 		{
-			DebugLogError("Couldn't create animation definition for male human enemy " + std::to_string(charClassDefID) + ".");
-			continue;
+			EntityAnimationDefinition maleAnimDef, femaleAnimDef;
+			if (!ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(humanAnimType, true, weaponTypeID, charClassLibrary, binaryAssetLibrary, textureManager, &maleAnimDef))
+			{
+				DebugLogErrorFormat("Couldn't create animation definition for male human enemy %d weapon %d.", humanAnimTypeIndex, weaponTypeID);
+				continue;
+			}
+
+			if (!ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(humanAnimType, false, weaponTypeID, charClassLibrary, binaryAssetLibrary, textureManager, &femaleAnimDef))
+			{
+				DebugLogErrorFormat("Couldn't create animation definition for female human enemy %d weapon %d.", humanAnimTypeIndex, weaponTypeID);
+				continue;
+			}
+
+			const EntityAnimationDefinitionID maleAnimDefID = static_cast<EntityAnimationDefinitionID>(this->defs.size());
+			const EntityAnimationDefinitionID femaleAnimDefID = maleAnimDefID + 1;
+			this->defs.emplace_back(std::move(maleAnimDef));
+			this->defs.emplace_back(std::move(femaleAnimDef));
+
+			HumanEnemyEntityAnimationKey maleAnimKey, femaleAnimKey;
+			maleAnimKey.init(humanAnimType, true, weaponTypeID);
+			femaleAnimKey.init(humanAnimType, false, weaponTypeID);
+			this->humanEnemyDefIDs.emplace_back(std::move(maleAnimKey), maleAnimDefID);
+			this->humanEnemyDefIDs.emplace_back(std::move(femaleAnimKey), femaleAnimDefID);
 		}
-
-		if (!ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(charClassDefID, false, charClassLibrary, binaryAssetLibrary, textureManager, &femaleAnimDef))
-		{
-			DebugLogError("Couldn't create animation definition for female human enemy " + std::to_string(charClassDefID) + ".");
-			continue;
-		}
-
-		const EntityAnimationDefinitionID maleAnimDefID = static_cast<EntityAnimationDefinitionID>(this->defs.size());
-		const EntityAnimationDefinitionID femaleAnimDefID = maleAnimDefID + 1;
-		this->defs.emplace_back(std::move(maleAnimDef));
-		this->defs.emplace_back(std::move(femaleAnimDef));
-
-		HumanEnemyEntityAnimationKey maleAnimKey, femaleAnimKey;
-		maleAnimKey.init(true, charClassDefID);
-		femaleAnimKey.init(false, charClassDefID);
-		this->humanEnemyDefIDs.emplace_back(std::move(maleAnimKey), maleAnimDefID);
-		this->humanEnemyDefIDs.emplace_back(std::move(femaleAnimKey), femaleAnimDefID);
 	}
 
 	// Citizens
@@ -286,13 +294,24 @@ EntityAnimationDefinitionID EntityAnimationLibrary::getCreatureAnimDefID(const C
 	return iter->second;
 }
 
+int EntityAnimationLibrary::getHumanEnemyAnimDefCount() const
+{
+	return static_cast<int>(this->humanEnemyDefIDs.size());
+}
+
+EntityAnimationDefinitionID EntityAnimationLibrary::getHumanEnemyAnimDefAtIndex(int index) const
+{
+	DebugAssertIndex(this->humanEnemyDefIDs, index);
+	return this->humanEnemyDefIDs[index].second;
+}
+
 EntityAnimationDefinitionID EntityAnimationLibrary::getHumanEnemyAnimDefID(const HumanEnemyEntityAnimationKey &key) const
 {
 	const auto iter = std::find_if(this->humanEnemyDefIDs.begin(), this->humanEnemyDefIDs.end(),
-		[&key](const auto &pair)
+		[&key](const std::pair<HumanEnemyEntityAnimationKey, EntityAnimationDefinitionID> &pair)
 	{
 		const HumanEnemyEntityAnimationKey &animKey = pair.first;
-		return (animKey.male == key.male) && (animKey.charClassDefID == key.charClassDefID);
+		return (animKey.humanAnimType == key.humanAnimType) && (animKey.male == key.male) && (animKey.weaponTypeID == key.weaponTypeID);
 	});
 
 	DebugAssert(iter != this->humanEnemyDefIDs.end());

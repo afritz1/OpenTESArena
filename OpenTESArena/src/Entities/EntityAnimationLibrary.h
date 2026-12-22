@@ -26,12 +26,13 @@ struct CreatureEntityAnimationKey
 
 struct HumanEnemyEntityAnimationKey
 {
+	ArenaHumanAnimationType humanAnimType;
 	bool male;
-	CharacterClassDefinitionID charClassDefID;
+	ArenaWeaponTypeID weaponTypeID; // -1 if unarmed.
 
 	HumanEnemyEntityAnimationKey();
 
-	void init(bool male, CharacterClassDefinitionID charClassDefID);
+	void init(ArenaHumanAnimationType humanAnimType, bool male, ArenaWeaponTypeID weaponTypeID);
 };
 
 struct CitizenEntityAnimationKey
@@ -82,7 +83,11 @@ public:
 
 	int getDefinitionCount() const;
 	EntityAnimationDefinitionID getCreatureAnimDefID(const CreatureEntityAnimationKey &key) const;
+	
+	int getHumanEnemyAnimDefCount() const;
+	EntityAnimationDefinitionID getHumanEnemyAnimDefAtIndex(int index) const;
 	EntityAnimationDefinitionID getHumanEnemyAnimDefID(const HumanEnemyEntityAnimationKey &key) const;
+
 	EntityAnimationDefinitionID getCitizenAnimDefID(const CitizenEntityAnimationKey &key) const;
 	EntityAnimationDefinitionID getContainerAnimDefID(const ContainerEntityAnimationKey &key) const;
 	EntityAnimationDefinitionID getVfxAnimDefID(const VfxEntityAnimationKey &key) const;

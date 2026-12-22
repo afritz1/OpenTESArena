@@ -375,7 +375,7 @@ bool Game::init()
 
 	this->sceneManager.init(this->textureManager, this->renderer);
 	this->sceneManager.renderVoxelChunkManager.init(this->renderer);
-	this->sceneManager.renderEntityManager.init(this->renderer);
+	this->sceneManager.renderEntityManager.init(entityAnimLibrary, this->textureManager, this->renderer);
 	this->sceneManager.renderSkyManager.init(exeData, this->textureManager, this->renderer);
 
 	if (!this->sceneManager.renderWeatherManager.init(this->textureManager, this->renderer))

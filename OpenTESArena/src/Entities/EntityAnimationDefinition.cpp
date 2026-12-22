@@ -7,6 +7,15 @@
 #include "components/debug/Debug.h"
 #include "components/utilities/String.h"
 
+EntityAnimationDefinitionState::EntityAnimationDefinitionState()
+{
+	std::fill(std::begin(this->name), std::end(this->name), '\0');
+	this->seconds = 0.0;
+	this->keyframeListsIndex = -1;
+	this->keyframeListCount = 0;
+	this->isLooping = false;
+}
+
 bool EntityAnimationDefinitionState::operator==(const EntityAnimationDefinitionState &other) const
 {
 	if (this == &other)
@@ -47,6 +56,13 @@ bool EntityAnimationDefinitionState::operator!=(const EntityAnimationDefinitionS
 	return !(*this == other);
 }
 
+EntityAnimationDefinitionKeyframeList::EntityAnimationDefinitionKeyframeList()
+{
+	this->keyframesIndex = -1;
+	this->keyframeCount = 0;
+	this->isMirrored = false;
+}
+
 bool EntityAnimationDefinitionKeyframeList::operator==(const EntityAnimationDefinitionKeyframeList &other) const
 {
 	if (this == &other)
@@ -77,6 +93,14 @@ bool EntityAnimationDefinitionKeyframeList::operator!=(const EntityAnimationDefi
 	return !(*this == other);
 }
 
+EntityAnimationDefinitionKeyframe::EntityAnimationDefinitionKeyframe()
+{
+	this->textureCount = 0;
+	this->width = 0;
+	this->height = 0;
+	this->linearizedIndex = -1;
+}
+
 bool EntityAnimationDefinitionKeyframe::operator==(const EntityAnimationDefinitionKeyframe &other) const
 {
 	if (this == &other)
@@ -84,9 +108,17 @@ bool EntityAnimationDefinitionKeyframe::operator==(const EntityAnimationDefiniti
 		return true;
 	}
 
-	if (this->textureAsset != other.textureAsset)
+	if (this->textureCount != other.textureCount)
 	{
 		return false;
+	}
+
+	for (int i = 0; i < this->textureCount; i++)
+	{
+		if (this->textureAssets[i] != other.textureAssets[i])
+		{
+			return false;
+		}
 	}
 
 	if (this->width != other.width)
@@ -286,11 +318,11 @@ int EntityAnimationDefinition::addKeyframeList(int stateIndex, bool isMirrored)
 	return keyframeListIndex;
 }
 
-int EntityAnimationDefinition::addKeyframe(int keyframeListIndex, TextureAsset &&textureAsset, double width, double height)
+int EntityAnimationDefinition::addKeyframe(int keyframeListIndex, double width, double height)
 {
 	if ((keyframeListIndex < 0) || (keyframeListIndex >= this->keyframeListCount))
 	{
-		DebugLogError("Invalid keyframe list index " + std::to_string(keyframeListIndex) + ".");
+		DebugLogErrorFormat("Invalid keyframe list index %d.", keyframeListIndex);
 		return -1;
 	}
 
@@ -304,7 +336,7 @@ int EntityAnimationDefinition::addKeyframe(int keyframeListIndex, TextureAsset &
 	keyframeList.keyframeCount++;
 
 	EntityAnimationDefinitionKeyframe &keyframe = this->keyframes[this->keyframeCount];
-	keyframe.textureAsset = std::move(textureAsset);
+	keyframe.textureCount = 0;
 	keyframe.width = width;
 	keyframe.height = height;
 	keyframe.linearizedIndex = -1;
@@ -312,6 +344,25 @@ int EntityAnimationDefinition::addKeyframe(int keyframeListIndex, TextureAsset &
 	const int keyframeIndex = this->keyframeCount;
 	this->keyframeCount++;
 	return keyframeIndex;
+}
+
+void EntityAnimationDefinition::addKeyframeTexture(int keyframeIndex, TextureAsset &&textureAsset)
+{
+	if ((keyframeIndex < 0) || (keyframeIndex >= this->keyframeCount))
+	{
+		DebugLogErrorFormat("Invalid keyframe index %d.", keyframeIndex);
+		return;
+	}
+
+	EntityAnimationDefinitionKeyframe &keyframe = this->keyframes[keyframeIndex];
+	if (keyframe.textureCount >= EntityAnimationDefinitionKeyframe::MAX_TEXTURES)
+	{
+		DebugLogError("Can't add any more keyframe textures.");
+		return;
+	}
+
+	keyframe.textureAssets[keyframe.textureCount] = std::move(textureAsset);
+	keyframe.textureCount++;
 }
 
 void EntityAnimationDefinition::populateLinearizedIndices()

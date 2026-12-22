@@ -4,6 +4,7 @@
 #include "EntityDefinitionLibrary.h"
 #include "../Assets/ArenaTypes.h"
 #include "../Assets/ExeData.h"
+#include "../Items/ArenaItemUtils.h"
 #include "../Stats/CharacterClassLibrary.h"
 #include "../World/ArenaClimateUtils.h"
 
@@ -177,8 +178,15 @@ void EntityDefinitionLibrary::init(const ExeData &exeData, const CharacterClassL
 
 	auto addHumanEnemyDef = [this, &entityAnimLibrary](bool male, CharacterClassDefinitionID charClassDefID)
 	{
+		const CharacterClassLibrary &charClassLibrary = CharacterClassLibrary::getInstance();
+		const CharacterClassDefinition &charClassDef = charClassLibrary.getDefinition(charClassDefID);
+
+		// Default is unarmed. Override animation uses their equipped inventory items.
+		const ArenaHumanAnimationType humanAnimType = ArenaAnimUtils::getHumanAnimationType(charClassDef.originalClassIndex, nullptr, charClassLibrary);
+		constexpr ArenaWeaponTypeID weaponTypeID = -1;
+
 		HumanEnemyEntityAnimationKey animKey;
-		animKey.init(male, charClassDefID);
+		animKey.init(humanAnimType, male, weaponTypeID);
 
 		const EntityAnimationDefinitionID animDefID = entityAnimLibrary.getHumanEnemyAnimDefID(animKey);
 		EntityAnimationDefinition animDef = entityAnimLibrary.getDefinition(animDefID); // @todo: make const ref and give anim def ID to EntityDefinition instead
