@@ -45,9 +45,10 @@ namespace ArenaItemUtils
 
 	bool isFistsWeapon(ArenaWeaponTypeID weaponTypeID);
 	bool isMeleeWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isStaffWeapon(ArenaWeaponTypeID weaponTypeID);
 	bool isSwordWeapon(ArenaWeaponTypeID weaponTypeID);
-	bool isAxeWeapon(ArenaWeaponTypeID weaponTypeID);
 	bool isMaceWeapon(ArenaWeaponTypeID weaponTypeID);
+	bool isAxeWeapon(ArenaWeaponTypeID weaponTypeID);
 	bool isRangedWeapon(ArenaWeaponTypeID weaponTypeID);
 
 	int getPriceWithMaterial(int basePrice, int priceMultiplier);

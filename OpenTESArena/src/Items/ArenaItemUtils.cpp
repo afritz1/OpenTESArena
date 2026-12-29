@@ -20,19 +20,24 @@ bool ArenaItemUtils::isMeleeWeapon(ArenaWeaponTypeID weaponTypeID)
 	return std::find(meleeWeaponsBegin, meleeWeaponsEnd, weaponTypeID) != meleeWeaponsEnd;
 }
 
+bool ArenaItemUtils::isStaffWeapon(ArenaWeaponTypeID weaponTypeID)
+{
+	return weaponTypeID == 0;
+}
+
 bool ArenaItemUtils::isSwordWeapon(ArenaWeaponTypeID weaponTypeID)
 {
 	return (weaponTypeID >= 1) && (weaponTypeID <= 10);
 }
 
-bool ArenaItemUtils::isAxeWeapon(ArenaWeaponTypeID weaponTypeID)
-{
-	return (weaponTypeID >= 14) && (weaponTypeID <= 15);
-}
-
 bool ArenaItemUtils::isMaceWeapon(ArenaWeaponTypeID weaponTypeID)
 {
 	return (weaponTypeID >= 11) && (weaponTypeID <= 13);
+}
+
+bool ArenaItemUtils::isAxeWeapon(ArenaWeaponTypeID weaponTypeID)
+{
+	return (weaponTypeID >= 14) && (weaponTypeID <= 15);
 }
 
 bool ArenaItemUtils::isRangedWeapon(ArenaWeaponTypeID weaponTypeID)
