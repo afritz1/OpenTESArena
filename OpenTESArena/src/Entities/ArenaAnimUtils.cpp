@@ -412,45 +412,88 @@ namespace ArenaAnimUtils
 		// Attack state is only in the first .CFA file and is never mirrored because it only faces forward.
 		constexpr int direction = 1;
 		constexpr bool isMirrored = false;
-		
+
 		const bool isFists = ArenaItemUtils::isFistsWeapon(weaponTypeID);
+		const bool isStaff = ArenaItemUtils::isStaffWeapon(weaponTypeID);
 		const bool isSword = ArenaItemUtils::isSwordWeapon(weaponTypeID);
-		const bool isAxe = ArenaItemUtils::isAxeWeapon(weaponTypeID);
 		const bool isMace = ArenaItemUtils::isMaceWeapon(weaponTypeID);
+		const bool isAxe = ArenaItemUtils::isAxeWeapon(weaponTypeID);
 		const bool isRangedWeapon = ArenaItemUtils::isRangedWeapon(weaponTypeID);
 
-		int attackTemplateIndex = 1;
-		if (isRangedWeapon)
+		// Handle special cases, like wizards with certain weapons.
+		int cfaHumansWithWeaponAnimationsIndex = -1;
+		if (humanAnimType == ArenaHumanAnimationType::Spellcaster)
 		{
-			// Prevent generating mages/monks/barbarians with bows.
-			const bool canAnimTypeUseRanged = (humanAnimType == ArenaHumanAnimationType::Plate) ||
-				(humanAnimType == ArenaHumanAnimationType::Chain) ||
-				(humanAnimType == ArenaHumanAnimationType::Leather) ||
-				(humanAnimType == ArenaHumanAnimationType::Unarmored);
-			
-			if (canAnimTypeUseRanged)
+			if (isSword)
 			{
-				attackTemplateIndex = 2;
+				// Wizard + sword.
+				cfaHumansWithWeaponAnimationsIndex = 0;
+			}
+			else if (isStaff)
+			{
+				// Wizard + staff.
+				cfaHumansWithWeaponAnimationsIndex = 1;
+			}
+			else if (false) // @todo spell anim state (bool isSpellCast?).
+			{
+				// Wizard + spell.
+				cfaHumansWithWeaponAnimationsIndex = 2;
 			}
 		}
+		else if (humanAnimType == ArenaHumanAnimationType::Monk)
+		{
+			// Monk kick.
+			cfaHumansWithWeaponAnimationsIndex = 3;
+		}
+
+		const bool isWeaponOverlayEnabled = cfaHumansWithWeaponAnimationsIndex < 0;
 
 		const ExeData &exeData = binaryAssetLibrary.getExeData();
-		const Span<const std::string> humanFilenameTemplates = exeData.entities.humanFilenameTemplates;
-		DebugAssertIndex(humanFilenameTemplates, attackTemplateIndex);
-		std::string animName = humanFilenameTemplates[attackTemplateIndex];
+		Span<const std::string> animFilenames;
+		int animFilenameIndex = -1;
+		if (isWeaponOverlayEnabled)
+		{
+			animFilenames = exeData.entities.humanFilenameTemplates;
+			animFilenameIndex = 1;
+
+			if (isRangedWeapon)
+			{
+				// Prevent generating mages/monks/barbarians with bows.
+				const bool canAnimTypeUseRangedWeapon =
+					(humanAnimType == ArenaHumanAnimationType::Plate) ||
+					(humanAnimType == ArenaHumanAnimationType::Chain) ||
+					(humanAnimType == ArenaHumanAnimationType::Leather) ||
+					(humanAnimType == ArenaHumanAnimationType::Unarmored);
+
+				if (canAnimTypeUseRangedWeapon)
+				{
+					animFilenameIndex = 2;
+				}
+			}
+		}
+		else
+		{
+			animFilenames = exeData.entities.cfaHumansWithWeaponAnimations;
+			animFilenameIndex = cfaHumansWithWeaponAnimationsIndex;
+		}
+
+		std::string animName = animFilenames[animFilenameIndex];
 		if (!ArenaAnimUtils::trySetDynamicEntityFilenameDirection(animName, direction))
 		{
 			DebugLogErrorFormat("Couldn't set human attack filename direction %s (%d).", animName.c_str(), direction);
 			return false;
 		}
 
-		const Span<const std::string> humanFilenameTypes = exeData.entities.humanFilenameTypes;
-		const int humanFilenameTypeIndex = static_cast<int>(humanAnimType);
-		const std::string_view humanFilenameType = humanFilenameTypes[humanFilenameTypeIndex];
-		if (!ArenaAnimUtils::trySetHumanFilenameType(animName, humanFilenameType))
+		if (isWeaponOverlayEnabled)
 		{
-			DebugLogErrorFormat("Couldn't set human attack filename type %s (%d).", animName.c_str(), direction);
-			return false;
+			const Span<const std::string> humanFilenameTypes = exeData.entities.humanFilenameTypes;
+			const int humanFilenameTypeIndex = static_cast<int>(humanAnimType);
+			const std::string_view humanFilenameType = humanFilenameTypes[humanFilenameTypeIndex];
+			if (!ArenaAnimUtils::trySetHumanFilenameType(animName, humanFilenameType))
+			{
+				DebugLogErrorFormat("Couldn't set human attack filename type %s (%d).", animName.c_str(), direction);
+				return false;
+			}
 		}
 
 		// Special case for plate sprites: female is replaced with male, since they apparently look the same in armor.
@@ -466,7 +509,7 @@ namespace ArenaAnimUtils
 		animName = String::toUppercase(animName);
 
 		std::string weaponAnimFilename;
-		if (!isFists && !isRangedWeapon)
+		if (isWeaponOverlayEnabled && !isFists && !isRangedWeapon)
 		{
 			int weaponAnimIndex = 0;
 			if (isSword)
