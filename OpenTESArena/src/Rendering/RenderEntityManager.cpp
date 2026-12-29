@@ -629,7 +629,16 @@ void RenderEntityManager::update(Span<const ChunkInt2> activeChunkPositions, Spa
 				animDef = &entityAnimLibrary.getDefinition(humanEnemyAnimDefID);
 
 				int loadedAnimIndex = this->findLoadedHumanEnemyAnimIndex(humanEnemyAnimDefID);
-				DebugAssertMsgFormat(loadedAnimIndex >= 0, "Expected loaded human enemy animation for anim def ID %d.", humanEnemyAnimDefID);
+
+				// Difficult to handle all situations (for example a corpse's inventory changes after being looted,
+				// causing an anim key change which UI code shouldn't have to handle), so just load late.				
+				// - @todo gameplay code would need to mark the entity instance's anim def as dirty, and this manager
+				//   would loop over all entities in scene loading their materials if dirty before doing draw call stuff.
+				if (loadedAnimIndex < 0)
+				{
+					loadedAnimIndex = this->loadMaterialsForHumanEnemy(humanEnemyAnimKey, textureManager, renderer);
+				}
+
 				animTextureRefs = this->humanEnemyAnims[loadedAnimIndex].textureRefs;
 			}
 			else
