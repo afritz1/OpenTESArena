@@ -207,7 +207,7 @@ RenderEntityManager::RenderEntityManager()
 
 }
 
-void RenderEntityManager::init(const EntityAnimationLibrary &entityAnimLibrary, TextureManager &textureManager, Renderer &renderer)
+void RenderEntityManager::init(Renderer &renderer)
 {
 	// Populate entity mesh buffers. All entities share the same buffers, and the normals buffer is updated every frame.
 	constexpr int positionComponentsPerVertex = MeshUtils::POSITION_COMPONENTS_PER_VERTEX;

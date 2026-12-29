@@ -81,7 +81,7 @@ private:
 public:
 	RenderEntityManager();
 
-	void init(const EntityAnimationLibrary &entityAnimLibrary, TextureManager &textureManager, Renderer &renderer);
+	void init(Renderer &renderer);
 	void shutdown(Renderer &renderer);
 
 	// For entities not from the level itself (i.e. VFX). Note that this can't handle human enemies with weapons + armor because
