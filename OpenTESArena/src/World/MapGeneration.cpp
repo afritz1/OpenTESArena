@@ -311,7 +311,8 @@ namespace MapGeneration
 		}
 		else if (isHumanEnemy)
 		{
-			const bool male = true; // Always male from map data.
+			DebugAssert(isMale.has_value());
+			const bool male = *isMale;
 			const int originalClassIndex = ArenaAnimUtils::getCharacterClassIndexFromItemIndex(*optItemIndex);
 			const CharacterClassDefinitionID charClassDefID = CharacterClassLibrary::getInstance().findDefinitionIdIf(
 				[originalClassIndex](const CharacterClassDefinition &def)
