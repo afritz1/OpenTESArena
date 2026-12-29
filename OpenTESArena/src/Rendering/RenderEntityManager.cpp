@@ -369,11 +369,12 @@ void RenderEntityManager::loadMaterialsForChunkEntities(const EntityChunk &entit
 		{
 			const ItemInventory &inventory = entityChunkManager.itemInventories.get(entityInst.itemInventoryInstID);
 			const HumanEnemyEntityAnimationKey animKey = EntityAnimationUtils::makeHumanEnemyAnimationKey(entityDef.enemy.human, inventory);
-			const EntityAnimationDefinitionID animDefID = EntityAnimationLibrary::getInstance().getHumanEnemyAnimDefID(animKey);
+			const EntityAnimationLibrary &entityAnimationLibrary = EntityAnimationLibrary::getInstance();
+			const EntityAnimationDefinitionID animDefID = entityAnimationLibrary.getHumanEnemyAnimDefID(animKey);
 			int loadedAnimIndex = this->findLoadedHumanEnemyAnimIndex(animDefID);
 			if (loadedAnimIndex < 0)
 			{
-				const EntityAnimationDefinition &animDef = entityDef.animDef;
+				const EntityAnimationDefinition &animDef = entityAnimationLibrary.getDefinition(animDefID);
 				Buffer<ScopedObjectTextureRef> textureRefs = MakeEntityAnimationTextures(animDef, textureManager, renderer);
 
 				RenderHumanEnemyLoadedAnimation &newLoadedAnim = this->humanEnemyAnims.emplace_back(RenderHumanEnemyLoadedAnimation());
