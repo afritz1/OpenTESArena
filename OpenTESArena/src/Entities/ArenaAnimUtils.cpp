@@ -407,7 +407,7 @@ namespace ArenaAnimUtils
 	}
 
 	bool tryAddDynamicEntityHumanAttackAnimState(ArenaHumanAnimationType humanAnimType, bool isMale, ArenaWeaponTypeID weaponTypeID,
-		const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef)
+		bool isSpell, const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef)
 	{
 		// Attack state is only in the first .CFA file and is never mirrored because it only faces forward.
 		constexpr int direction = 1;
@@ -424,7 +424,12 @@ namespace ArenaAnimUtils
 		int cfaHumansWithWeaponAnimationsIndex = -1;
 		if (humanAnimType == ArenaHumanAnimationType::Spellcaster)
 		{
-			if (isSword)
+			if (isSpell)
+			{
+				// Wizard + spell (overrides weapon).
+				cfaHumansWithWeaponAnimationsIndex = 2;
+			}
+			else if (isSword)
 			{
 				// Wizard + sword.
 				cfaHumansWithWeaponAnimationsIndex = 0;
@@ -433,11 +438,6 @@ namespace ArenaAnimUtils
 			{
 				// Wizard + staff.
 				cfaHumansWithWeaponAnimationsIndex = 1;
-			}
-			else if (false) // @todo spell anim state (bool isSpellCast?).
-			{
-				// Wizard + spell.
-				cfaHumansWithWeaponAnimationsIndex = 2;
 			}
 		}
 		else if (humanAnimType == ArenaHumanAnimationType::Monk)
@@ -550,8 +550,14 @@ namespace ArenaAnimUtils
 
 		const TextureMetadata &textureMetadata = textureManager.getMetadataHandle(metadataID);
 
+		const std::string *stateName = &EntityAnimationUtils::STATE_ATTACK;
+		if (isSpell)
+		{
+			stateName = &EntityAnimationUtils::STATE_ATTACK_SPELL;
+		}
+
 		// Add empty state that will have its duration calculated later.
-		const int stateIndex = outAnimDef->addState(EntityAnimationUtils::STATE_ATTACK.c_str(), 0.0, HumanAttackLoop);
+		const int stateIndex = outAnimDef->addState(stateName->c_str(), 0.0, HumanAttackLoop);
 		const int keyframeListIndex = outAnimDef->addKeyframeList(stateIndex, isMirrored);
 
 		// No need for extra anim indices list, just use sequential image IDs.
@@ -1361,6 +1367,8 @@ bool ArenaAnimUtils::tryMakeDynamicEntityCreatureAnims(int creatureID, const Exe
 		return false;
 	}
 
+	// @todo: for creatures that cast spells, they just stand still; maybe want to copy Idle animation as their Attack Spell anim state.
+
 	// Death state.
 	if (!ArenaAnimUtils::tryAddDynamicEntityCreatureDeathAnimState(creatureID, exeData, textureManager, outAnimDef))
 	{
@@ -1394,10 +1402,20 @@ bool ArenaAnimUtils::tryMakeDynamicEntityHumanAnims(ArenaHumanAnimationType huma
 	}
 
 	// Attack state.
-	if (!ArenaAnimUtils::tryAddDynamicEntityHumanAttackAnimState(humanAnimType, isMale, weaponTypeID, binaryAssetLibrary, textureManager, outAnimDef))
+	if (!ArenaAnimUtils::tryAddDynamicEntityHumanAttackAnimState(humanAnimType, isMale, weaponTypeID, false, binaryAssetLibrary, textureManager, outAnimDef))
 	{
 		DebugLogWarningFormat("Couldn't add attack anim for human anim type %d weapon %d.", humanAnimType, weaponTypeID);
 		return false;
+	}
+
+	if (humanAnimType == ArenaHumanAnimationType::Spellcaster)
+	{
+		// Spell state.
+		if (!ArenaAnimUtils::tryAddDynamicEntityHumanAttackAnimState(humanAnimType, isMale, weaponTypeID, true, binaryAssetLibrary, textureManager, outAnimDef))
+		{
+			DebugLogWarningFormat("Couldn't add spell attack anim for human anim type %d weapon %d.", humanAnimType, weaponTypeID);
+			return false;
+		}
 	}
 
 	// Death state.

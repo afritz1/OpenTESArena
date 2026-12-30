@@ -13,6 +13,7 @@ namespace EntityAnimationUtils
 	const std::string STATE_LOOK = "Look";
 	const std::string STATE_WALK = "Walk";
 	const std::string STATE_ATTACK = "Attack";
+	const std::string STATE_ATTACK_SPELL = "Attack Spell";
 	const std::string STATE_DEATH = "Death";
 	const std::string STATE_ACTIVATED = "Activated";
 	const std::string STATE_LOCKED = "Locked";
