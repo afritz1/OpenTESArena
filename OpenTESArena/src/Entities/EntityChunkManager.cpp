@@ -730,8 +730,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 						return ItemTypeFlags(itemDef.type).any(ItemType::Weapon | ItemType::Armor | ItemType::Shield);
 					});
 
-					const int randomItemIndex = random.next(static_cast<int>(magicItemDefIDs.size()));
-					const ItemDefinitionID itemDefID = magicItemDefIDs[randomItemIndex];
+					const ItemDefinitionID itemDefID = random.nextElement(magicItemDefIDs);
 					itemInventory.insert(itemDefID);
 				}
 			}
@@ -1022,8 +1021,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 						return ItemTypeFlags(itemDef.type).any(ItemType::Weapon | ItemType::Armor | ItemType::Shield);
 					});
 
-					const int randomItemIndex = random.next(static_cast<int>(magicItemDefIDs.size()));
-					const ItemDefinitionID magicItemDefID = magicItemDefIDs[randomItemIndex];
+					const ItemDefinitionID magicItemDefID = random.nextElement(magicItemDefIDs);
 					itemInventory.insert(magicItemDefID);
 				}
 			}
@@ -1283,7 +1281,7 @@ void EntityChunkManager::populateChunkEntities(EntityChunk &entityChunk, const V
 				citizenInitInfo.npcName = EntityNpcName(npcNameStr.c_str());
 
 				citizenInitInfo.direction = CitizenUtils::getCitizenDirectionByIndex(*citizenInitInfo.citizenDirectionIndex);
-				citizenInitInfo.citizenColorSeed = static_cast<uint16_t>(random.next() % std::numeric_limits<uint16_t>::max());
+				citizenInitInfo.citizenColorSeed = static_cast<uint16_t>(random.next(std::numeric_limits<uint16_t>::max()));
 				citizenInitInfo.citizenProvinceDefID = provinceDefID;
 				citizenInitInfo.dialogueGenderIsMale = isMale;
 				citizenInitInfo.canBeKilled = true;

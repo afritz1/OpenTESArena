@@ -119,7 +119,7 @@ Double3 CitizenUtils::getCitizenDirectionByIndex(int index)
 
 int CitizenUtils::getRandomCitizenDirectionIndex(Random &random)
 {
-	return random.next(static_cast<int>(std::size(CitizenDirections)));
+	return random.nextIndex(CitizenDirections);
 }
 
 int CitizenUtils::getCitizenCountInChunk(ChunkInt2 chunkPos, const EntityChunkManager &entityChunkManager)

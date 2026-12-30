@@ -45,7 +45,7 @@ ProvinceDefinitionID ProvinceLibrary::getRandomDefinitionIdIf(Random &random, co
 		return -1;
 	}
 
-	const int randomIndex = possibleIndices[random.next(static_cast<int>(possibleIndices.size()))];
+	const int randomIndex = random.nextElement(possibleIndices);
 	return static_cast<ProvinceDefinitionID>(randomIndex);
 }
 

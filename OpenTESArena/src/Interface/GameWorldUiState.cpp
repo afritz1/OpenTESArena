@@ -2840,8 +2840,7 @@ void GameWorldConversationTopicsModalUI::onPlayerStealItemSuccess(const ItemLibr
 	Random &random = game.random;
 	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
 
-	const int stolenItemDefIdIndex = random.next(static_cast<int>(stealableItemDefIDs.size()));
-	const ItemDefinitionID stolenItemDefID = stealableItemDefIDs[stolenItemDefIdIndex];
+	const ItemDefinitionID stolenItemDefID = random.nextElement(stealableItemDefIDs);
 	const ItemDefinition &stolenItemDef = itemLibrary.getDefinition(stolenItemDefID);
 	const std::string itemName = stolenItemDef.getDisplayNameWithoutQty();
 	const std::string text = String::replace(exeData.services.equipmentStealSuccess, "%s", itemName.c_str());
@@ -3330,7 +3329,7 @@ void GameWorldConversationTopicsModalUI::onTavernSneakIntoARoomButtonSelected(Mo
 	if (isSneakingSuccessful)
 	{
 		Span<const std::string> roomTypeNames = exeData.services.tavernRoomTypes;
-		const int roomType = random.next(roomTypeNames.getCount());
+		const int roomType = random.nextIndex(roomTypeNames);
 		const int rentedRoomHours = 24;
 		gameState.setTavernRentedRoom(roomType, rentedRoomHours);
 

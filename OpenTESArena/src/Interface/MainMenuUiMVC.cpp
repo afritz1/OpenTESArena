@@ -59,8 +59,7 @@ namespace
 			return -1;
 		}
 
-		const int randIndex = random.next(static_cast<int>(allowedWeaponItemDefIDs.size()));
-		return allowedWeaponItemDefIDs[randIndex];
+		return random.nextElement(allowedWeaponItemDefIDs);
 	}
 }
 

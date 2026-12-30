@@ -422,8 +422,7 @@ void MapLogic::handleMapTransition(Game &game, const RayCastHit &hit, const Tran
 					const ArenaTemplateDatEntry *templateDatEntry = templateDat.findTilesetEntry(tilesetIndex, entryIndex, entryLetter);
 					if (templateDatEntry != nullptr)
 					{
-						Span<const std::string> entryTexts = templateDatEntry->values;
-						const std::string &entryText = entryTexts[game.random.next(entryTexts.getCount())];
+						const std::string &entryText = game.random.nextElement(templateDatEntry->values);
 						const std::string entrySubstitutedText = game.dialogueManager.getSubstitutedText(entryText.c_str());
 						GameWorldTextModalUI::show(entrySubstitutedText.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft);
 					}

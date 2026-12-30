@@ -284,8 +284,8 @@ const std::string &DialogueManager::getRandomTemplateDatEntryValue(int entryKey)
 	const ArenaTemplateDat &templateDat = TextAssetLibrary::getInstance().templateDat;
 	const ArenaTemplateDatEntry &entry = templateDat.getEntry(entryKey);
 	const Span<const std::string> entryValues = entry.values;
-	const int entryValuesRandomIndex = this->game->random.next(static_cast<int>(entry.values.size()));
-	return entryValues[entryValuesRandomIndex];
+	Random &random = this->game->random;
+	return random.nextElement(entry.values);
 }
 
 std::string DialogueManager::getSubstitutedText(const char *text, int maxCharsPerLine)

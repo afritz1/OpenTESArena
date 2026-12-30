@@ -667,9 +667,7 @@ namespace PlayerLogic
 
 						if (pickpocketResultTemplateDatEntry != nullptr)
 						{
-							const int entryVariantIndex = random.next(static_cast<int>(pickpocketResultTemplateDatEntry->values.size()));
-							DebugAssertIndex(pickpocketResultTemplateDatEntry->values, entryVariantIndex);
-							std::string pickpocketResultString = pickpocketResultTemplateDatEntry->values[entryVariantIndex];
+							std::string pickpocketResultString = random.nextElement(pickpocketResultTemplateDatEntry->values);
 							pickpocketResultString = String::distributeNewlines(pickpocketResultString, 60);
 							GameWorldTextModalUI::show(pickpocketResultString.c_str(), GameWorldUiView::StatusModalFontName, TextAlignment::TopLeft);
 						}

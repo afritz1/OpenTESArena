@@ -906,9 +906,7 @@ int GameState::spawnEncounterEnemies(Game &game, const EntityEncounterSpawnInfo 
 
 	const EntityDefinitionLibrary &entityDefLibrary = EntityDefinitionLibrary::getInstance();
 	const std::vector<EntityDefID> possibleSpawnEntityDefIDs = entityDefLibrary.findDefinitionIDsIf(spawnInfo.entityDefPredicate);
-	DebugAssert(!possibleSpawnEntityDefIDs.empty());
-	const int spawnEntityDefIdIndex = random.next(static_cast<int>(possibleSpawnEntityDefIDs.size()));
-	const EntityDefID spawnEntityDefID = possibleSpawnEntityDefIDs[spawnEntityDefIdIndex];
+	const EntityDefID spawnEntityDefID = random.nextElement(possibleSpawnEntityDefIDs);
 	const EntityDefinition &spawnEntityDef = entityDefLibrary.getDefinition(spawnEntityDefID);
 	const EntityAnimationDefinition &spawnAnimDef = spawnEntityDef.animDef;
 
