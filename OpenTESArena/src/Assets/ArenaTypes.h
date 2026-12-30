@@ -20,6 +20,17 @@ using ArenaItemIndex = uint16_t;
 // 1-based IDs for all creatures, not human enemies.
 using ArenaCreatureID = uint16_t;
 
+enum class ArenaHumanAnimationType
+{
+	Plate = 0,
+	Chain = 1,
+	Leather = 2,
+	Unarmored = 3,
+	Spellcaster = 4,
+	Monk = 5,
+	Barbarian = 6
+};
+
 // For each weapon type (staff, ...), ordered how they appear in the original game.
 using ArenaWeaponTypeID = int16_t;
 

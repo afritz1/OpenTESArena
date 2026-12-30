@@ -134,6 +134,12 @@ namespace Physics
 		for (const EntityInstanceID entityInstID : entityInstIDs)
 		{
 			const EntityInstance &entityInst = entityChunkManager.entities.get(entityInstID);
+			const EntityDefinition &entityDef = entityChunkManager.getEntityDef(entityInst.defID);			
+			const bool ignoresRayCastSelection = entityDef.type == EntityDefinitionType::Vfx;
+			if (ignoresRayCastSelection)
+			{
+				continue;
+			}
 
 			EntityObservedResult observedResult;
 			entityChunkManager.getEntityObservedResult(entityInstID, viewPosition, observedResult);
@@ -190,9 +196,9 @@ namespace Physics
 		return chunkEntityMaps.back();
 	}
 
-	bool getEntityRayIntersection(const EntityObservedResult &observedResult, const CoordDouble3 &entityCoord, const EntityDefinition &entityDef,
-		const VoxelDouble3 &entityForward, const VoxelDouble3 &entityRight, const VoxelDouble3 &entityUp, double entityWidth, double entityHeight,
-		const WorldDouble3 &rayWorldPoint, const VoxelDouble3 &rayDirection, WorldDouble3 *outHitPoint)
+	bool getEntityRayIntersection(const CoordDouble3 &entityCoord, const VoxelDouble3 &entityForward, const VoxelDouble3 &entityRight,
+		const VoxelDouble3 &entityUp, double entityWidth, double entityHeight, const WorldDouble3 &rayWorldPoint,
+		const VoxelDouble3 &rayDirection, WorldDouble3 *outHitPoint)
 	{
 		const WorldDouble3 absoluteFlatPosition = VoxelUtils::coordToWorldPoint(entityCoord);
 
@@ -210,12 +216,6 @@ namespace Physics
 		const Double2 uv(
 			0.5 - (diff.dot(entityRight) / entityWidth),
 			1.0 - (diff.dot(entityUp) / entityHeight));
-
-		const EntityAnimationDefinition &animDef = entityDef.animDef;
-		const int linearizedKeyframeIndex = observedResult.linearizedKeyframeIndex;
-		DebugAssertIndex(animDef.keyframes, linearizedKeyframeIndex);
-		const EntityAnimationDefinitionKeyframe &animKeyframe = animDef.keyframes[linearizedKeyframeIndex];
-		const TextureAsset &textureAsset = animKeyframe.textureAsset;
 
 		// The entity's projected rectangle is hit if the texture coordinates are valid.
 		const bool withinEntity = (uv.x >= 0.0) && (uv.x <= 1.0) && (uv.y >= 0.0) && (uv.y <= 1.0);
@@ -387,8 +387,7 @@ namespace Physics
 				const double flatHeight = animKeyframe.height;
 
 				WorldDouble3 hitWorldPoint;
-				if (Physics::getEntityRayIntersection(observedResult, entry.coord, entityDef, flatForward, flatRight, flatUp,
-					flatWidth, flatHeight, rayWorldPoint, rayDirection, &hitWorldPoint))
+				if (Physics::getEntityRayIntersection(entry.coord, flatForward, flatRight, flatUp, flatWidth, flatHeight, rayWorldPoint, rayDirection, &hitWorldPoint))
 				{
 					const double distance = (hitWorldPoint - rayWorldPoint).length();
 					if (distance < entityHit.t)

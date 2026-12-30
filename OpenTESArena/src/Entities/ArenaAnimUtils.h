@@ -20,6 +20,7 @@ enum class ArenaNpcPersonalityType;
 enum class MapType;
 
 struct ExeData;
+struct ItemInventory;
 
 // Helper values for working with the original animations. These may or may not be directly
 // referencing original values and may only exist for convenience in the new engine.
@@ -43,17 +44,20 @@ namespace ArenaAnimUtils
 	constexpr double CreatureLookSecondsPerFrame = 1.0 / 8.0;
 	constexpr double CreatureWalkSecondsPerFrame = 1.0 / 12.0;
 	constexpr double CreatureAttackSecondsPerFrame = 1.0 / 14.0;
+	constexpr double CreatureAttackSpellSecondsPerFrame = CreatureAttackSecondsPerFrame * 3.0;
 	constexpr double CreatureDeathSecondsPerFrame = 1.0 / 12.0;
 	constexpr int CreatureAttackFrameIndex = 10;
 	constexpr bool CreatureIdleLoop = true;
 	constexpr bool CreatureLookLoop = false;
 	constexpr bool CreatureWalkLoop = true;
 	constexpr bool CreatureAttackLoop = false;
+	constexpr bool CreatureAttackSpellLoop = false;
 	constexpr bool CreatureDeathLoop = false;
 	constexpr int CreatureIdleIndices[] = { 0 };
 	constexpr int CreatureLookIndices[] = { 6, 0, 7, 0 };
 	constexpr int CreatureWalkIndices[] = { 0, 1, 2, 3, 4, 5 };
 	constexpr int CreatureAttackIndices[] = { 8, 9, 10, 11 };
+	constexpr int CreatureAttackSpellIndices[] = { 0 };
 
 	// Animation values for human enemies with .CFA files.
 	constexpr double HumanIdleSecondsPerFrame = CreatureIdleSecondsPerFrame;
@@ -180,9 +184,9 @@ namespace ArenaAnimUtils
 	// Writes the value of the animation direction to the filename if possible.
 	bool trySetCitizenFilenameDirection(std::string &filename, int animDirectionID);
 
-	// Writes out values for human enemy animations.
-	void getHumanEnemyProperties(int originalClassIndex, const CharacterClassLibrary &charClassLibrary,
-		const ExeData &exeData, int *outTypeIndex);
+	// Gets the sprite type for a human depending on their class and equipped armor. If no inventory is provided
+	// then this acts as the fallback/default animation type.
+	ArenaHumanAnimationType getHumanAnimationType(int originalClassIndex, const ItemInventory *inventory, const CharacterClassLibrary &charClassLibrary);
 
 	// Writes the gender data into the given filename if possible.
 	bool trySetHumanFilenameGender(std::string &filename, bool isMale);
@@ -200,8 +204,9 @@ namespace ArenaAnimUtils
 		TextureManager &textureManager, EntityAnimationDefinition *outAnimDef);
 
 	// Writes out human enemy animation data to animation states.
-	bool tryMakeDynamicEntityHumanAnims(int originalClassIndex, bool isMale, const CharacterClassLibrary &charClassLibrary,
-		const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager, EntityAnimationDefinition *outAnimDef);
+	bool tryMakeDynamicEntityHumanAnims(ArenaHumanAnimationType humanAnimType, bool isMale, ArenaWeaponTypeID weaponTypeID,
+		const CharacterClassLibrary &charClassLibrary, const BinaryAssetLibrary &binaryAssetLibrary, TextureManager &textureManager,
+		EntityAnimationDefinition *outAnimDef);
 
 	// Writes out dynamic entity animation data to animation states. Use this when the dynamic
 	// entity type (creature, human, etc.) is unknown.

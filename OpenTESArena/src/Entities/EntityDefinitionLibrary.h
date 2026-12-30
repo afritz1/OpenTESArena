@@ -144,6 +144,7 @@ public:
 	const EntityDefinition &getDefinition(EntityDefID defID) const;
 
 	EntityDefID findDefinitionIdIf(const EntityDefinitionPredicate &predicate) const;
+	std::vector<EntityDefID> findDefinitionIDsIf(const EntityDefinitionPredicate &predicate) const;
 
 	// Attempts to get the definition ID paired with the given definition key.
 	bool tryGetDefinitionID(const EntityDefinitionKey &key, EntityDefID *outDefID) const;

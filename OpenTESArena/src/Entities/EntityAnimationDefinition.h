@@ -13,6 +13,8 @@ struct EntityAnimationDefinitionState
 	int keyframeListCount;
 	bool isLooping;
 
+	EntityAnimationDefinitionState();
+
 	bool operator==(const EntityAnimationDefinitionState &other) const;
 	bool operator!=(const EntityAnimationDefinitionState &other) const;
 };
@@ -23,15 +25,23 @@ struct EntityAnimationDefinitionKeyframeList
 	int keyframeCount;
 	bool isMirrored;
 
+	EntityAnimationDefinitionKeyframeList();
+
 	bool operator==(const EntityAnimationDefinitionKeyframeList &other) const;
 	bool operator!=(const EntityAnimationDefinitionKeyframeList &other) const;
 };
 
 struct EntityAnimationDefinitionKeyframe
 {
-	TextureAsset textureAsset;
+	static constexpr int MAX_TEXTURES = 2;
+
+	TextureAsset textureAssets[MAX_TEXTURES];
+	int textureCount; // Generally 1 except for entities with weapon overlays.
+
 	double width, height;
 	int linearizedIndex;
+
+	EntityAnimationDefinitionKeyframe();
 
 	bool operator==(const EntityAnimationDefinitionKeyframe &other) const;
 	bool operator!=(const EntityAnimationDefinitionKeyframe &other) const;
@@ -66,6 +76,7 @@ struct EntityAnimationDefinition
 
 	int addState(const char *name, double seconds, bool isLooping);
 	int addKeyframeList(int stateIndex, bool isMirrored);
-	int addKeyframe(int keyframeListIndex, TextureAsset &&textureAsset, double width, double height);
+	int addKeyframe(int keyframeListIndex, double width, double height);
+	void addKeyframeTexture(int keyframeIndex, TextureAsset &&textureAsset);
 	void populateLinearizedIndices();
 };

@@ -86,6 +86,11 @@ bool EntityUtils::isLevelDependentDef(EntityDefID defID,
 	return (defID >= 0) && (defID < entityDefLibrary.getDefinitionCount());
 }
 
+bool EntityUtils::isHumanEnemy(const EntityDefinition &entityDef)
+{
+	return (entityDef.type == EntityDefinitionType::Enemy) && (entityDef.enemy.type == EnemyEntityDefinitionType::Human);
+}
+
 bool EntityUtils::isStreetlight(const EntityDefinition &entityDef)
 {
 	return (entityDef.type == EntityDefinitionType::Decoration) && entityDef.decoration.hasStreetlightLogic;
