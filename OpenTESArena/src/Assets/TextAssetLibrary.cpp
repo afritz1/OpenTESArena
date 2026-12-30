@@ -955,9 +955,7 @@ std::string TextAssetLibrary::generateNpcName(int originalRaceIndex, bool isMale
 		{
 			DebugAssertIndex(this->nameChunks, rule.index);
 			const ArenaNameChunkEntry &chunkList = this->nameChunks[rule.index];
-			const int chunkListIndex = random.next() % static_cast<int>(chunkList.size());
-			DebugAssertIndex(chunkList, chunkListIndex);
-			name += chunkList[chunkListIndex];
+			name += random.nextElement(chunkList);
 		}
 		else if (rule.type == NameRuleType::String)
 		{
@@ -967,22 +965,18 @@ std::string TextAssetLibrary::generateNpcName(int originalRaceIndex, bool isMale
 		{
 			DebugAssertIndex(this->nameChunks, rule.index);
 			const ArenaNameChunkEntry &chunkList = this->nameChunks[rule.index];
-			if ((random.next() % 100) <= rule.chance)
+			if (random.next(100) <= rule.chance)
 			{
-				const int chunkListIndex = random.next() % static_cast<int>(chunkList.size());
-				DebugAssertIndex(chunkList, chunkListIndex);
-				name += chunkList[chunkListIndex];
+				name += random.nextElement(chunkList);
 			}
 		}
 		else if (rule.type == NameRuleType::IndexStringChance)
 		{
 			DebugAssertIndex(this->nameChunks, rule.index);
 			const ArenaNameChunkEntry &chunkList = this->nameChunks[rule.index];
-			if ((random.next() % 100) <= rule.chance)
+			if (random.next(100) <= rule.chance)
 			{
-				const int chunkListIndex = random.next() % static_cast<int>(chunkList.size());
-				DebugAssertIndex(chunkList, chunkListIndex);
-				name += chunkList[chunkListIndex] + std::string(rule.str);
+				name += random.nextElement(chunkList) + std::string(rule.str);
 			}
 		}
 		else

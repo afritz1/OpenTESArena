@@ -112,7 +112,7 @@ void ArenaCityUtils::generateCity(uint32_t citySeed, int cityDim, WEInt gridDept
 
 		do
 		{
-			planIndex = random.next() % citySize;
+			planIndex = random.next(citySize);
 		} while (plan.at(planIndex) != MIFUtils::BlockType::Empty);
 
 		plan.at(planIndex) = blockType;

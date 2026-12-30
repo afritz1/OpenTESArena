@@ -34,7 +34,7 @@ int ArenaInteriorUtils::generateDungeonLevelCount(bool isArtifactDungeon, ArenaR
 	}
 	else
 	{
-		return 1 + (random.next() % 2);
+		return 1 + random.next(2);
 	}
 }
 

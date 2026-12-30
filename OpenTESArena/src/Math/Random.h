@@ -69,7 +69,7 @@ public:
 	}
 };
 
-// This class mimics the behavior of Arena's random number generator.
+// Matches the behavior of Arena's random number generator.
 class ArenaRandom
 {
 private:
@@ -91,6 +91,35 @@ public:
 
 	// Randomly returns true or false.
 	bool nextBool();
+
+	// Includes 0 to the last index in the range, or -1 if empty.
+	template<typename ContainerT>
+	int nextIndex(const ContainerT &container)
+	{
+		const int elementCount = static_cast<int>(std::size(container));
+		if (elementCount == 0)
+		{
+			return -1;
+		}
+
+		return this->next() % elementCount;
+	}
+
+	// Returns a reference to a random element in the container, or errors if empty.
+	template<typename ContainerT, typename ValueRefT = decltype(std::declval<ContainerT>()[0])>
+	ValueRefT nextElement(ContainerT &container)
+	{
+		static_assert(std::is_reference_v<ValueRefT>);
+
+		const int randomIndex = this->nextIndex(container);
+		if (randomIndex < 0)
+		{
+			DebugCrashFormat("No elements in empty container.");
+			return container[0];
+		}
+
+		return container[randomIndex];
+	}
 
 	void srand(uint32_t seed);
 };

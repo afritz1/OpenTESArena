@@ -44,7 +44,7 @@ namespace SkyGeneration
 		// Digits for the filename variant. Allowed up to two digits.
 		const std::string digits = [&random, variation]()
 		{
-			const int randVal = random.next() % variation;
+			const int randVal = random.next(variation);
 			return std::to_string((randVal == 0) ? variation : randVal);
 		}();
 
@@ -69,7 +69,7 @@ namespace SkyGeneration
 		}();
 
 		// Convert from Arena units to radians.
-		const int arenaAngle = random.next() % ArenaSkyUtils::UNIQUE_ANGLES;
+		const int arenaAngle = random.next(ArenaSkyUtils::UNIQUE_ANGLES);
 		const Radians angleX = ArenaSkyUtils::arenaAngleToRadians(arenaAngle);
 
 		// The object is either a mountain or cloud.
@@ -97,7 +97,7 @@ namespace SkyGeneration
 			const Radians angleY = [&random]()
 			{
 				constexpr int yPosLimit = 64;
-				const int yPos = random.next() % yPosLimit;
+				const int yPos = random.next(yPosLimit);
 				const double heightPercent = static_cast<double>(yPos) / static_cast<double>(yPosLimit);
 
 				// Clouds can be slightly below the horizon.
@@ -140,7 +140,7 @@ namespace SkyGeneration
 		const std::string &landFilename = landFilenames[landTraits.filenameIndex];
 
 		ArenaLandMappingCache landCache;
-		const int landStaticsCount = (random.next() % 4) + 2;
+		const int landStaticsCount = random.next(4) + 2;
 		for (int i = 0; i < landStaticsCount; i++)
 		{
 			const int position = landTraits.position;
@@ -273,12 +273,12 @@ namespace SkyGeneration
 			star.z = getRndCoord();
 			star.type = NO_STAR_TYPE;
 
-			const uint8_t selection = random.next() % 4;
+			const uint8_t selection = random.next(4);
 			if (selection != 0)
 			{
 				// Constellation.
 				std::vector<SubStar> starList;
-				const int n = 2 + (random.next() % 4);
+				const int n = 2 + random.next(4);
 
 				for (int j = 0; j < n; j++)
 				{
@@ -286,7 +286,7 @@ namespace SkyGeneration
 					SubStar subStar;
 					subStar.dx = static_cast<int16_t>(random.next()) >> 9;
 					subStar.dy = static_cast<int16_t>(random.next()) >> 9;
-					subStar.color = (random.next() % 10) + 64;
+					subStar.color = random.next(10) + 64;
 					starList.emplace_back(std::move(subStar));
 				}
 
@@ -298,7 +298,7 @@ namespace SkyGeneration
 				int8_t value;
 				do
 				{
-					value = random.next() % 8;
+					value = random.next(8);
 				} while ((value >= 5) && planets.at(value - 5));
 
 				if (value >= 5)

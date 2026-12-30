@@ -1215,7 +1215,7 @@ ArenaEnemyEncounter ArenaEntityUtils::chooseEncounterEnemy(int encounterTableInd
 	}
 
 	DebugAssert(count == 2);
-	const int chosen = matches[random.next() & 1];
+	const int chosen = random.nextElement(matches);
 	DebugAssert(chosen != -1);
 
 	DebugAssertIndex(exeData.entities.enemyEncounterTable, chosen);

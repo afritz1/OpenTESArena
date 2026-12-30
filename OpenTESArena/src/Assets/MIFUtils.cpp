@@ -79,9 +79,9 @@ std::string MIFUtils::makeCityBlockMifName(BlockType blockType, ArenaRandom &ran
 {
 	const int blockIndex = static_cast<int>(blockType) - 2;
 	const std::string &blockCode = MIFUtils::getCityBlockCode(blockIndex);
-	const std::string &rotation = MIFUtils::getCityBlockRotation(random.next() % MIFUtils::getCityBlockRotationCount());
+	const std::string &rotation = MIFUtils::getCityBlockRotation(random.next(MIFUtils::getCityBlockRotationCount()));
 	const int variationCount = MIFUtils::getCityBlockVariations(blockIndex);
-	const int variation = std::max(random.next() % variationCount, 1);
+	const int variation = std::max(random.next(variationCount), 1);
 	return MIFUtils::makeCityBlockMifName(blockCode.c_str(), variation, rotation.c_str());
 }
 

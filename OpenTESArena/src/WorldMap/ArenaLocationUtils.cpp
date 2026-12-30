@@ -240,7 +240,7 @@ int ArenaLocationUtils::getTravelDays(Int2 startGlobalPoint, Int2 endGlobalPoint
 
 		if (days > 20)
 		{
-			days += (random.next() % 10) - 5;
+			days += random.next(10) - 5;
 		}
 
 		return days;

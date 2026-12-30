@@ -792,7 +792,7 @@ void GameState::updateWeatherList(ArenaRandom &random, const ExeData &exeData)
 		const int variantIndex = [&random]()
 		{
 			// 40% for 2, 20% for 1, 20% for 3, 10% for 0, and 10% for 4.
-			const int val = random.next() % 100;
+			const int val = random.next(100);
 
 			if (val >= 60)
 			{

@@ -41,7 +41,7 @@ namespace
 
 	bool MakeSnowflakeDirection(Random &random)
 	{
-		return (random.next() % 2) != 0;
+		return random.nextBool();
 	}
 }
 

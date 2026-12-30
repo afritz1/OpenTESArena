@@ -335,7 +335,7 @@ const std::string &BinaryAssetLibrary::getRulerTitle(int originalProvinceIndex, 
 		else
 		{
 			// Random for town.
-			const int randVal = (random.next() % 4) + 1;
+			const int randVal = random.next(4) + 1;
 			return isMale ? randVal : (randVal + 7);
 		}
 	}();

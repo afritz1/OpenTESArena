@@ -210,11 +210,7 @@ std::string FastTravelUiModel::getCityArrivalMessage(Game &game, ProvinceDefinit
 			else
 			{
 				ArenaRandom &random = game.arenaRandom;
-				std::string description = [&random, &templateDatTexts]()
-				{
-					const int templateDatTextIndex = random.next() % templateDatTexts.getCount();
-					return templateDatTexts[templateDatTextIndex];
-				}();
+				std::string description = random.nextElement(templateDatTexts);
 
 				// Replace %cn with city name.
 				size_t index = description.find("%cn");

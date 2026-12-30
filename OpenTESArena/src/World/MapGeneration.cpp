@@ -1869,7 +1869,7 @@ namespace MapGeneration
 		levelFLOR.fill(0);
 		levelMAP1.fill(0);
 
-		const int tileSet = random.next() % 4;
+		const int tileSet = random.next(4);
 
 		for (SNInt row = 0; row < depthChunks; row++)
 		{
@@ -1879,7 +1879,7 @@ namespace MapGeneration
 				const WEInt xOffset = column * ArenaInteriorUtils::DUNGEON_CHUNK_DIM;
 
 				// Get the selected level from the random chunks .MIF file.
-				const int blockIndex = (tileSet * 8) + (random.next() % 8);
+				const int blockIndex = (tileSet * 8) + random.next(8);
 				const auto &blockLevel = mif.getLevel(blockIndex);
 				const Span2D<const ArenaVoxelID> blockFLOR = blockLevel.getFLOR();
 				const Span2D<const ArenaVoxelID> blockMAP1 = blockLevel.getMAP1();
@@ -2161,8 +2161,8 @@ namespace MapGeneration
 						int prefixIndex, suffixIndex;
 						do
 						{
-							prefixIndex = random.next() % 23;
-							suffixIndex = random.next() % 23;
+							prefixIndex = random.next(23);
+							suffixIndex = random.next(23);
 							hash = (prefixIndex << 8) + suffixIndex;
 						} while (hashInSeen(hash));
 
@@ -2174,8 +2174,8 @@ namespace MapGeneration
 						int prefixIndex, suffixIndex;
 						do
 						{
-							prefixIndex = random.next() % 20;
-							suffixIndex = random.next() % 10;
+							prefixIndex = random.next(20);
+							suffixIndex = random.next(10);
 							hash = (prefixIndex << 8) + suffixIndex;
 						} while (hashInSeen(hash));
 
@@ -2187,10 +2187,10 @@ namespace MapGeneration
 						int model, suffixIndex;
 						do
 						{
-							model = random.next() % 3;
+							model = random.next(3);
 							constexpr std::array<int, 3> ModelVars = { 5, 9, 10 };
 							const int vars = ModelVars.at(model);
-							suffixIndex = random.next() % vars;
+							suffixIndex = random.next(vars);
 							hash = (model << 8) + suffixIndex;
 						} while (hashInSeen(hash));
 
@@ -2335,17 +2335,17 @@ namespace MapGeneration
 				{
 					if (interiorType == ArenaInteriorType::Tavern)
 					{
-						const int prefixIndex = random.next() % 23;
-						const int suffixIndex = random.next() % 23;
+						const int prefixIndex = random.next(23);
+						const int suffixIndex = random.next(23);
 						return createTavernName(prefixIndex, suffixIndex);
 					}
 					else if (interiorType == ArenaInteriorType::Temple)
 					{
-						const int model = random.next() % 3;
+						const int model = random.next(3);
 						constexpr std::array<int, 3> ModelVars = { 5, 9, 10 };
 						DebugAssertIndex(ModelVars, model);
 						const int vars = ModelVars[model];
-						const int suffixIndex = random.next() % vars;
+						const int suffixIndex = random.next(vars);
 						return createTempleName(model, suffixIndex);
 					}
 					else
@@ -2629,8 +2629,8 @@ void MapGeneration::generateMifDungeon(const MIFFile &mif, int levelCount, WEInt
 	// Determine transition blocks (*LEVELUP/*LEVELDOWN) that will appear in the dungeon.
 	auto getNextTransBlock = [widthChunks, depthChunks, &random]()
 	{
-		const SNInt tY = random.next() % depthChunks;
-		const WEInt tX = random.next() % widthChunks;
+		const SNInt tY = random.next(depthChunks);
+		const WEInt tX = random.next(widthChunks);
 		return ArenaInteriorUtils::packLevelChangeVoxel(tX, tY);
 	};
 

@@ -124,7 +124,7 @@ Buffer2D<ArenaWildBlockID> ArenaWildUtils::generateWildernessIndices(uint32_t wi
 			}
 		}();
 
-		const int blockListIndex = (random.next() & 0xFF) % blockList.getCount();
+		const int blockListIndex = random.next(256) % blockList.getCount();
 		return blockList[blockListIndex];
 	});
 

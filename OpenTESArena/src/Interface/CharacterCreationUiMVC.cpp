@@ -486,12 +486,12 @@ std::string ChooseRaceUiModel::getProvinceConfirmedFourthText(Game &game)
 
 int ChooseAttributesUiModel::rollClassic(int n, ArenaRandom &random)
 {
-	auto throwXdY = [&random](int x, int y)
+	auto throwXdY = [&random](int diceCount, int sidesPerDie)
 	{
 		int total = 0;
-		for (int i = 0; i < x; i++)
+		for (int i = 0; i < diceCount; i++)
 		{
-			total += 1 + (random.next() % y);
+			total += 1 + random.next(sidesPerDie);
 		}
 
 		return total;
@@ -499,7 +499,7 @@ int ChooseAttributesUiModel::rollClassic(int n, ArenaRandom &random)
 
 	if (n <= 8)
 	{
-		return random.next() % n;
+		return random.next(n);
 	}
 
 	// Not fully understood but probably a normal distribution.
