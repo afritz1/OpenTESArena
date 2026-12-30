@@ -53,7 +53,7 @@ public:
 	}
 
 	// Returns a reference to a random element in the container, or errors if empty.
-	template<typename ContainerT, typename ValueRefT = decltype(std::declval<ContainerT>()[0])>
+	template<typename ContainerT, typename ValueRefT = std::remove_reference_t<decltype(std::declval<ContainerT>()[0])>&>
 	ValueRefT nextElement(ContainerT &container)
 	{
 		static_assert(std::is_reference_v<ValueRefT>);
@@ -106,7 +106,7 @@ public:
 	}
 
 	// Returns a reference to a random element in the container, or errors if empty.
-	template<typename ContainerT, typename ValueRefT = decltype(std::declval<ContainerT>()[0])>
+	template<typename ContainerT, typename ValueRefT = std::remove_reference_t<decltype(std::declval<ContainerT>()[0])>&>
 	ValueRefT nextElement(ContainerT &container)
 	{
 		static_assert(std::is_reference_v<ValueRefT>);
