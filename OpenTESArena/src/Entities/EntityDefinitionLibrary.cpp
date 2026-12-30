@@ -341,6 +341,22 @@ EntityDefID EntityDefinitionLibrary::findDefinitionIdIf(const EntityDefinitionPr
 	return -1;
 }
 
+std::vector<EntityDefID> EntityDefinitionLibrary::findDefinitionIDsIf(const EntityDefinitionPredicate &predicate) const
+{
+	std::vector<EntityDefID> defIDs;
+
+	for (int i = 0; i < this->getDefinitionCount(); i++)
+	{
+		const EntityDefinition &entry = this->getDefinition(i);
+		if (predicate(entry))
+		{
+			defIDs.emplace_back(static_cast<EntityDefID>(i));
+		}
+	}
+
+	return defIDs;
+}
+
 bool EntityDefinitionLibrary::tryGetDefinitionID(const EntityDefinitionKey &key, EntityDefID *outDefID) const
 {
 	const int index = this->findDefIndex(key);
