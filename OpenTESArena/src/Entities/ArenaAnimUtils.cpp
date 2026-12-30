@@ -1367,7 +1367,13 @@ bool ArenaAnimUtils::tryMakeDynamicEntityCreatureAnims(int creatureID, const Exe
 		return false;
 	}
 
-	// @todo: for creatures that cast spells, they just stand still; maybe want to copy Idle animation as their Attack Spell anim state.
+	// Spell state (same as idle).
+	if (!ArenaAnimUtils::tryAddDynamicEntityCreatureBasicAnimState(creatureID, EntityAnimationUtils::STATE_ATTACK_SPELL.c_str(),
+		CreatureAttackSpellSecondsPerFrame, CreatureAttackSpellLoop, CreatureAttackSpellIndices, exeData, textureManager, outAnimDef))
+	{
+		DebugLogWarning("Couldn't add spell attack anim state for creature ID \"" + std::to_string(creatureID) + "\".");
+		return false;
+	}
 
 	// Death state.
 	if (!ArenaAnimUtils::tryAddDynamicEntityCreatureDeathAnimState(creatureID, exeData, textureManager, outAnimDef))

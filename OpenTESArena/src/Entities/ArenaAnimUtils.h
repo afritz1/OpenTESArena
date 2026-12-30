@@ -44,17 +44,20 @@ namespace ArenaAnimUtils
 	constexpr double CreatureLookSecondsPerFrame = 1.0 / 8.0;
 	constexpr double CreatureWalkSecondsPerFrame = 1.0 / 12.0;
 	constexpr double CreatureAttackSecondsPerFrame = 1.0 / 14.0;
+	constexpr double CreatureAttackSpellSecondsPerFrame = CreatureAttackSecondsPerFrame * 3.0;
 	constexpr double CreatureDeathSecondsPerFrame = 1.0 / 12.0;
 	constexpr int CreatureAttackFrameIndex = 10;
 	constexpr bool CreatureIdleLoop = true;
 	constexpr bool CreatureLookLoop = false;
 	constexpr bool CreatureWalkLoop = true;
 	constexpr bool CreatureAttackLoop = false;
+	constexpr bool CreatureAttackSpellLoop = false;
 	constexpr bool CreatureDeathLoop = false;
 	constexpr int CreatureIdleIndices[] = { 0 };
 	constexpr int CreatureLookIndices[] = { 6, 0, 7, 0 };
 	constexpr int CreatureWalkIndices[] = { 0, 1, 2, 3, 4, 5 };
 	constexpr int CreatureAttackIndices[] = { 8, 9, 10, 11 };
+	constexpr int CreatureAttackSpellIndices[] = { 0 };
 
 	// Animation values for human enemies with .CFA files.
 	constexpr double HumanIdleSecondsPerFrame = CreatureIdleSecondsPerFrame;
