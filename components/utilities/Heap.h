@@ -20,6 +20,8 @@ private:
 	uintptr_t baseAddress;
 	std::vector<HeapBlock> freeBlocks;
 	std::vector<HeapBlock> usedBlocks;
+
+	int findFreeBlockIndex(int byteCount, int alignment) const;
 public:
 	static constexpr int DefaultAlignment = 8;
 
@@ -31,6 +33,7 @@ public:
 	int getUsedBytes() const;
 	int getLargestFreeBlockBytes() const;
 
+	bool canAlloc(int byteCount, int alignment = DefaultAlignment) const;
 	HeapBlock alloc(int byteCount, int alignment = DefaultAlignment);
 
 	void free(HeapBlock block);

@@ -190,8 +190,10 @@ struct VulkanHeapManager
 
 	int addHeap();
 
+	VulkanHeapMapping addMappingInternal(int byteCount, int alignment);
 	VulkanHeapMapping addBufferMapping(vk::Buffer buffer, int byteCount, int alignment);
 	VulkanHeapMapping addImageMapping(vk::Image image, int byteCount, int alignment);
+
 	void freeBufferMapping(vk::Buffer buffer);
 	void freeImageMapping(vk::Image image);
 	void freeAllocations();

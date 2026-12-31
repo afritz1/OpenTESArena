@@ -2580,13 +2580,10 @@ VulkanHeap &VulkanHeapManager::getHeap(int heapIndex)
 
 int VulkanHeapManager::findAvailableHeapIndex(int byteCount, int alignment) const
 {
-	const int estimatedBlockSize = MathUtils::roundToGreaterMultipleOf(byteCount, alignment);
-
 	for (int i = 0; i < static_cast<int>(this->heaps.size()); i++)
 	{
 		const VulkanHeap &heap = this->heaps[i];
-		const int largestFreeBlockByteCount = heap.allocator.getLargestFreeBlockBytes();
-		if (largestFreeBlockByteCount >= estimatedBlockSize)
+		if (heap.allocator.canAlloc(byteCount, alignment))
 		{
 			return i;
 		}
@@ -2624,6 +2621,35 @@ int VulkanHeapManager::addHeap()
 	return heapIndex;
 }
 
+VulkanHeapMapping VulkanHeapManager::addMappingInternal(int byteCount, int alignment)
+{
+	int heapIndex = this->findAvailableHeapIndex(byteCount, alignment);
+	if (heapIndex < 0)
+	{
+		heapIndex = this->addHeap();
+		if (heapIndex < 0)
+		{
+			DebugLogErrorFormat("Couldn't add heap for mapping of %d bytes alignment %d (type %d).", byteCount, alignment, this->type);
+			return VulkanHeapMapping();
+		}
+	}
+
+	VulkanHeap &heap = this->heaps[heapIndex];
+	const HeapBlock block = heap.allocator.alloc(byteCount, alignment);
+	if (!block.isValid())
+	{
+		DebugLogErrorFormat("Couldn't allocate %d bytes alignment %d in heap %d (%d free bytes, largest free block %d bytes) (heap type %d).",
+			byteCount, alignment, heapIndex, heap.allocator.getFreeBytes(), heap.allocator.getLargestFreeBlockBytes(), this->type);
+		return VulkanHeapMapping();
+	}
+
+	VulkanHeapMapping heapMapping;
+	heapMapping.block = block;
+	heapMapping.heapIndex = heapIndex;
+
+	return heapMapping;
+}
+
 VulkanHeapMapping VulkanHeapManager::addBufferMapping(vk::Buffer buffer, int byteCount, int alignment)
 {
 	DebugAssert(this->type == VulkanHeapType::Buffer);
@@ -2644,28 +2670,12 @@ VulkanHeapMapping VulkanHeapManager::addBufferMapping(vk::Buffer buffer, int byt
 		}
 	}
 
-	int heapIndex = this->findAvailableHeapIndex(byteCount, alignment);
-	if (heapIndex < 0)
+	const VulkanHeapMapping heapMapping = this->addMappingInternal(byteCount, alignment);
+	if (!heapMapping.isValid())
 	{
-		heapIndex = this->addHeap();
-		if (heapIndex < 0)
-		{
-			DebugLogErrorFormat("Couldn't add heap for buffer mapping of %d bytes alignment %d.", byteCount, alignment);
-			return VulkanHeapMapping();
-		}
-	}
-
-	VulkanHeap &heap = this->heaps[heapIndex];
-	const HeapBlock block = heap.allocator.alloc(byteCount, alignment);
-	if (!block.isValid())
-	{
-		DebugLogWarningFormat("Couldn't allocate block for buffer mapping with %d bytes alignment %d.", byteCount, alignment);
+		DebugLogErrorFormat("Couldn't add buffer mapping of %d bytes alignment %d.", byteCount, alignment);
 		return VulkanHeapMapping();
 	}
-
-	VulkanHeapMapping heapMapping;
-	heapMapping.block = block;
-	heapMapping.heapIndex = heapIndex;
 
 	VulkanHeapBufferMapping bufferMapping;
 	bufferMapping.mapping = heapMapping;
@@ -2695,28 +2705,12 @@ VulkanHeapMapping VulkanHeapManager::addImageMapping(vk::Image image, int byteCo
 		}
 	}
 
-	int heapIndex = this->findAvailableHeapIndex(byteCount, alignment);
-	if (heapIndex < 0)
+	const VulkanHeapMapping heapMapping = this->addMappingInternal(byteCount, alignment);
+	if (!heapMapping.isValid())
 	{
-		heapIndex = this->addHeap();
-		if (heapIndex < 0)
-		{
-			DebugLogErrorFormat("Couldn't add heap for image mapping of %d bytes alignment %d.", byteCount, alignment);
-			return VulkanHeapMapping();
-		}
-	}
-
-	VulkanHeap &heap = this->heaps[heapIndex];
-	const HeapBlock block = heap.allocator.alloc(byteCount, alignment);
-	if (!block.isValid())
-	{
-		DebugLogWarningFormat("Couldn't allocate block for image mapping with %d bytes alignment %d.", byteCount, alignment);
+		DebugLogErrorFormat("Couldn't add image mapping of %d bytes alignment %d.", byteCount, alignment);
 		return VulkanHeapMapping();
 	}
-
-	VulkanHeapMapping heapMapping;
-	heapMapping.block = block;
-	heapMapping.heapIndex = heapIndex;
 
 	VulkanHeapImageMapping imageMapping;
 	imageMapping.mapping = heapMapping;
