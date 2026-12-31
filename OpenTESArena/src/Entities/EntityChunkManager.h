@@ -60,6 +60,7 @@ struct EntityInitInfo
 	std::optional<bool> dialogueGenderIsMale;
 	int humanEnemyLevel;
 	bool hasInventory;
+	ItemInventory inventory;
 	bool hasCreatureSound;
 	std::optional<bool> isLocked;
 	ArenaCityType cityType;

@@ -912,7 +912,10 @@ int GameState::spawnEncounterEnemies(Game &game, const EntityEncounterSpawnInfo 
 	const EntityAnimationDefinition &spawnAnimDef = spawnEntityDef.animDef;
 
 	DebugAssert(spawnEntityDef.type == EntityDefinitionType::Enemy);
-	const bool isCreature = spawnEntityDef.enemy.type == EnemyEntityDefinitionType::Creature;
+	const EnemyEntityDefinition &spawnEnemyEntityDef = spawnEntityDef.enemy;
+	const bool isCreature = spawnEnemyEntityDef.type == EnemyEntityDefinitionType::Creature;
+	const bool isHumanEnemy = spawnEnemyEntityDef.type == EnemyEntityDefinitionType::Human;
+	const bool isGuards = spawnInfo.isCityGuards();
 
 	int actualSpawnCount = 0;
 	for (int i = 0; i < spawnInfo.count; i++)
@@ -961,9 +964,25 @@ int GameState::spawnEncounterEnemies(Game &game, const EntityEncounterSpawnInfo 
 		}
 
 		spawnEntityInitInfo.hasInventory = true;
+		if (isCreature)
+		{
+			EntityUtils::populateCreatureInventory(spawnEnemyEntityDef.creatureDefID, arenaRandom, spawnEntityInitInfo.inventory);
+		}
+		else if (isHumanEnemy)
+		{
+			if (isGuards)
+			{
+				EntityUtils::populateGuardInventory(spawnInfo.guardType, arenaRandom, spawnEntityInitInfo.inventory);
+			}
+			else
+			{
+				EntityUtils::populateHumanEnemyInventory(spawnEnemyEntityDef.human.charClassDefID, spawnInfo.level, arenaRandom, spawnEntityInitInfo.inventory);
+			}
+		}
+
 		spawnEntityInitInfo.hasCreatureSound = isCreature;
 
-		if (spawnInfo.isCityGuards())
+		if (isGuards)
 		{
 			spawnEntityInitInfo.guardType = spawnInfo.guardType;
 		}

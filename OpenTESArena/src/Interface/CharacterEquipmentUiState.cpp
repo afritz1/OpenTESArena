@@ -360,7 +360,7 @@ void CharacterEquipmentUI::create(Game &game)
 	uiManager.setContextEnabled(state.dropItemModalContextInstID, false);
 
 	CharacterSheetUiView::createOrUpdateEquipmentUiElements(CharacterEquipmentUI::ContextName, state.contextInstID, game);
-	
+
 	uiManager.addMouseScrollChangedListener(CharacterEquipmentUI::onMouseScrollChanged, CharacterEquipmentUI::ContextName, inputManager);
 
 	const std::string playerNameText = CharacterSheetUiModel::getPlayerName(game);
@@ -523,7 +523,7 @@ void CharacterEquipmentUI::updateArmorRatingTextBoxes()
 	for (ArenaArmorTypeID armorTypeID = ArenaItemUtils::ChestArmorTypeID; armorTypeID <= ArenaItemUtils::FeetArmorTypeID; armorTypeID++)
 	{
 		int bodyPartArmorRating = 10 - derivedAttributes.bonusToDefend;
-		
+
 		auto equippedArmorPredicate = [armorTypeID](const ItemInstance &itemInst)
 		{
 			const ItemDefinition &itemDef = ItemLibrary::getInstance().getDefinition(itemInst.defID);
@@ -544,7 +544,7 @@ void CharacterEquipmentUI::updateArmorRatingTextBoxes()
 			DebugAssertIndex(ArenaItemUtils::ShieldCoverageLists, shieldIndex);
 			Span<const ArenaArmorTypeID> coveredArmorTypeIDs = ArenaItemUtils::ShieldCoverageLists[shieldIndex];
 			const bool isShieldCoveringBodyPart = std::find(coveredArmorTypeIDs.begin(), coveredArmorTypeIDs.end(), armorTypeID) != coveredArmorTypeIDs.end();
-			
+
 			if (isShieldCoveringBodyPart)
 			{
 				bodyPartArmorRating -= equippedShieldArmorRating;
@@ -749,8 +749,9 @@ void CharacterEquipmentUI::onDropButtonSelected(MouseButtonType mouseButtonType)
 			EntityDefinitionKey containerEntityDefKey;
 			containerEntityDefKey.initContainer(true);
 
+			const EntityDefinitionLibrary &entityDefLibrary = EntityDefinitionLibrary::getInstance();
 			EntityDefID containerEntityDefID;
-			if (!EntityDefinitionLibrary::getInstance().tryGetDefinitionID(containerEntityDefKey, &containerEntityDefID))
+			if (!entityDefLibrary.tryGetDefinitionID(containerEntityDefKey, &containerEntityDefID))
 			{
 				DebugLogError("Couldn't find entity def ID for player item drop container.");
 				return;

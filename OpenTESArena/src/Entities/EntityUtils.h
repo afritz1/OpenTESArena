@@ -3,7 +3,10 @@
 #include <optional>
 #include <string>
 
+#include "CreatureDefinitionLibrary.h"
 #include "EntityDefinition.h"
+#include "../Assets/ArenaTypes.h"
+#include "../Stats/CharacterClassLibrary.h"
 #include "../World/Coord.h"
 
 // Entity definition handle.
@@ -11,7 +14,10 @@ using EntityDefID = int;
 
 class CharacterClassLibrary;
 class EntityDefinitionLibrary;
+class ArenaRandom;
 class Random;
+
+struct ItemInventory;
 
 namespace EntityUtils
 {
@@ -53,4 +59,9 @@ namespace EntityUtils
 	bool tryGetDisplayName(const EntityDefinition &entityDef, const CharacterClassLibrary &charClassLibrary, std::string *outName);
 
 	double nextCreatureSoundWaitSeconds(Random &random);
+
+	void populateCreatureInventory(CreatureDefinitionID creatureDefID, ArenaRandom &arenaRandom, ItemInventory &inventory);
+	void populateHumanEnemyInventory(CharacterClassDefinitionID charClassDefID, int combatLevel, ArenaRandom &arenaRandom, ItemInventory &inventory);
+	void populateGuardInventory(int guardType, ArenaRandom &arenaRandom, ItemInventory &inventory);
+	void populateLootInventory(const EntityDefinition &entityDef, ArenaInteriorType interiorType, ArenaCityType cityType, int interiorLevelIndex, ArenaRandom &arenaRandom, ItemInventory &inventory);
 }

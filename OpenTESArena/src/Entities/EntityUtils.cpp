@@ -1,8 +1,15 @@
 #include <algorithm>
 
+#include "ArenaEncounterUtils.h"
+#include "ArenaEntityUtils.h"
+#include "EntityChunkManager.h"
 #include "EntityDefinition.h"
 #include "EntityDefinitionLibrary.h"
 #include "EntityUtils.h"
+#include "../Assets/BinaryAssetLibrary.h"
+#include "../Items/ArenaItemUtils.h"
+#include "../Items/ItemLibrary.h"
+#include "../Items/ItemMaterialLibrary.h"
 #include "../Math/Random.h"
 #include "../Rendering/ArenaRenderUtils.h"
 #include "../Stats/CharacterClassDefinition.h"
@@ -376,4 +383,436 @@ double EntityUtils::nextCreatureSoundWaitSeconds(Random &random)
 {
 	// Arbitrary amount of time.
 	return 2.75 + (random.nextReal() * 4.50);
+}
+
+void EntityUtils::populateCreatureInventory(CreatureDefinitionID creatureDefID, ArenaRandom &arenaRandom, ItemInventory &inventory)
+{
+	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	const CreatureDefinitionLibrary &creatureDefLibrary = CreatureDefinitionLibrary::getInstance();
+	const CreatureDefinition &creatureDef = creatureDefLibrary.getDefinition(creatureDefID);
+	const int combatLevel = creatureDef.level;
+
+	// Creatures have chances to have items added to their inventory according to their lootChances value.
+	if (ArenaEntityUtils::rollCreatureHasMagicItem(combatLevel, creatureDef.lootChances, arenaRandom))
+	{
+		int magicItemID;
+		ItemMaterialDefinitionID materialID;
+		PrimaryAttributeID attributeID;
+		bool isPotion;
+		SpellID spellID;
+		ArenaEntityUtils::rollCreatureMagicItem(combatLevel, exeData, arenaRandom, &magicItemID, &isPotion, &materialID, &attributeID, &spellID);
+
+		ItemDefinitionID magicItemDefID = -1;
+		if (isPotion)
+		{
+			magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+				[magicItemID](const ItemDefinition &itemDef)
+			{
+				return (itemDef.type == ItemType::Consumable) && (itemDef.consumable.typeID == magicItemID);
+			});
+		}
+		else if (spellID != -1)
+		{
+			// @todo: Get number of spell charges from helper function.
+			magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+				[magicItemID, spellID](const ItemDefinition &itemDef)
+			{
+				return (itemDef.type == ItemType::Trinket) && (itemDef.trinket.typeID == magicItemID) && (itemDef.trinket.spellID == spellID);
+			});
+		}
+		else if (attributeID != -1)
+		{
+			magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+				[magicItemID, attributeID](const ItemDefinition &itemDef)
+			{
+				return (itemDef.type == ItemType::Accessory) && (itemDef.accessory.typeID == magicItemID) && (itemDef.accessory.attributeID == attributeID);
+			});
+		}
+		else if (materialID != -1)
+		{
+			magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+				[magicItemID, materialID](const ItemDefinition &itemDef)
+			{
+				return (itemDef.type == ItemType::Accessory) && (itemDef.accessory.typeID == magicItemID) && (itemDef.accessory.materialDefID == materialID);
+			});
+		}
+
+		if (magicItemDefID != -1)
+		{
+			inventory.insert(magicItemDefID);
+		}
+	}
+
+	if (ArenaEntityUtils::rollCreatureHasNonMagicWeaponOrArmor(creatureDef.lootChances, arenaRandom))
+	{
+		int weaponOrArmorID;
+		bool isArmor;
+		ArenaArmorMaterialType armorMaterialType;
+		ArenaEntityUtils::rollCreatureNonMagicWeaponOrArmor(combatLevel, exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
+		// @todo: Get condition percentage from helper function
+		const ItemMaterialDefinitionID plateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::rollPlateMaterial(exeData, arenaRandom));
+
+		ItemDefinitionID nonMagicItemDefID = -1;
+		if (isArmor)
+		{
+			nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+				[weaponOrArmorID, armorMaterialType, plateMaterialDefID](const ItemDefinition &itemDef)
+			{
+				if (itemDef.type == ItemType::Armor)
+				{
+					const ArmorItemDefinition &armorItemDef = itemDef.armor;
+					if ((armorItemDef.typeID != weaponOrArmorID) || (armorItemDef.materialType != armorMaterialType))
+					{
+						return false;
+					}
+
+					if (armorMaterialType == ArenaArmorMaterialType::Plate)
+					{
+						return armorItemDef.materialDefID == plateMaterialDefID;
+					}
+
+					return true;
+				}
+				else if (itemDef.type == ItemType::Shield)
+				{
+					const ShieldItemDefinition &shieldItemDef = itemDef.shield;
+					return (shieldItemDef.armorTypeID == weaponOrArmorID) && (shieldItemDef.materialDefID == plateMaterialDefID);
+				}
+				else
+				{
+					return false;
+				}
+			});
+		}
+		else
+		{
+			nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+				[weaponOrArmorID, plateMaterialDefID](const ItemDefinition &itemDef)
+			{
+				return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponOrArmorID) && (itemDef.weapon.materialDefID == plateMaterialDefID);
+			});
+		}
+
+		if (nonMagicItemDefID != -1)
+		{
+			inventory.insert(nonMagicItemDefID);
+		}
+	}
+
+	if (ArenaEntityUtils::rollCreatureHasMagicWeaponOrArmor(combatLevel, creatureDef.lootChances, arenaRandom))
+	{
+		const std::vector<ItemDefinitionID> magicItemDefIDs = itemLibrary.getDefinitionIDsIf(
+			[](const ItemDefinition &itemDef)
+		{
+			// @todo get one that's actually magic
+			return ItemTypeFlags(itemDef.type).any(ItemType::Weapon | ItemType::Armor | ItemType::Shield);
+		});
+
+		const ItemDefinitionID itemDefID = arenaRandom.nextElement(magicItemDefIDs);
+		inventory.insert(itemDefID);
+	}
+}
+
+void EntityUtils::populateHumanEnemyInventory(CharacterClassDefinitionID charClassDefID, int combatLevel, ArenaRandom &arenaRandom, ItemInventory &inventory)
+{
+	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+	const CharacterClassLibrary &charClassLibrary = CharacterClassLibrary::getInstance();
+	const CharacterClassDefinition &humanEnemyCharClassDef = charClassLibrary.getDefinition(charClassDefID);
+
+	const ItemDefinitionID goldItemDefID = itemLibrary.getGoldDefinitionID();
+	const int goldAmount = ArenaEntityUtils::getHumanEnemyGold(charClassDefID, exeData, arenaRandom);
+	if (goldAmount > 0)
+	{
+		inventory.insert(goldItemDefID, goldAmount);
+	}
+
+	std::array<ArenaArmorTypeID, 7> armorIDs;
+	armorIDs.fill(-1);
+	ArenaArmorMaterialType armorMaterialType;
+	ArenaEntityUtils::rollHumanEnemyArmor(humanEnemyCharClassDef.originalClassIndex, combatLevel, exeData, arenaRandom, armorIDs, &armorMaterialType);
+	const ItemMaterialDefinitionID ironPlateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::IronPlateMaterialID);
+
+	for (const ArenaArmorTypeID armorID : armorIDs)
+	{
+		const ItemDefinitionID armorItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+			[armorID, armorMaterialType, ironPlateMaterialDefID](const ItemDefinition &itemDef)
+		{
+			if (itemDef.type != ItemType::Armor)
+			{
+				return false;
+			}
+
+			const ArmorItemDefinition &armorItemDef = itemDef.armor;
+			if ((armorItemDef.typeID != armorID) || (armorItemDef.materialType != armorMaterialType))
+			{
+				return false;
+			}
+
+			if (armorMaterialType == ArenaArmorMaterialType::Plate)
+			{
+				return armorItemDef.materialDefID == ironPlateMaterialDefID;
+			}
+
+			return true;
+		});
+
+		if (armorItemDefID != -1)
+		{
+			inventory.insert(armorItemDefID);
+		}
+	}
+
+	ArenaWeaponTypeID weaponID = -1;
+	ArenaEntityUtils::rollHumanEnemyWeapon(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, &weaponID);
+
+	const ItemDefinitionID weaponItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+		[weaponID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
+	{
+		return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponID) && (itemDef.weapon.materialDefID == ironPlateMaterialDefID);
+	});
+
+	if (weaponItemDefID != -1)
+	{
+		inventory.insert(weaponItemDefID);
+	}
+
+	ArenaArmorTypeID shieldID = -1;
+	ArenaEntityUtils::rollHumanEnemyShield(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, weaponID, &shieldID);
+
+	const ItemDefinitionID shieldItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+		[shieldID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
+	{
+		return (itemDef.type == ItemType::Shield) && (itemDef.shield.armorTypeID == shieldID) && (itemDef.shield.materialDefID == ironPlateMaterialDefID);
+	});
+
+	if (shieldItemDefID != -1)
+	{
+		inventory.insert(shieldItemDefID);
+	}
+}
+
+void EntityUtils::populateGuardInventory(int guardType, ArenaRandom &arenaRandom, ItemInventory &inventory)
+{
+	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	std::array<ArenaArmorTypeID, 4> armorIDs;
+	armorIDs.fill(-1);
+	ArenaArmorMaterialType armorMaterialType;
+	ArenaEncounterUtils::rollGuardArmor(guardType, exeData, arenaRandom, armorIDs, &armorMaterialType);
+	const ItemMaterialDefinitionID ironPlateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::IronPlateMaterialID);
+
+	for (const ArenaArmorTypeID armorID : armorIDs)
+	{
+		const ItemDefinitionID armorItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+			[armorID, armorMaterialType, ironPlateMaterialDefID](const ItemDefinition &itemDef)
+		{
+			if (itemDef.type != ItemType::Armor)
+			{
+				return false;
+			}
+
+			const ArmorItemDefinition &armorItemDef = itemDef.armor;
+			if ((armorItemDef.typeID != armorID) || (armorItemDef.materialType != armorMaterialType))
+			{
+				return false;
+			}
+
+			if (armorMaterialType == ArenaArmorMaterialType::Plate)
+			{
+				return armorItemDef.materialDefID == ironPlateMaterialDefID;
+			}
+
+			return true;
+		});
+
+		if (armorItemDefID != -1)
+		{
+			inventory.insert(armorItemDefID);
+		}
+	}
+
+	const ArenaWeaponTypeID weaponID = ArenaEncounterUtils::rollGuardWeapon(exeData, arenaRandom);
+
+	const ItemDefinitionID weaponItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+		[weaponID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
+	{
+		return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponID) && (itemDef.weapon.materialDefID == ironPlateMaterialDefID);
+	});
+
+	if (weaponItemDefID != -1)
+	{
+		inventory.insert(weaponItemDefID);
+	}
+
+	const ArenaArmorTypeID shieldID = ArenaEncounterUtils::rollGuardShield(guardType, exeData, arenaRandom);
+
+	const ItemDefinitionID shieldItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+		[shieldID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
+	{
+		return (itemDef.type == ItemType::Shield) && (itemDef.shield.armorTypeID == shieldID) && (itemDef.shield.materialDefID == ironPlateMaterialDefID);
+	});
+
+	if (shieldItemDefID != -1)
+	{
+		inventory.insert(shieldItemDefID);
+	}
+}
+
+void EntityUtils::populateLootInventory(const EntityDefinition &entityDef, ArenaInteriorType interiorType, ArenaCityType cityType, int interiorLevelIndex,
+	ArenaRandom &arenaRandom, ItemInventory &inventory)
+{
+	if ((entityDef.type == EntityDefinitionType::Container) && (entityDef.container.type == ContainerEntityDefinitionType::Pile))
+	{
+		// Disable loot generation for player dropped item container.
+		if (!entityDef.container.pile.allowsLootGeneration)
+		{
+			return;
+		}
+	}
+
+	const ItemLibrary &itemLibrary = ItemLibrary::getInstance();
+	const ExeData &exeData = BinaryAssetLibrary::getInstance().getExeData();
+
+	// Decide which loot slots get populated.
+	const int lootValuesIndex = ArenaEntityUtils::getLootValuesIndex(interiorType);
+	const ArenaValidLootSlots validLootSlots = ArenaEntityUtils::rollPopulatedLootSlots(lootValuesIndex, exeData, arenaRandom);
+
+	for (int i = 0; i < ArenaValidLootSlots::COUNT; i++)
+	{
+		if (!validLootSlots.slots[i])
+		{
+			continue;
+		}
+
+		if (i == 0)
+		{
+			// The first possible item is gold
+			const int goldAmount = ArenaEntityUtils::rollLootGoldAmount(lootValuesIndex, exeData, arenaRandom, cityType, interiorLevelIndex);
+			const ItemDefinitionID goldItemDefID = itemLibrary.getGoldDefinitionID();
+			inventory.insert(goldItemDefID, goldAmount);
+		}
+		else if (i == 1)
+		{
+			// The second possible item is a magic item
+			int magicItemID;
+			bool isPotion;
+			ItemMaterialDefinitionID materialID;
+			PrimaryAttributeID attributeID;
+			SpellID spellID;
+			ArenaEntityUtils::rollLootMagicItem(lootValuesIndex, cityType, interiorLevelIndex, exeData, arenaRandom, &magicItemID, &isPotion, &materialID, &attributeID, &spellID);
+
+			ItemDefinitionID magicItemDefID = -1;
+			if (isPotion)
+			{
+				magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+					[magicItemID](const ItemDefinition &itemDef)
+				{
+					return (itemDef.type == ItemType::Consumable) && (itemDef.consumable.typeID == magicItemID);
+				});
+			}
+			else if (spellID != -1)
+			{
+				// @todo: Get number of spell charges from helper function.
+				magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+					[magicItemID, spellID](const ItemDefinition &itemDef)
+				{
+					return (itemDef.type == ItemType::Trinket) && (itemDef.trinket.typeID == magicItemID) && (itemDef.trinket.spellID == spellID);
+				});
+			}
+			else if (attributeID != -1)
+			{
+				magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+					[magicItemID, attributeID](const ItemDefinition &itemDef)
+				{
+					return (itemDef.type == ItemType::Accessory) && (itemDef.accessory.typeID == magicItemID) && (itemDef.accessory.attributeID == attributeID);
+				});
+			}
+			else if (materialID != -1)
+			{
+				magicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+					[magicItemID, materialID](const ItemDefinition &itemDef)
+				{
+					return (itemDef.type == ItemType::Accessory) && (itemDef.accessory.typeID == magicItemID) && (itemDef.accessory.materialDefID == materialID);
+				});
+			}
+
+			if (magicItemDefID != -1)
+			{
+				inventory.insert(magicItemDefID);
+			}
+		}
+		else if (i == 2)
+		{
+			// The third possible item is a non-magic weapon or armor
+			int weaponOrArmorID;
+			bool isArmor;
+			ArenaArmorMaterialType armorMaterialType;
+			ArenaEntityUtils::rollLootNonMagicWeaponOrArmor(exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
+			// @todo: Get condition percentage from helper function
+			const ItemMaterialDefinitionID plateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::rollPlateMaterial(exeData, arenaRandom));
+
+			ItemDefinitionID nonMagicItemDefID = -1;
+			if (isArmor)
+			{
+				nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+					[weaponOrArmorID, armorMaterialType, plateMaterialDefID](const ItemDefinition &itemDef)
+				{
+					if (itemDef.type == ItemType::Armor)
+					{
+						const ArmorItemDefinition &armorItemDef = itemDef.armor;
+						if ((armorItemDef.typeID != weaponOrArmorID) || (armorItemDef.materialType != armorMaterialType))
+						{
+							return false;
+						}
+
+						if (armorMaterialType == ArenaArmorMaterialType::Plate)
+						{
+							return armorItemDef.materialDefID == plateMaterialDefID;
+						}
+
+						return true;
+					}
+					else if (itemDef.type == ItemType::Shield)
+					{
+						const ShieldItemDefinition &shieldItemDef = itemDef.shield;
+						return (shieldItemDef.armorTypeID == weaponOrArmorID) && (shieldItemDef.materialDefID == plateMaterialDefID);
+					}
+					else
+					{
+						return false;
+					}
+				});
+			}
+			else
+			{
+				nonMagicItemDefID = itemLibrary.getFirstDefinitionIndexIf(
+					[weaponOrArmorID, plateMaterialDefID](const ItemDefinition &itemDef)
+				{
+					return (itemDef.type == ItemType::Weapon) && (itemDef.weapon.typeID == weaponOrArmorID) && (itemDef.weapon.materialDefID == plateMaterialDefID);
+				});
+			}
+
+			if (nonMagicItemDefID != -1)
+			{
+				inventory.insert(nonMagicItemDefID);
+			}
+		}
+		else if (i == 3)
+		{
+			// The fourth possible item is a magic weapon or armor
+			// @todo: Get item and condition percentage from helper functions
+			const std::vector<ItemDefinitionID> magicItemDefIDs = itemLibrary.getDefinitionIDsIf(
+				[](const ItemDefinition &itemDef)
+			{
+				return ItemTypeFlags(itemDef.type).any(ItemType::Weapon | ItemType::Armor | ItemType::Shield);
+			});
+
+			const ItemDefinitionID magicItemDefID = arenaRandom.nextElement(magicItemDefIDs);
+			inventory.insert(magicItemDefID);
+		}
+	}
 }
