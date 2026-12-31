@@ -16,6 +16,7 @@
 #include "../Assets/TextureManager.h"
 #include "../Audio/MusicLibrary.h"
 #include "../Combat/CombatLogic.h"
+#include "../Entities/ArenaEncounterUtils.h"
 #include "../Entities/ArenaEntityUtils.h"
 #include "../Entities/EntityDefinitionLibrary.h"
 #include "../Interface/GameWorldUiMVC.h"
@@ -916,7 +917,7 @@ int GameState::spawnEncounterEnemies(Game &game, const EntityEncounterSpawnInfo 
 	int actualSpawnCount = 0;
 	for (int i = 0; i < spawnInfo.count; i++)
 	{
-		const ArenaEntitySpawnPoint spawnPositionArenaUnits = ArenaEntityUtils::findRandomSpawnLocationAroundPlayer(originalPlayerPositionArenaUnitsX, originalPlayerPositionArenaUnitsZ, arenaRandom);
+		const ArenaEntitySpawnPoint spawnPositionArenaUnits = ArenaEncounterUtils::findRandomSpawnLocationNearPlayer(originalPlayerPositionArenaUnitsX, originalPlayerPositionArenaUnitsZ, arenaRandom);
 		const OriginalInt2 playerToSpawnOriginalVoxel(
 			(spawnPositionArenaUnits.x - originalPlayerPositionArenaUnitsX) / 128,
 			(spawnPositionArenaUnits.z - originalPlayerPositionArenaUnitsZ) / 128);
@@ -1357,7 +1358,7 @@ void GameState::tickGameClock(double dt, Game &game)
 	bool canAttemptEnemyEncounterThisHour = false;
 	if (this->dateTime.isHourChanged)
 	{
-		canAttemptEnemyEncounterThisHour = ArenaEntityUtils::isEnemyEncounterAllowedOnHourChanged(environmentType, isPlayerCamping, player.groundState.onRaisedPlatform);
+		canAttemptEnemyEncounterThisHour = ArenaEncounterUtils::isAllowedOnHourChanged(environmentType, isPlayerCamping, player.groundState.onRaisedPlatform);
 
 		this->updateWeatherList(arenaRandom, exeData);
 
@@ -1384,7 +1385,7 @@ void GameState::tickGameClock(double dt, Game &game)
 	if (this->dateTime.isMinuteChanged)
 	{
 		const bool areCitizensPresent = !isNightForEncounters || entityChunkManager.anyCitizensNearby(playerPosition);
-		canAttemptEnemyEncounterThisMinute = ArenaEntityUtils::isEnemyEncounterAllowedOnMinuteChanged(environmentType, areCitizensPresent, isPlayerCamping, player.groundState.onRaisedPlatform);
+		canAttemptEnemyEncounterThisMinute = ArenaEncounterUtils::isAllowedOnMinuteChanged(environmentType, areCitizensPresent, isPlayerCamping, player.groundState.onRaisedPlatform);
 	}
 
 	const bool canAttemptEnemyEncounter = (canAttemptEnemyEncounterThisHour || canAttemptEnemyEncounterThisMinute) && !entityChunkManager.anyEnemiesNearby(playerPosition);
@@ -1396,11 +1397,11 @@ void GameState::tickGameClock(double dt, Game &game)
 		const int terrainType = 0; //@todo: Pass in terrain type (temperate/desert/mountain?)
 		int encounterChance;
 		int encounterChanceTableIndex;
-		ArenaEntityUtils::getEncounterParameters(environmentType, buildingType, isTrespassing, isPlayerCamping, terrainType, newHour, currentDay, exeData, &encounterChance, &encounterChanceTableIndex);
+		ArenaEncounterUtils::getParameters(environmentType, buildingType, isTrespassing, isPlayerCamping, terrainType, newHour, currentDay, exeData, &encounterChance, &encounterChanceTableIndex);
 
 		if (encounterChance > arenaRandom.next(100))
 		{
-			const ArenaEnemyEncounter encounter = ArenaEntityUtils::chooseEncounterEnemy(encounterChanceTableIndex, player.level, player.level, false, arenaRandom, exeData);
+			const ArenaEnemyEncounter encounter = ArenaEncounterUtils::rollEnemy(encounterChanceTableIndex, player.level, player.level, false, arenaRandom, exeData);
 
 			EntityEncounterSpawnInfo encounterSpawnInfo;
 			encounterSpawnInfo.initCreaturesOrHumans(encounter.id, encounter.level, encounter.count);

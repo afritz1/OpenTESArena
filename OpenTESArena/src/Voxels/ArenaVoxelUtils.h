@@ -49,6 +49,9 @@ namespace ArenaVoxelUtils
 	// to see roads, etc..
 	bool isFloorWildWallColored(int floorID, MapType mapType);
 
+	int snapToTileCenter(int16_t coord);
+	uint16_t makeTileIndex(int16_t x, int16_t z);
+
 	// Returns the door open/close .INF sound index (if any) for the given door type.
 	std::optional<int> tryGetOpenSoundIndex(ArenaDoorType type);
 	std::optional<int> tryGetCloseSoundIndex(ArenaDoorType type);

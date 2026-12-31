@@ -147,6 +147,8 @@ SET(TES_ENTITIES
     "${SRC_ROOT}/Entities/ArenaAnimUtils.cpp"
     "${SRC_ROOT}/Entities/ArenaAnimUtils.h"
     "${SRC_ROOT}/Entities/ArenaCitizenUtils.h"
+    "${SRC_ROOT}/Entities/ArenaEncounterUtils.cpp"
+    "${SRC_ROOT}/Entities/ArenaEncounterUtils.h"
     "${SRC_ROOT}/Entities/ArenaEntityUtils.cpp"
     "${SRC_ROOT}/Entities/ArenaEntityUtils.h"
     "${SRC_ROOT}/Entities/CitizenUtils.cpp"

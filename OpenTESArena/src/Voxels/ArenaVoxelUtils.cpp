@@ -187,6 +187,18 @@ bool ArenaVoxelUtils::isFloorWildWallColored(int floorID, MapType mapType)
 	return (floorID != 0) && (floorID != 2) && (floorID != 3) && (floorID != 4);
 }
 
+int ArenaVoxelUtils::snapToTileCenter(int16_t coord)
+{
+	return (coord & ~127) + 64;
+}
+
+uint16_t ArenaVoxelUtils::makeTileIndex(int16_t x, int16_t z)
+{
+	const int16_t tileX = x >> 7;
+	const int16_t tileZ = z >> 7;
+	return static_cast<uint16_t>((tileZ << 8) + (tileX << 1));
+}
+
 std::optional<int> ArenaVoxelUtils::tryGetOpenSoundIndex(ArenaDoorType type)
 {
 	if (type == ArenaDoorType::Swinging)
