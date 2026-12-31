@@ -98,7 +98,4 @@ namespace ArenaEntityUtils
 	void getGuardArmor(int guardType, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType);
 	ArenaWeaponTypeID getGuardWeapon(const ExeData &exeData, ArenaRandom &random);
 	ArenaArmorTypeID getGuardShield(int guardType, const ExeData &exeData, ArenaRandom &random);
-
-	void paralysisOrDiseaseOnHit(int creatureIndex, int playerRace, int playerClass, bool isPlayerPoisonResistEffectActive, int playerPoisonSavingThrow, ArenaRandom &random, const ExeData &exeData, int *outAppliedDiseaseID, double *outAppliedDiseaseSeconds, double *outAppliedParalysisSeconds);
-	void causeDisease(int diseaseID, ArenaRandom &random, const ExeData &exeData, double *outAppliedDiseaseSeconds);
 }

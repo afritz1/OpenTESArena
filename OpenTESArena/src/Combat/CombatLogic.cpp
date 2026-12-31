@@ -587,7 +587,7 @@ void CombatLogic::onPlayerHitByEntity(EntityInstanceID sourceEntityInstID, Game 
 		int diseaseID;
 		double diseaseSecondsRemaining;
 		double paralysisSecondsRemaining;
-		ArenaEntityUtils::paralysisOrDiseaseOnHit(originalCreatureIndex, playerRaceDef.originalRaceIndex, originalPlayerClassIndex,
+		ArenaCombatUtils::paralysisOrDiseaseOnHit(originalCreatureIndex, playerRaceDef.originalRaceIndex, originalPlayerClassIndex,
 			isPlayerPoisonResistEffectActive, playerPoisonSavingThrow, arenaRandom, exeData, &diseaseID, &diseaseSecondsRemaining,
 			&paralysisSecondsRemaining);
 
