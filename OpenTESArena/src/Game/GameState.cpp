@@ -959,7 +959,7 @@ int GameState::spawnEncounterEnemies(Game &game, const EntityEncounterSpawnInfo 
 		{
 			spawnEntityInitInfo.humanEnemyLevel = spawnInfo.level;
 		}
-		
+
 		spawnEntityInitInfo.hasInventory = true;
 		spawnEntityInitInfo.hasCreatureSound = isCreature;
 
@@ -1031,7 +1031,7 @@ void GameState::queueCityGuardEncounter(Game &game, bool isViolence)
 
 		if (isViolence)
 		{
-			if (!ArenaEntityUtils::doGuardsAppearForViolence(player.level, arenaRandom))
+			if (!ArenaEncounterUtils::rollGuardsAppearForViolence(player.level, arenaRandom))
 			{
 				DebugLog("Not spawning guards for violence because of random chance.");
 				return;
@@ -1039,19 +1039,19 @@ void GameState::queueCityGuardEncounter(Game &game, bool isViolence)
 		}
 		else
 		{
-			if (!ArenaEntityUtils::doGuardsAppearForTheft(exeData.thieving.thievingEntranceNoGuardsChance, arenaRandom))
+			if (!ArenaEncounterUtils::rollGuardsAppearForTheft(exeData.thieving.thievingEntranceNoGuardsChance, arenaRandom))
 			{
 				DebugLog("Not spawning guards for theft because of random chance.");
 				return;
 			}
-		}		
+		}
 
 		const LocationDefinition &locationDef = this->getLocationDefinition();
 		const LocationCityDefinition &cityDef = locationDef.city;
 		const ArenaCityType cityType = cityDef.type;
-		const int guardType = ArenaEntityUtils::getGuardType(exeData, arenaRandom);
-		const int guardLevel = ArenaEntityUtils::getGuardLevel(cityType, guardType, exeData, arenaRandom);
-		const int guardCount = ArenaEntityUtils::getNumberOfGuardsToSpawn(arenaRandom);
+		const int guardType = ArenaEncounterUtils::rollGuardType(exeData, arenaRandom);
+		const int guardLevel = ArenaEncounterUtils::rollGuardLevel(cityType, guardType, exeData, arenaRandom);
+		const int guardCount = ArenaEncounterUtils::rollGuardSpawnCount(arenaRandom);
 
 		EntityEncounterSpawnInfo encounterSpawnInfo;
 		encounterSpawnInfo.initCityGuards(guardType, isViolence, guardLevel, guardCount);
@@ -1148,7 +1148,7 @@ void GameState::applyPendingSceneChange(Game &game, JPH::PhysicsSystem &physicsS
 				const ProvinceDefinition &provinceDef = this->getProvinceDefinition();
 
 				DebugAssert(locationDef.type == LocationDefinitionType::City);
-				const LocationCityDefinition &locationCityDef = locationDef.city;				
+				const LocationCityDefinition &locationCityDef = locationDef.city;
 
 				if (this->prevMapSavedGenInfo.mapType == MapType::City)
 				{
@@ -1273,7 +1273,7 @@ void GameState::applyPendingSceneChange(Game &game, JPH::PhysicsSystem &physicsS
 	sceneManager.entityVisChunkManager.recycleAllChunks();
 	sceneManager.renderVoxelChunkManager.unloadScene(renderer);
 	sceneManager.renderEntityManager.unloadScene(renderer);
-	
+
 	sceneManager.skyInstance.clear();
 	sceneManager.skyVisManager.clear();
 	sceneManager.renderLightManager.unloadScene(renderer);
@@ -1445,7 +1445,7 @@ void GameState::tickGameClock(double dt, Game &game)
 		const double nightMusicStartTime = nightMusicStartClock.getTotalSeconds();
 		const bool changeToDayMusic = (oldClockTime < dayMusicStartTime) && (newClockTime >= dayMusicStartTime);
 		const bool changeToNightMusic = (oldClockTime < nightMusicStartTime) && (newClockTime >= nightMusicStartTime);
-		
+
 		AudioManager &audioManager = game.audioManager;
 		const MusicLibrary &musicLibrary = MusicLibrary::getInstance();
 		const MusicDefinition *musicDef = nullptr;
@@ -1512,7 +1512,7 @@ void GameState::tickUiMessages(double dt)
 {
 	if (GameWorldUI::isTriggerTextVisible())
 	{
-		GameWorldUI::state.triggerTextRemainingSeconds  -= dt;
+		GameWorldUI::state.triggerTextRemainingSeconds -= dt;
 	}
 
 	if (GameWorldUI::isActionTextVisible())
@@ -1585,7 +1585,7 @@ void GameState::tickPlayerHealth(double dt, Game &game)
 		const VoxelInt3 feetVoxel = feetVoxelCoord.voxel;
 		const VoxelChunkManager &voxelChunkManager = game.sceneManager.voxelChunkManager;
 		const VoxelChunk &voxelChunk = voxelChunkManager.getChunkAtPosition(feetVoxelCoord.chunk);
-		
+
 		VoxelChasmDefID chasmDefID;
 		if (voxelChunk.tryGetChasmDefID(feetVoxel.x, feetVoxel.y, feetVoxel.z, &chasmDefID))
 		{
@@ -1799,7 +1799,7 @@ void GameState::tickPlayerLevel(Game &game)
 		const DerivedAttributes enduranceDerivedBonuses = ArenaPlayerUtils::calculateEnduranceDerivedBonuses(player.primaryAttributes.endurance.maxValue);
 		maxHealthIncrease += enduranceDerivedBonuses.bonusToHealth + (1 + random.next(charClassDef.healthDie));
 	}
-	
+
 	AudioManager &audioManager = game.audioManager;
 	audioManager.playSoundOneShot(ArenaSoundName::Fanfare1);
 	DebugLogFormat("Player is now level %d (+%d attribute points, +%d max health).", player.level, bonusPoints, maxHealthIncrease);

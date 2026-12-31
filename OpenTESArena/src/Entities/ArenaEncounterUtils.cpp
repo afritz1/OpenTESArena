@@ -1,4 +1,7 @@
+#include <algorithm>
+
 #include "ArenaEncounterUtils.h"
+#include "ArenaEntityUtils.h"
 #include "../Assets/ExeData.h"
 #include "../Math/ArenaMathUtils.h"
 #include "../Math/Random.h"
@@ -252,6 +255,86 @@ ArenaEnemyEncounter ArenaEncounterUtils::rollEnemy(int encounterTableIndex, int 
 	chosenEnemyEncounter.id = chosenEncounterTable[1];
 	chosenEnemyEncounter.level = chosenEncounterTable[2];
 	return chosenEnemyEncounter;
+}
+
+bool ArenaEncounterUtils::rollGuardsAppearForViolence(int playerLevel, ArenaRandom &random)
+{
+	const int chance = std::max((playerLevel * -10) + 100, 50);
+	return random.next(100) < chance;
+}
+
+bool ArenaEncounterUtils::rollGuardsAppearForTheft(int chance, ArenaRandom &random)
+{
+	return random.next(100) < (100 - chance);
+}
+
+int ArenaEncounterUtils::rollGuardType(const ExeData &exeData, ArenaRandom &random)
+{
+	Span<const uint8_t> guardTypeChances = exeData.entities.guardTypeChances;
+
+	const int roll = random.next(100);
+
+	int guardType = 0;
+	while (guardTypeChances[guardType] < roll)
+	{
+		guardType++;
+		DebugAssertIndex(exeData.entities.guardTypeChances, guardType);
+	}
+
+	return guardType;
+}
+
+int ArenaEncounterUtils::rollGuardLevel(ArenaCityType cityType, int tierBonus, const ExeData &exeData, ArenaRandom &random)
+{
+	const int cityTypeIndex = static_cast<int>(cityType);
+	DebugAssertIndex(exeData.entities.guardLevelMinimums, cityTypeIndex);
+	const int minimumLevel = exeData.entities.guardLevelMinimums[cityTypeIndex] + tierBonus;
+	return random.next(3) + minimumLevel;
+}
+
+int ArenaEncounterUtils::rollGuardSpawnCount(ArenaRandom &random)
+{
+	return random.next(3) + 1;
+}
+
+void ArenaEncounterUtils::rollGuardArmor(int guardType, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType)
+{
+	DebugAssert(outArmorIDs.getCount() == 4);
+
+	const ArenaArmorMaterialType guardMaterialType = static_cast<ArenaArmorMaterialType>(guardType);
+	const Span<const uint8_t> guardArmorIDs = exeData.entities.guardArmorIDs;
+	for (int i = 0; i < outArmorIDs.getCount(); i++)
+	{
+		constexpr int dummyQualityThreshold = 1;
+		outArmorIDs[i] = ArenaEntityUtils::rollNonMagicArmor(dummyQualityThreshold, guardMaterialType, guardArmorIDs[i], exeData, random);
+	}
+
+	if (guardMaterialType == ArenaArmorMaterialType::Leather)
+	{
+		*outArmorMaterialType = ArenaArmorMaterialType::Leather;
+	}
+	else if (guardMaterialType == ArenaArmorMaterialType::Chain)
+	{
+		*outArmorMaterialType = ArenaArmorMaterialType::Chain;
+	}
+	else
+	{
+		*outArmorMaterialType = ArenaArmorMaterialType::Plate;
+	}
+}
+
+ArenaWeaponTypeID ArenaEncounterUtils::rollGuardWeapon(const ExeData &exeData, ArenaRandom &random)
+{
+	constexpr int dummyQualityThreshold = 1;
+	constexpr ArenaWeaponTypeID longSwordID = 5;
+	return ArenaEntityUtils::rollNonMagicWeapon(dummyQualityThreshold, longSwordID, exeData, random);
+}
+
+ArenaArmorTypeID ArenaEncounterUtils::rollGuardShield(int guardType, const ExeData &exeData, ArenaRandom &random)
+{
+	constexpr int dummyQualityThreshold = 1;
+	const Span<const uint8_t> guardShieldIDs = exeData.entities.guardShieldIDs;
+	return ArenaEntityUtils::rollNonMagicArmor(dummyQualityThreshold, ArenaArmorMaterialType::Plate, guardShieldIDs[guardType], exeData, random);
 }
 
 ArenaEntitySpawnPoint ArenaEncounterUtils::findRandomSpawnLocationNearPlayer(int16_t playerX, int16_t playerZ, /*const uint16_t *map1, const uint16_t *floorMap, uint16_t invalidFloorThreshold, const std::array<uint16_t, 23> &occupiedTiles,*/ ArenaRandom &random)

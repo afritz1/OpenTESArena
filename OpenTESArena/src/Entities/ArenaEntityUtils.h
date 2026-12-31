@@ -42,31 +42,32 @@ namespace ArenaEntityUtils
 	// For monsters
 	int getBaseSpeed(int speedAttribute);
 
-	int getCreatureGold(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random);
-	bool getCreatureHasMagicItem(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random);
-	bool getCreatureHasNonMagicWeaponOrArmor(uint32_t creatureLootChance, ArenaRandom &random);
-	bool getCreatureHasMagicWeaponOrArmor(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random);
+	int rollCreatureGold(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random);
+	bool rollCreatureHasMagicItem(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random);
+	bool rollCreatureHasNonMagicWeaponOrArmor(uint32_t creatureLootChance, ArenaRandom &random);
+	bool rollCreatureHasMagicWeaponOrArmor(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random);
 
-	void getCreatureMagicItem(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outItemID, bool *outIsPotion,
+	void rollCreatureMagicItem(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outItemID, bool *outIsPotion,
 		ItemMaterialDefinitionID *outMaterialID, PrimaryAttributeID *outAttributeID, SpellID *outSpellID);
-	int pickPotion(ArenaRandom &random);
-	void pickMagicAccessoryOrTrinket(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID,
+	int rollPotion(ArenaRandom &random);
+	void rollMagicAccessoryOrTrinket(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID,
 		ItemMaterialDefinitionID *outMaterialID, PrimaryAttributeID *outAttributeID, SpellID *outSpellID);
-	void pickSpellCastingItem(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID, SpellID *outSpellID);
-	void pickAttributeEnhancementItem(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID, PrimaryAttributeID *outAttributeID);
-	void pickArmorClassItem(int specifiedItemID, const ExeData &exeData, ArenaRandom &random, int *outItemID, ItemMaterialDefinitionID *outMaterialID);
+	void rollSpellCastingItem(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID, SpellID *outSpellID);
+	void rollAttributeEnhancementItem(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID, PrimaryAttributeID *outAttributeID);
+	void rollArmorClassItem(int specifiedItemID, const ExeData &exeData, ArenaRandom &random, int *outItemID, ItemMaterialDefinitionID *outMaterialID);
 
 	// Weapon/armor ID is 0 = staff/cuirass, 1 = dagger/gauntlets, etc.
-	ArenaArmorTypeID pickNonMagicArmor(int itemQualityThreshold, ArenaArmorMaterialType baseMaterial, ArenaArmorTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random);
-	ArenaWeaponTypeID pickNonMagicWeapon(int weaponQualityThreshold, ArenaWeaponTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random);
+	ArenaArmorTypeID rollNonMagicArmor(int itemQualityThreshold, ArenaArmorMaterialType baseMaterial, ArenaArmorTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random);
+	ArenaWeaponTypeID rollNonMagicWeapon(int weaponQualityThreshold, ArenaWeaponTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random);
 
-	void getHumanEnemyArmor(int classNumber, int level, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType);
-	void getHumanEnemyWeapon(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID *outWeaponID);
-	void getHumanEnemyShield(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID weaponID, ArenaArmorTypeID *outShieldID);
-	void getCreatureNonMagicWeaponOrArmor(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID,
+	void rollHumanEnemyArmor(int classNumber, int level, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType);
+	void rollHumanEnemyWeapon(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID *outWeaponID);
+	void rollHumanEnemyShield(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID weaponID, ArenaArmorTypeID *outShieldID);
+	
+	void rollCreatureNonMagicWeaponOrArmor(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID,
 		bool *outIsArmor, ArenaArmorMaterialType *outArmorMaterialType);
-	int getCreatureNonMagicWeaponOrArmorCondition(int maxCondition, const ExeData &exeData, ArenaRandom &random);
-	int getCreatureItemQualityThreshold(int creatureLevel);
+	int rollCreatureNonMagicWeaponOrArmorCondition(int maxCondition, const ExeData &exeData, ArenaRandom &random);
+	int rollCreatureItemQualityThreshold(int creatureLevel);
 
 	int getHumanEnemyGold(CharacterClassDefinitionID charClassDefID, const ExeData &exeData, ArenaRandom &random);
 	int getHumanEnemyExperience(int level, CharacterClassDefinitionID charClassDefID, const ExeData &exeData);
@@ -79,23 +80,14 @@ namespace ArenaEntityUtils
 	constexpr int LOOT_VALUES_INDEX_TOWER = 4;
 
 	int getLootValuesIndex(ArenaInteriorType interiorType);
-	ArenaValidLootSlots getPopulatedLootSlots(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random);
-	int getLootGoldAmount(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, ArenaCityType cityType, int levelIndex);
-	void getLootMagicItem(int lootValuesIndex, ArenaCityType cityType, int levelIndex, const ExeData &exeData, ArenaRandom &random, int *outItemID, bool *outIsPotion,
+	ArenaValidLootSlots rollPopulatedLootSlots(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random);
+	int rollLootGoldAmount(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, ArenaCityType cityType, int levelIndex);
+	void rollLootMagicItem(int lootValuesIndex, ArenaCityType cityType, int levelIndex, const ExeData &exeData, ArenaRandom &random, int *outItemID, bool *outIsPotion,
 		ItemMaterialDefinitionID *outMaterialID, PrimaryAttributeID *outAttributeID, SpellID *outSpellID);
-	int getLootItemQualityThreshold(int lootValuesIndex, ArenaRandom &random, ArenaCityType cityType, int levelIndex);
-	void getLootNonMagicWeaponOrArmor(const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID, bool *outIsArmor, ArenaArmorMaterialType *outArmorMaterialType);
-	int getLootNonMagicWeaponOrArmorCondition(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, int itemMaxHealth);
+	int rollLootItemQualityThreshold(int lootValuesIndex, ArenaRandom &random, ArenaCityType cityType, int levelIndex);
+	void rollLootNonMagicWeaponOrArmor(const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID, bool *outIsArmor, ArenaArmorMaterialType *outArmorMaterialType);
+	int rollLootNonMagicWeaponOrArmorCondition(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, int itemMaxHealth);
 
 	std::string getArmorNameFromItemID(int itemID, const ExeData &exeData);
 	std::string getWeaponNameFromItemID(int itemID, const ExeData &exeData);
-
-	bool doGuardsAppearForViolence(int playerLevel, ArenaRandom &random);
-	bool doGuardsAppearForTheft(int chance, ArenaRandom &random);
-	int getGuardType(const ExeData &exeData, ArenaRandom &random);
-	int getGuardLevel(ArenaCityType cityType, int tierBonus, const ExeData &exeData, ArenaRandom &random);
-	int getNumberOfGuardsToSpawn(ArenaRandom &random);
-	void getGuardArmor(int guardType, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType);
-	ArenaWeaponTypeID getGuardWeapon(const ExeData &exeData, ArenaRandom &random);
-	ArenaArmorTypeID getGuardShield(int guardType, const ExeData &exeData, ArenaRandom &random);
 }

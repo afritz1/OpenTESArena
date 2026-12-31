@@ -41,7 +41,7 @@ int ArenaEntityUtils::getBaseSpeed(int speedAttribute)
 	return ((((speedAttribute * 20) / 256) * 256) / 256) + 20;
 }
 
-int ArenaEntityUtils::getCreatureGold(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random)
+int ArenaEntityUtils::rollCreatureGold(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random)
 {
 	const int goldChance = GetCreatureGoldChance(creatureLootChance);
 
@@ -64,7 +64,7 @@ int ArenaEntityUtils::getCreatureGold(int creatureLevel, uint32_t creatureLootCh
 	return goldAmount;
 }
 
-bool ArenaEntityUtils::getCreatureHasMagicItem(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random)
+bool ArenaEntityUtils::rollCreatureHasMagicItem(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random)
 {
 	const bool isHighEnoughLevel = creatureLevel > 2;
 	if (!isHighEnoughLevel)
@@ -77,14 +77,14 @@ bool ArenaEntityUtils::getCreatureHasMagicItem(int creatureLevel, uint32_t creat
 	return roll <= itemChance;
 }
 
-bool ArenaEntityUtils::getCreatureHasNonMagicWeaponOrArmor(uint32_t creatureLootChance, ArenaRandom &random)
+bool ArenaEntityUtils::rollCreatureHasNonMagicWeaponOrArmor(uint32_t creatureLootChance, ArenaRandom &random)
 {
 	const int itemChance = GetCreatureNonMagicWeaponOrArmorChance(creatureLootChance);
 	const int roll = 1 + random.next(100);
 	return roll <= itemChance;
 }
 
-bool ArenaEntityUtils::getCreatureHasMagicWeaponOrArmor(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random)
+bool ArenaEntityUtils::rollCreatureHasMagicWeaponOrArmor(int creatureLevel, uint32_t creatureLootChance, ArenaRandom &random)
 {
 	const bool isHighEnoughLevel = creatureLevel > 6;
 	if (!isHighEnoughLevel)
@@ -97,7 +97,7 @@ bool ArenaEntityUtils::getCreatureHasMagicWeaponOrArmor(int creatureLevel, uint3
 	return roll <= itemChance;
 }
 
-void ArenaEntityUtils::getHumanEnemyArmor(int classNumber, int level, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType)
+void ArenaEntityUtils::rollHumanEnemyArmor(int classNumber, int level, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType)
 {
 	DebugAssert(level >= 1);
 	DebugAssert(outArmorIDs.getCount() == 7);
@@ -149,7 +149,7 @@ void ArenaEntityUtils::getHumanEnemyArmor(int classNumber, int level, const ExeD
 	{
 		// The original executable has unreachable code to instead pick a magical or named plate material armor piece
 		// if random.next(100) < 2. This also applies for the secondary slots below.
-		outArmorIDs[i] = ArenaEntityUtils::pickNonMagicArmor(dummyQualityThreshold, armorMaterial, exeData.entities.humanEnemyPrimaryArmorSlots[i], exeData, random);
+		outArmorIDs[i] = ArenaEntityUtils::rollNonMagicArmor(dummyQualityThreshold, armorMaterial, exeData.entities.humanEnemyPrimaryArmorSlots[i], exeData, random);
 	}
 
 	constexpr int minRequiredLevelForSecondaryArmor = 5;
@@ -162,7 +162,7 @@ void ArenaEntityUtils::getHumanEnemyArmor(int classNumber, int level, const ExeD
 			break;
 		}
 
-		outArmorIDs[i + 4] = ArenaEntityUtils::pickNonMagicArmor(dummyQualityThreshold, armorMaterial, exeData.entities.humanEnemySecondaryArmorSlots[i], exeData, random);
+		outArmorIDs[i + 4] = ArenaEntityUtils::rollNonMagicArmor(dummyQualityThreshold, armorMaterial, exeData.entities.humanEnemySecondaryArmorSlots[i], exeData, random);
 		requiredLevel += secondaryArmorRequiredLevelStep;
 	}
 
@@ -180,7 +180,7 @@ void ArenaEntityUtils::getHumanEnemyArmor(int classNumber, int level, const ExeD
 	}
 }
 
-void ArenaEntityUtils::getHumanEnemyWeapon(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID *outWeaponID)
+void ArenaEntityUtils::rollHumanEnemyWeapon(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID *outWeaponID)
 {
 	constexpr int archerID = 13;
 	constexpr ArenaWeaponTypeID staffWeaponID = 0;
@@ -216,7 +216,7 @@ void ArenaEntityUtils::getHumanEnemyWeapon(int classNumber, const ExeData &exeDa
 		else
 		{
 			constexpr int dummyQualityThreshold = 1;
-			weaponID = ArenaEntityUtils::pickNonMagicWeapon(dummyQualityThreshold, weaponID, exeData, random);
+			weaponID = ArenaEntityUtils::rollNonMagicWeapon(dummyQualityThreshold, weaponID, exeData, random);
 		}
 
 		// Non-mages reroll staffs.
@@ -229,7 +229,7 @@ void ArenaEntityUtils::getHumanEnemyWeapon(int classNumber, const ExeData &exeDa
 	*outWeaponID = weaponID;
 }
 
-void ArenaEntityUtils::getHumanEnemyShield(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID weaponID, ArenaArmorTypeID *outShieldID)
+void ArenaEntityUtils::rollHumanEnemyShield(int classNumber, const ExeData &exeData, ArenaRandom &random, ArenaWeaponTypeID weaponID, ArenaArmorTypeID *outShieldID)
 {
 	ArenaArmorTypeID shieldID = -1;
 
@@ -249,14 +249,14 @@ void ArenaEntityUtils::getHumanEnemyShield(int classNumber, const ExeData &exeDa
 			// The original executable has unreachable code to instead pick a magical or named plate material armor piece
 			// if random.next(100) < 2.
 			constexpr int dummyQualityThreshold = 1;
-			shieldID = ArenaEntityUtils::pickNonMagicArmor(dummyQualityThreshold, ArenaArmorMaterialType::Plate, shieldID, exeData, random);
+			shieldID = ArenaEntityUtils::rollNonMagicArmor(dummyQualityThreshold, ArenaArmorMaterialType::Plate, shieldID, exeData, random);
 		}
 	}
 
 	*outShieldID = shieldID;
 }
 
-ArenaArmorTypeID ArenaEntityUtils::pickNonMagicArmor(int itemQualityThreshold, ArenaArmorMaterialType baseMaterial, ArenaArmorTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random)
+ArenaArmorTypeID ArenaEntityUtils::rollNonMagicArmor(int itemQualityThreshold, ArenaArmorMaterialType baseMaterial, ArenaArmorTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random)
 {
 	constexpr ArenaArmorTypeID invalidArmorTypeID = -1;
 
@@ -305,7 +305,7 @@ ArenaArmorTypeID ArenaEntityUtils::pickNonMagicArmor(int itemQualityThreshold, A
 	return invalidArmorTypeID;
 }
 
-ArenaWeaponTypeID ArenaEntityUtils::pickNonMagicWeapon(int weaponQualityThreshold, ArenaWeaponTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random)
+ArenaWeaponTypeID ArenaEntityUtils::rollNonMagicWeapon(int weaponQualityThreshold, ArenaWeaponTypeID specifiedItemID, const ExeData &exeData, ArenaRandom &random)
 {
 	DebugAssert(weaponQualityThreshold >= 1);
 	constexpr int maximumWeaponQuality = 20;
@@ -334,7 +334,7 @@ ArenaWeaponTypeID ArenaEntityUtils::pickNonMagicWeapon(int weaponQualityThreshol
 	return itemID;
 }
 
-void ArenaEntityUtils::getCreatureNonMagicWeaponOrArmor(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID,
+void ArenaEntityUtils::rollCreatureNonMagicWeaponOrArmor(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID,
 	bool *outIsArmor, ArenaArmorMaterialType *outArmorMaterialType)
 {
 	int itemID = -1;
@@ -344,19 +344,19 @@ void ArenaEntityUtils::getCreatureNonMagicWeaponOrArmor(int creatureLevel, const
 
 	for (int i = 0; i < itemCreationAttemptCount; i++)
 	{
-		const int itemQualityThreshold = ArenaEntityUtils::getCreatureItemQualityThreshold(creatureLevel);
+		const int itemQualityThreshold = ArenaEntityUtils::rollCreatureItemQualityThreshold(creatureLevel);
 		const bool shouldPickArmor = random.nextBool();
 
 		if (shouldPickArmor)
 		{
 			constexpr ArenaArmorMaterialType baseMaterial = ArenaArmorMaterialType::None;
 			constexpr ArenaArmorTypeID specifiedArmorID = -1;
-			itemID = ArenaEntityUtils::pickNonMagicArmor(itemQualityThreshold, baseMaterial, specifiedArmorID, exeData, random);
+			itemID = ArenaEntityUtils::rollNonMagicArmor(itemQualityThreshold, baseMaterial, specifiedArmorID, exeData, random);
 		}
 		else
 		{
 			constexpr ArenaWeaponTypeID specifiedWeaponID = -1;
-			itemID = ArenaEntityUtils::pickNonMagicWeapon(itemQualityThreshold, specifiedWeaponID, exeData, random);
+			itemID = ArenaEntityUtils::rollNonMagicWeapon(itemQualityThreshold, specifiedWeaponID, exeData, random);
 		}
 
 		// After picking an armor or weapon the original game calls a function for checking whether a class
@@ -379,7 +379,7 @@ void ArenaEntityUtils::getCreatureNonMagicWeaponOrArmor(int creatureLevel, const
 	*outArmorMaterialType = ArenaArmorMaterialType::Plate;
 }
 
-int ArenaEntityUtils::getCreatureNonMagicWeaponOrArmorCondition(int maxCondition, const ExeData &exeData, ArenaRandom &random)
+int ArenaEntityUtils::rollCreatureNonMagicWeaponOrArmorCondition(int maxCondition, const ExeData &exeData, ArenaRandom &random)
 {
 	const Span<const uint8_t> itemConditionChances = exeData.equipment.creatureItemConditionChances;
 	const Span<const uint8_t> itemConditionPercentages = exeData.equipment.creatureItemConditionPercentages;
@@ -400,7 +400,7 @@ int ArenaEntityUtils::getCreatureNonMagicWeaponOrArmorCondition(int maxCondition
 	return condition;
 }
 
-void ArenaEntityUtils::getCreatureMagicItem(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outItemID, bool *outIsPotion,
+void ArenaEntityUtils::rollCreatureMagicItem(int creatureLevel, const ExeData &exeData, ArenaRandom &random, int *outItemID, bool *outIsPotion,
 	ItemMaterialDefinitionID *outMaterialID, PrimaryAttributeID *outAttributeID, SpellID *outSpellID)
 {
 	int itemID = -1;
@@ -412,13 +412,13 @@ void ArenaEntityUtils::getCreatureMagicItem(int creatureLevel, const ExeData &ex
 	if (random.nextBool())
 	{
 		isPotion = true;
-		itemID = ArenaEntityUtils::pickPotion(random);
+		itemID = ArenaEntityUtils::rollPotion(random);
 	}
 	else
 	{
 		isPotion = false;
-		const int qualityThreshold = ArenaEntityUtils::getCreatureItemQualityThreshold(creatureLevel);
-		ArenaEntityUtils::pickMagicAccessoryOrTrinket(-1, qualityThreshold, exeData, random, &itemID, &materialID, &attributeID, &spellID);
+		const int qualityThreshold = ArenaEntityUtils::rollCreatureItemQualityThreshold(creatureLevel);
+		ArenaEntityUtils::rollMagicAccessoryOrTrinket(-1, qualityThreshold, exeData, random, &itemID, &materialID, &attributeID, &spellID);
 	}
 
 	*outMaterialID = materialID;
@@ -428,13 +428,13 @@ void ArenaEntityUtils::getCreatureMagicItem(int creatureLevel, const ExeData &ex
 	*outSpellID = spellID;
 }
 
-int ArenaEntityUtils::pickPotion(ArenaRandom &random)
+int ArenaEntityUtils::rollPotion(ArenaRandom &random)
 {
 	const int numberOfPotionTypes = 15;
 	return random.next(numberOfPotionTypes);
 }
 
-void ArenaEntityUtils::pickMagicAccessoryOrTrinket(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID,
+void ArenaEntityUtils::rollMagicAccessoryOrTrinket(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID,
 	ItemMaterialDefinitionID *outMaterialID, PrimaryAttributeID *outAttributeID, SpellID *outSpellID)
 {
 	int itemID = -1;
@@ -445,15 +445,15 @@ void ArenaEntityUtils::pickMagicAccessoryOrTrinket(int specifiedItemID, int qual
 	const int type = random.next(3);
 	if (type == 0)
 	{
-		ArenaEntityUtils::pickSpellCastingItem(-1, qualityThreshold, exeData, random, &itemID, &spellID);
+		ArenaEntityUtils::rollSpellCastingItem(-1, qualityThreshold, exeData, random, &itemID, &spellID);
 	}
 	else if (type == 1)
 	{
-		ArenaEntityUtils::pickAttributeEnhancementItem(specifiedItemID, qualityThreshold, exeData, random, &itemID, &attributeID);
+		ArenaEntityUtils::rollAttributeEnhancementItem(specifiedItemID, qualityThreshold, exeData, random, &itemID, &attributeID);
 	}
 	else
 	{
-		ArenaEntityUtils::pickArmorClassItem(specifiedItemID, exeData, random, &itemID, &materialID);
+		ArenaEntityUtils::rollArmorClassItem(specifiedItemID, exeData, random, &itemID, &materialID);
 	}
 
 	*outItemID = itemID;
@@ -462,7 +462,7 @@ void ArenaEntityUtils::pickMagicAccessoryOrTrinket(int specifiedItemID, int qual
 	*outSpellID = spellID;
 }
 
-void ArenaEntityUtils::pickSpellCastingItem(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID, SpellID *outSpellID)
+void ArenaEntityUtils::rollSpellCastingItem(int specifiedItemID, int qualityThreshold, const ExeData &exeData, ArenaRandom &random, int *outItemID, SpellID *outSpellID)
 {
 	const Span<const uint8_t> spellcastingBaseItemChances = exeData.equipment.spellcastingItemCumulativeChances;
 	const Span<const uint8_t> spellcastingItemAttackSpellQualities = exeData.equipment.spellcastingItemAttackSpellQualities;
@@ -560,7 +560,7 @@ void ArenaEntityUtils::pickSpellCastingItem(int specifiedItemID, int qualityThre
 	*outSpellID = spellID;
 }
 
-void ArenaEntityUtils::pickAttributeEnhancementItem(int specifiedItemID, int quality, const ExeData &exeData, ArenaRandom &random, int *outItemID, PrimaryAttributeID *outAttributeID)
+void ArenaEntityUtils::rollAttributeEnhancementItem(int specifiedItemID, int quality, const ExeData &exeData, ArenaRandom &random, int *outItemID, PrimaryAttributeID *outAttributeID)
 {
 	const Span<const uint8_t> enhancementBaseItemChances = exeData.equipment.enhancementItemCumulativeChances;
 	int itemID = -1;
@@ -589,7 +589,7 @@ void ArenaEntityUtils::pickAttributeEnhancementItem(int specifiedItemID, int qua
 	*outItemID = itemID;
 }
 
-void ArenaEntityUtils::pickArmorClassItem(int specifiedItemID, const ExeData &exeData, ArenaRandom &random, int *outItemID, ItemMaterialDefinitionID *outMaterialID)
+void ArenaEntityUtils::rollArmorClassItem(int specifiedItemID, const ExeData &exeData, ArenaRandom &random, int *outItemID, ItemMaterialDefinitionID *outMaterialID)
 {
 	const Span<const uint8_t> armorClassItemMaterialChances = exeData.equipment.armorClassItemMaterialChances;
 	const int numberOfItemIDs = 4;
@@ -615,7 +615,7 @@ void ArenaEntityUtils::pickArmorClassItem(int specifiedItemID, const ExeData &ex
 	*outItemID = itemID;
 }
 
-int ArenaEntityUtils::getCreatureItemQualityThreshold(int creatureLevel)
+int ArenaEntityUtils::rollCreatureItemQualityThreshold(int creatureLevel)
 {
 	return creatureLevel + 1;
 }
@@ -678,7 +678,7 @@ int ArenaEntityUtils::getLootValuesIndex(ArenaInteriorType interiorType)
 	}
 }
 
-ArenaValidLootSlots ArenaEntityUtils::getPopulatedLootSlots(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random)
+ArenaValidLootSlots ArenaEntityUtils::rollPopulatedLootSlots(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random)
 {
 	ArenaValidLootSlots lootSlots;
 
@@ -695,7 +695,7 @@ ArenaValidLootSlots ArenaEntityUtils::getPopulatedLootSlots(int lootValuesIndex,
 	return lootSlots;
 }
 
-int ArenaEntityUtils::getLootGoldAmount(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, ArenaCityType cityType, int levelIndex)
+int ArenaEntityUtils::rollLootGoldAmount(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, ArenaCityType cityType, int levelIndex)
 {
 	int goldAmount = 0;
 
@@ -748,7 +748,7 @@ int ArenaEntityUtils::getLootGoldAmount(int lootValuesIndex, const ExeData &exeD
 	return goldAmount;
 }
 
-void ArenaEntityUtils::getLootMagicItem(int lootValuesIndex, ArenaCityType cityType, int levelIndex, const ExeData &exeData, ArenaRandom &random,
+void ArenaEntityUtils::rollLootMagicItem(int lootValuesIndex, ArenaCityType cityType, int levelIndex, const ExeData &exeData, ArenaRandom &random,
 	int *outItemID, bool *outIsPotion, ItemMaterialDefinitionID *outMaterialID, PrimaryAttributeID *outAttributeID, SpellID *outSpellID)
 {
 	int itemID = -1;
@@ -760,16 +760,16 @@ void ArenaEntityUtils::getLootMagicItem(int lootValuesIndex, ArenaCityType cityT
 	if (random.nextBool())
 	{
 		isPotion = true;
-		itemID = ArenaEntityUtils::pickPotion(random);
+		itemID = ArenaEntityUtils::rollPotion(random);
 	}
 	else
 	{
 		isPotion = false;
 
-		const int qualityThreshold = ArenaEntityUtils::getLootItemQualityThreshold(lootValuesIndex, random, cityType, levelIndex);
+		const int qualityThreshold = ArenaEntityUtils::rollLootItemQualityThreshold(lootValuesIndex, random, cityType, levelIndex);
 		if (qualityThreshold >= 3)
 		{
-			ArenaEntityUtils::pickMagicAccessoryOrTrinket(-1, qualityThreshold, exeData, random, &itemID, &materialID, &attributeID, &spellID);
+			ArenaEntityUtils::rollMagicAccessoryOrTrinket(-1, qualityThreshold, exeData, random, &itemID, &materialID, &attributeID, &spellID);
 		}
 	}
 
@@ -780,7 +780,7 @@ void ArenaEntityUtils::getLootMagicItem(int lootValuesIndex, ArenaCityType cityT
 	*outSpellID = spellID;
 }
 
-int ArenaEntityUtils::getLootItemQualityThreshold(int lootValuesIndex, ArenaRandom &random, ArenaCityType cityType, int levelIndex)
+int ArenaEntityUtils::rollLootItemQualityThreshold(int lootValuesIndex, ArenaRandom &random, ArenaCityType cityType, int levelIndex)
 {
 	int itemQualityThreshold = 0;
 	switch (lootValuesIndex)
@@ -818,7 +818,7 @@ int ArenaEntityUtils::getLootItemQualityThreshold(int lootValuesIndex, ArenaRand
 	return itemQualityThreshold;
 }
 
-void ArenaEntityUtils::getLootNonMagicWeaponOrArmor(const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID, bool *outIsArmor,
+void ArenaEntityUtils::rollLootNonMagicWeaponOrArmor(const ExeData &exeData, ArenaRandom &random, int *outWeaponOrArmorID, bool *outIsArmor,
 	ArenaArmorMaterialType *outArmorMaterialType)
 {
 	int itemID = -1;
@@ -832,12 +832,12 @@ void ArenaEntityUtils::getLootNonMagicWeaponOrArmor(const ExeData &exeData, Aren
 	{
 		constexpr ArenaArmorMaterialType baseMaterial = ArenaArmorMaterialType::None;
 		constexpr ArenaArmorTypeID specifiedArmorID = -1;
-		itemID = ArenaEntityUtils::pickNonMagicArmor(itemQualityThreshold, baseMaterial, specifiedArmorID, exeData, random);
+		itemID = ArenaEntityUtils::rollNonMagicArmor(itemQualityThreshold, baseMaterial, specifiedArmorID, exeData, random);
 	}
 	else
 	{
 		constexpr ArenaWeaponTypeID specifiedWeaponID = -1;
-		itemID = ArenaEntityUtils::pickNonMagicWeapon(itemQualityThreshold, specifiedWeaponID, exeData, random);
+		itemID = ArenaEntityUtils::rollNonMagicWeapon(itemQualityThreshold, specifiedWeaponID, exeData, random);
 	}
 
 	if (itemID >= 0)
@@ -850,7 +850,7 @@ void ArenaEntityUtils::getLootNonMagicWeaponOrArmor(const ExeData &exeData, Aren
 	*outArmorMaterialType = ArenaArmorMaterialType::Plate;
 }
 
-int ArenaEntityUtils::getLootNonMagicWeaponOrArmorCondition(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, int itemMaxHealth)
+int ArenaEntityUtils::rollLootNonMagicWeaponOrArmorCondition(int lootValuesIndex, const ExeData &exeData, ArenaRandom &random, int itemMaxHealth)
 {
 	const Span<const uint8_t> itemConditionPercentages = exeData.equipment.lootItemConditionPercentages;
 	const Span<const uint8_t> itemConditionUsesFavorablePercentages = exeData.equipment.lootItemConditionUsesFavorablePercentages;
@@ -894,84 +894,4 @@ std::string ArenaEntityUtils::getWeaponNameFromItemID(int itemID, const ExeData 
 {
 	DebugAssertIndex(exeData.equipment.weaponNames, itemID);
 	return exeData.equipment.weaponNames[itemID];
-}
-
-bool ArenaEntityUtils::doGuardsAppearForViolence(int playerLevel, ArenaRandom &random)
-{
-	const int chance = std::max((playerLevel * -10) + 100, 50);
-	return random.next(100) < chance;
-}
-
-bool ArenaEntityUtils::doGuardsAppearForTheft(int chance, ArenaRandom &random)
-{
-	return random.next(100) < (100 - chance);
-}
-
-int ArenaEntityUtils::getGuardType(const ExeData &exeData, ArenaRandom &random)
-{
-	Span<const uint8_t> guardTypeChances = exeData.entities.guardTypeChances;
-
-	const int roll = random.next(100);
-
-	int guardType = 0;
-	while (guardTypeChances[guardType] < roll)
-	{
-		guardType++;
-		DebugAssertIndex(exeData.entities.guardTypeChances, guardType);
-	}
-
-	return guardType;
-}
-
-int ArenaEntityUtils::getGuardLevel(ArenaCityType cityType, int tierBonus, const ExeData &exeData, ArenaRandom &random)
-{
-	const int cityTypeIndex = static_cast<int>(cityType);
-	DebugAssertIndex(exeData.entities.guardLevelMinimums, cityTypeIndex);
-	const int minimumLevel = exeData.entities.guardLevelMinimums[cityTypeIndex] + tierBonus;
-	return random.next(3) + minimumLevel;
-}
-
-int ArenaEntityUtils::getNumberOfGuardsToSpawn(ArenaRandom &random)
-{
-	return random.next(3) + 1;
-}
-
-void ArenaEntityUtils::getGuardArmor(int guardType, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType)
-{
-	DebugAssert(outArmorIDs.getCount() == 4);
-
-	const ArenaArmorMaterialType guardMaterialType = static_cast<ArenaArmorMaterialType>(guardType);
-	const Span<const uint8_t> guardArmorIDs = exeData.entities.guardArmorIDs;
-	for (int i = 0; i < outArmorIDs.getCount(); i++)
-	{
-		constexpr int dummyQualityThreshold = 1;
-		outArmorIDs[i] = ArenaEntityUtils::pickNonMagicArmor(dummyQualityThreshold, guardMaterialType, guardArmorIDs[i], exeData, random);
-	}
-
-	if (guardMaterialType == ArenaArmorMaterialType::Leather)
-	{
-		*outArmorMaterialType = ArenaArmorMaterialType::Leather;
-	}
-	else if (guardMaterialType == ArenaArmorMaterialType::Chain)
-	{
-		*outArmorMaterialType = ArenaArmorMaterialType::Chain;
-	}
-	else
-	{
-		*outArmorMaterialType = ArenaArmorMaterialType::Plate;
-	}
-}
-
-ArenaWeaponTypeID ArenaEntityUtils::getGuardWeapon(const ExeData &exeData, ArenaRandom &random)
-{
-	constexpr int dummyQualityThreshold = 1;
-	constexpr ArenaWeaponTypeID longSwordID = 5;
-	return ArenaEntityUtils::pickNonMagicWeapon(dummyQualityThreshold, longSwordID, exeData, random);
-}
-
-ArenaArmorTypeID ArenaEntityUtils::getGuardShield(int guardType, const ExeData &exeData, ArenaRandom &random)
-{
-	constexpr int dummyQualityThreshold = 1;
-	const Span<const uint8_t> guardShieldIDs = exeData.entities.guardShieldIDs;
-	return ArenaEntityUtils::pickNonMagicArmor(dummyQualityThreshold, ArenaArmorMaterialType::Plate, guardShieldIDs[guardType], exeData, random);
 }

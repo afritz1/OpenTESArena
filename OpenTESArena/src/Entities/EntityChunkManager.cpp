@@ -4,6 +4,7 @@
 
 #include "ArenaAnimUtils.h"
 #include "ArenaCitizenUtils.h"
+#include "ArenaEncounterUtils.h"
 #include "ArenaEntityUtils.h"
 #include "EntityChunkManager.h"
 #include "EntityObservedResult.h"
@@ -615,14 +616,14 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 				const CreatureDefinition &creatureDef = creatureDefLibrary.getDefinition(enemyDef.creatureDefID);
 
 				// Creatures have chances to have items added to their inventory according to their lootChances value.
-				if (ArenaEntityUtils::getCreatureHasMagicItem(combatLevel, creatureDef.lootChances, arenaRandom))
+				if (ArenaEntityUtils::rollCreatureHasMagicItem(combatLevel, creatureDef.lootChances, arenaRandom))
 				{
 					int magicItemID;
 					ItemMaterialDefinitionID materialID;
 					PrimaryAttributeID attributeID;
 					bool isPotion;
 					SpellID spellID;
-					ArenaEntityUtils::getCreatureMagicItem(combatLevel, exeData, arenaRandom, &magicItemID, &isPotion, &materialID, &attributeID, &spellID);
+					ArenaEntityUtils::rollCreatureMagicItem(combatLevel, exeData, arenaRandom, &magicItemID, &isPotion, &materialID, &attributeID, &spellID);
 
 					ItemDefinitionID magicItemDefID = -1;
 					if (isPotion)
@@ -665,12 +666,12 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					}
 				}
 
-				if (ArenaEntityUtils::getCreatureHasNonMagicWeaponOrArmor(creatureDef.lootChances, arenaRandom))
+				if (ArenaEntityUtils::rollCreatureHasNonMagicWeaponOrArmor(creatureDef.lootChances, arenaRandom))
 				{
 					int weaponOrArmorID;
 					bool isArmor;
 					ArenaArmorMaterialType armorMaterialType;
-					ArenaEntityUtils::getCreatureNonMagicWeaponOrArmor(combatLevel, exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
+					ArenaEntityUtils::rollCreatureNonMagicWeaponOrArmor(combatLevel, exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
 					// @todo: Get condition percentage from helper function
 					const ItemMaterialDefinitionID plateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::rollPlateMaterial(exeData, arenaRandom));
 
@@ -721,7 +722,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					}
 				}
 
-				if (ArenaEntityUtils::getCreatureHasMagicWeaponOrArmor(combatLevel, creatureDef.lootChances, arenaRandom))
+				if (ArenaEntityUtils::rollCreatureHasMagicWeaponOrArmor(combatLevel, creatureDef.lootChances, arenaRandom))
 				{
 					const std::vector<ItemDefinitionID> magicItemDefIDs = itemLibrary.getDefinitionIDsIf(
 						[](const ItemDefinition &itemDef)
@@ -745,7 +746,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					std::array<ArenaArmorTypeID, 4> armorIDs;
 					armorIDs.fill(-1);
 					ArenaArmorMaterialType armorMaterialType;
-					ArenaEntityUtils::getGuardArmor(initInfo.guardType, exeData, arenaRandom, armorIDs, &armorMaterialType);
+					ArenaEncounterUtils::rollGuardArmor(initInfo.guardType, exeData, arenaRandom, armorIDs, &armorMaterialType);
 					const ItemMaterialDefinitionID ironPlateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::IronPlateMaterialID);
 
 					for (const ArenaArmorTypeID armorID : armorIDs)
@@ -778,7 +779,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 						}
 					}
 
-					const ArenaWeaponTypeID weaponID = ArenaEntityUtils::getGuardWeapon(exeData, arenaRandom);
+					const ArenaWeaponTypeID weaponID = ArenaEncounterUtils::rollGuardWeapon(exeData, arenaRandom);
 
 					const ItemDefinitionID weaponItemDefID = itemLibrary.getFirstDefinitionIndexIf(
 						[weaponID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
@@ -791,7 +792,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 						itemInventory.insert(weaponItemDefID);
 					}
 
-					const ArenaArmorTypeID shieldID = ArenaEntityUtils::getGuardShield(initInfo.guardType, exeData, arenaRandom);
+					const ArenaArmorTypeID shieldID = ArenaEncounterUtils::rollGuardShield(initInfo.guardType, exeData, arenaRandom);
 
 					const ItemDefinitionID shieldItemDefID = itemLibrary.getFirstDefinitionIndexIf(
 						[shieldID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
@@ -816,7 +817,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					std::array<ArenaArmorTypeID, 7> armorIDs;
 					armorIDs.fill(-1);
 					ArenaArmorMaterialType armorMaterialType;
-					ArenaEntityUtils::getHumanEnemyArmor(humanEnemyCharClassDef.originalClassIndex, combatLevel, exeData, arenaRandom, armorIDs, &armorMaterialType);
+					ArenaEntityUtils::rollHumanEnemyArmor(humanEnemyCharClassDef.originalClassIndex, combatLevel, exeData, arenaRandom, armorIDs, &armorMaterialType);
 					const ItemMaterialDefinitionID ironPlateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::IronPlateMaterialID);
 
 					for (const ArenaArmorTypeID armorID : armorIDs)
@@ -850,7 +851,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					}
 
 					ArenaWeaponTypeID weaponID = -1;
-					ArenaEntityUtils::getHumanEnemyWeapon(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, &weaponID);
+					ArenaEntityUtils::rollHumanEnemyWeapon(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, &weaponID);
 
 					const ItemDefinitionID weaponItemDefID = itemLibrary.getFirstDefinitionIndexIf(
 						[weaponID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
@@ -864,7 +865,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					}
 
 					ArenaArmorTypeID shieldID = -1;
-					ArenaEntityUtils::getHumanEnemyShield(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, weaponID, &shieldID);
+					ArenaEntityUtils::rollHumanEnemyShield(humanEnemyCharClassDef.originalClassIndex, exeData, arenaRandom, weaponID, &shieldID);
 
 					const ItemDefinitionID shieldItemDefID = itemLibrary.getFirstDefinitionIndexIf(
 						[shieldID, ironPlateMaterialDefID](const ItemDefinition &itemDef)
@@ -889,7 +890,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 			const int lootValuesIndex = ArenaEntityUtils::getLootValuesIndex(interiorType);
 
 			// Decide which loot slots are to be populated.
-			const ArenaValidLootSlots validLootSlots = ArenaEntityUtils::getPopulatedLootSlots(lootValuesIndex, exeData, arenaRandom);
+			const ArenaValidLootSlots validLootSlots = ArenaEntityUtils::rollPopulatedLootSlots(lootValuesIndex, exeData, arenaRandom);
 
 			for (int i = 0; i < ArenaValidLootSlots::COUNT; i++)
 			{
@@ -901,7 +902,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 				if (i == 0)
 				{
 					// The first possible item is gold
-					const int goldAmount = ArenaEntityUtils::getLootGoldAmount(lootValuesIndex, exeData, arenaRandom, initInfo.cityType, initInfo.interiorLevelIndex);
+					const int goldAmount = ArenaEntityUtils::rollLootGoldAmount(lootValuesIndex, exeData, arenaRandom, initInfo.cityType, initInfo.interiorLevelIndex);
 					const ItemDefinitionID goldItemDefID = itemLibrary.getGoldDefinitionID();
 					itemInventory.insert(goldItemDefID, goldAmount);
 				}
@@ -913,7 +914,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					ItemMaterialDefinitionID materialID;
 					PrimaryAttributeID attributeID;
 					SpellID spellID;
-					ArenaEntityUtils::getLootMagicItem(lootValuesIndex, initInfo.cityType, initInfo.interiorLevelIndex, exeData, arenaRandom, &magicItemID, &isPotion, &materialID, &attributeID, &spellID);
+					ArenaEntityUtils::rollLootMagicItem(lootValuesIndex, initInfo.cityType, initInfo.interiorLevelIndex, exeData, arenaRandom, &magicItemID, &isPotion, &materialID, &attributeID, &spellID);
 
 					ItemDefinitionID magicItemDefID = -1;
 					if (isPotion)
@@ -961,7 +962,7 @@ void EntityChunkManager::initializeEntity(EntityInstance &entityInst, EntityInst
 					int weaponOrArmorID;
 					bool isArmor;
 					ArenaArmorMaterialType armorMaterialType;
-					ArenaEntityUtils::getLootNonMagicWeaponOrArmor(exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
+					ArenaEntityUtils::rollLootNonMagicWeaponOrArmor(exeData, arenaRandom, &weaponOrArmorID, &isArmor, &armorMaterialType);
 					// @todo: Get condition percentage from helper function
 					const ItemMaterialDefinitionID plateMaterialDefID = ItemMaterialLibrary::getInstance().findDefinitionByOriginalID(ArenaItemUtils::rollPlateMaterial(exeData, arenaRandom));
 

@@ -3,7 +3,7 @@
 
 #include "ArenaPlayerUtils.h"
 #include "../Assets/ExeData.h"
-#include "../Entities/ArenaEntityUtils.h"
+#include "../Entities/ArenaEncounterUtils.h"
 #include "../Math/Random.h"
 #include "../Player/Player.h"
 #include "../Stats/ArenaStatUtils.h"
@@ -231,7 +231,7 @@ bool ArenaPlayerUtils::attemptPickpocket(ArenaCityType cityType, int thievingDiv
 	}
 	else
 	{
-		*outGuardsAppear = ArenaEntityUtils::doGuardsAppearForTheft(thievingChance, random);
+		*outGuardsAppear = ArenaEncounterUtils::rollGuardsAppearForTheft(thievingChance, random);
 	}
 
 	return success;

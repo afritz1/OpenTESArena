@@ -39,6 +39,16 @@ namespace ArenaEncounterUtils
 	int rollWeightedEncounterLevel(int encounterLevel, ArenaRandom &random);
 	ArenaEnemyEncounter rollEnemy(int encounterTableIndex, int encounterLevel, int playerLevel, bool mainQuestEncounter, ArenaRandom &random, const ExeData &exeData);
 
+	bool rollGuardsAppearForViolence(int playerLevel, ArenaRandom &random);
+	bool rollGuardsAppearForTheft(int chance, ArenaRandom &random);
+
+	int rollGuardType(const ExeData &exeData, ArenaRandom &random);
+	int rollGuardLevel(ArenaCityType cityType, int tierBonus, const ExeData &exeData, ArenaRandom &random);
+	int rollGuardSpawnCount(ArenaRandom &random);
+	void rollGuardArmor(int guardType, const ExeData &exeData, ArenaRandom &random, Span<ArenaArmorTypeID> outArmorIDs, ArenaArmorMaterialType *outArmorMaterialType);
+	ArenaWeaponTypeID rollGuardWeapon(const ExeData &exeData, ArenaRandom &random);
+	ArenaArmorTypeID rollGuardShield(int guardType, const ExeData &exeData, ArenaRandom &random);
+
 	ArenaEntitySpawnPoint findRandomSpawnLocationNearPlayer(int16_t playerX, int16_t playerZ, /*const uint16_t *map1, const uint16_t *floorMap, uint16_t invalidFloorThreshold, const std::array<uint16_t, 23> &occupiedTiles, uint16_t playerTileIndex,*/ ArenaRandom &random);
 	bool isTileOccupiedByEntity(uint16_t tileIndex, Span<const uint16_t> occupiedTiles);
 	bool isSpawnTileValid(uint16_t tileIndex, Span<const uint16_t> map1, Span<const uint16_t> flor, uint16_t invalidFloorThreshold);

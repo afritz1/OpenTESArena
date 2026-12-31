@@ -1268,7 +1268,7 @@ void GameWorldUiController::onEnemyCorpseInteractedFirstTime(Game &game, EntityI
 		{
 			const CreatureDefinitionLibrary &creatureDefLibrary = CreatureDefinitionLibrary::getInstance();
 			const CreatureDefinition &creatureDef = creatureDefLibrary.getDefinition(enemyDef.creatureDefID);
-			corpseGoldCount = ArenaEntityUtils::getCreatureGold(creatureDef.level, creatureDef.lootChances, arenaRandom); // @todo This should be done at creature instantiation
+			corpseGoldCount = ArenaEntityUtils::rollCreatureGold(creatureDef.level, creatureDef.lootChances, arenaRandom); // @todo This should be done at creature instantiation
 		}
 	}
 
