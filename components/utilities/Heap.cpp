@@ -85,19 +85,17 @@ int HeapAllocator::findFreeBlockIndex(int byteCount, int alignment) const
 	return -1;
 }
 
-bool HeapAllocator::canAllocate(int byteCount, int alignment) const
+bool HeapAllocator::canAlloc(int byteCount, int alignment) const
 {
 	return this->findFreeBlockIndex(byteCount, alignment) >= 0;
 }
 
 HeapBlock HeapAllocator::alloc(int byteCount, int alignment)
 {
-	HeapBlock foundFreeBlock;
-
 	const int freeBlockIndex = this->findFreeBlockIndex(byteCount, alignment);
 	if (freeBlockIndex < 0)
 	{
-		return foundFreeBlock;
+		return HeapBlock();
 	}
 
 	HeapBlock &freeBlock = this->freeBlocks[freeBlockIndex];
@@ -105,6 +103,7 @@ HeapBlock HeapAllocator::alloc(int byteCount, int alignment)
 	const int requiredBytes = byteCount + bytesToNextAlignment;
 	const int oldFreeBlockByteCount = freeBlock.byteCount;
 
+	HeapBlock foundFreeBlock;
 	foundFreeBlock.offset = freeBlock.offset + bytesToNextAlignment;
 	foundFreeBlock.byteCount = byteCount;
 
